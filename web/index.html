@@ -244,6 +244,14 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
 /* title screen. Until it is built, a dark cover hides the page (it lifts by itself if the script ever fails) */
 .load{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:linear-gradient(#03041a,#0a0c2e 40%,#1a1848 75%,#2a2358);transition:opacity .6s,visibility .6s}
+.tut{position:fixed;inset:0;z-index:35}
+.tut .hole{position:absolute;border-radius:10px;pointer-events:none;box-shadow:0 0 0 200vmax #02030cc8,0 0 0 2px #e8c46a,0 0 20px 4px #ffd27a77;transition:left .35s,top .35s,width .35s,height .35s;transition-timing-function:cubic-bezier(.3,.7,.2,1)}
+.tut .tcard{position:absolute;left:14px;right:14px;max-width:440px;margin:0 auto;padding:14px 16px 12px;transition:top .35s cubic-bezier(.3,.7,.2,1)}
+.tut h3{margin:0 0 4px;font:700 18px Cinzel,serif;color:#f0d08e}.tut p{margin:0 0 12px;font-size:16px;line-height:1.4;color:#dcd8ee}
+.trow{display:flex;align-items:center;gap:8px}.tn{flex:1;font:700 12px "Alegreya Sans";letter-spacing:.15em;color:#ffffff70}
+.tskip{min-height:40px;padding:0 12px;background:none;border-color:transparent;box-shadow:none;color:#b8b2d0;font-size:14px}.tnext{min-height:40px;min-width:96px;padding:0 14px}
+.sound.help{right:auto;left:10px;min-width:36px;padding:4px 0;font-size:16px}
+@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}}
 .load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .lbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(64vw,300px)}
 .lmoon{width:44px;height:44px;margin-bottom:10px;border-radius:50%;rotate:-18deg;box-shadow:inset -11px 6px 0 #f3e9cb;filter:drop-shadow(0 0 8px #f3e9cb88);animation:lpulse 2.4s ease-in-out infinite}
@@ -333,7 +341,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
   <h1 class="logo" id="logo"><span class="sr">The Path: Origins (demo)</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span><span class="l3"><span class="tx"><span class="o">DEMO</span><span class="h">DEMO</span><span class="f">DEMO</span></span></span></span></h1>
   <p class="tagline">Something waits at the end of the path…</p>
   <div class="scene frame">
-    <button class="sound" id="snd">Sound on</button>
+    <button class="sound" id="snd">Sound on</button><button class="sound help" id="help" aria-label="How to play" title="How to play">?</button>
     <svg id="track" viewBox="0 0 520 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Path progress"></svg>
     <div class="moonline" id="moon"></div>
   </div>
@@ -342,7 +350,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
   <p class="status" id="status">You're on the path. What do you do?</p>
   <div class="moves" id="moves"></div>
   <button class="gold" id="inv">Inventory</button>
-  <p class="small" style="text-align:center">Preview build · tap Sound on for the howls (iPhone: turn off silent mode)</p>
+  <p class="small" style="text-align:center">Preview build · iPhone: turn off silent mode for sound</p>
 </div>
 <div id="layer"></div><canvas id="over"></canvas><div id="flash"></div>
 <script>
@@ -452,7 +460,6 @@ function drawTrack(ph){
  const prog=walk.on?walk.p:Math.min(1,dist/PATH),kx=PX0+PXW*prog,finX=posX(PATH-10),f=ph/4;
  $("kn").setAttribute("transform",`translate(${kx.toFixed(1)} ${GY+4})`);
  $("knImg").setAttribute("href",S("knight_walk_"+(walk.on?walk.f:0)));
- $("wolfImg").setAttribute("href",S("werewolf_map_"+(walk.on?walk.f%4:0)));
  [...$("stones").children].forEach((r,i)=>{const x=STONES[i],fin=x>=finX,on=x<=kx;r.setAttribute("fill",on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760"))});
  $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
  if(ph!==shownPhase){shownPhase=ph;
@@ -888,7 +895,7 @@ $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
 // loading screen: every picture (and the fonts) is in before the intro starts, so nothing pops in
 const ASSETS=[...new Set([...Object.values(MONSTERS),BOSS].flatMap(m=>[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat()).filter(Boolean)
- .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("werewolf_map_"+i),S("salesman_walk_"+i)]),S("salesman_portrait_0"),
+ .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("salesman_walk_"+i)]),S("werewolf_map_0"),S("salesman_portrait_0"),
   ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M)))];
 const keep=[];  // hold on to the loaded images so the browser keeps them decoded
 function preload(){const n=ASSETS.length+1;let k=0;
@@ -896,8 +903,32 @@ function preload(){const n=ASSETS.length+1;let k=0;
  const one=u=>new Promise(ok=>{const im=new Image();keep.push(im);im.onload=()=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(ok);im.onerror=()=>{console.warn("missing",u);ok()};im.src=u}).then(tick);
  const fonts=(document.fonts?Promise.all(["900 1em Cinzel","700 1em Cinzel","400 1em 'Alegreya Sans'","700 1em 'Alegreya Sans'"].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(tick);
  return Promise.race([Promise.all([...ASSETS.map(one),fonts]),wait(25000)])}
+// a short skippable walkthrough of the main screen: a spotlight on each part, with a card explaining it
+const TUT=[["#track","The path","Lead your knight from the camp to the ruined arch at the far end. The Werewolf is waiting there."],
+ ["#moon","The moon","Every 3 moves the moon grows fuller, and the Werewolf grows stronger with it. Don't dawdle."],
+ ["#moves","Moving","Walk is safe but slow. Jog and Run cover more ground, but you'll meet more monsters. Run from a fight and you lose the ground that move gained."],
+ ["#hpbar,#stats","Your knight","Watch your HP. Winning fights earns gold and XP, and MP powers your Fireball."],
+ ["#inv","Inventory","Drink potions here, and equip the weapons you buy from the wandering salesman."]];
+const tutSeen=()=>{try{return localStorage.getItem("thepath.tutorial")==="done"}catch(e){return false}};
+let tutOpen=false;
+function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
+ d.className="tut";d.id="tut";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","How to play");
+ d.innerHTML=`<i class="hole"></i><div class="tcard frame" aria-live="polite"><h3></h3><p></p><div class="trow"><span class="tn"></span><button class="tskip">Skip</button><button class="gold tnext">Next</button></div></div>`;
+ document.body.append(d);app.inert=true;
+ const hole=d.querySelector(".hole"),card=d.querySelector(".tcard"),next=d.querySelector(".tnext");
+ const place=()=>{const rs=[...document.querySelectorAll(TUT[k][0])].map(e=>e.getBoundingClientRect()),p=6;
+  const L=Math.min(...rs.map(r=>r.left))-p,T=Math.min(...rs.map(r=>r.top))-p,R=Math.max(...rs.map(r=>r.right))+p,B=Math.max(...rs.map(r=>r.bottom))+p;
+  Object.assign(hole.style,{left:L+"px",top:T+"px",width:R-L+"px",height:B-T+"px"});
+  const ch=card.offsetHeight;card.style.top=(innerHeight-B>ch+24?B+12:Math.max(12,T-ch-12))+"px"};
+ const show=()=>{const[,h,t]=TUT[k];card.querySelector("h3").textContent=h;card.querySelector("p").textContent=t;card.querySelector(".tn").textContent=`${k+1} / ${TUT.length}`;
+  next.textContent=k===TUT.length-1?"Let's go":"Next";place();next.focus({preventScroll:true})};
+ const done=()=>{removeEventListener("resize",place);document.removeEventListener("keydown",key);d.remove();app.inert=false;tutOpen=false;try{localStorage.setItem("thepath.tutorial","done")}catch(e){}res()};
+ const key=e=>{if(e.key==="Escape")done()};
+ next.onclick=()=>{if(++k>=TUT.length)done();else show()};d.querySelector(".tskip").onclick=done;
+ addEventListener("resize",place);document.addEventListener("keydown",key);show()})}
+$("help").onclick=()=>tutorial();
 async function boot(){const el=$("load"),t0=performance.now();document.querySelector(".app").inert=true;await preload();
- intro();if(performance.now()-t0>300){await wait(250);el.classList.add("gone");await wait(650)}el.remove()}
+ intro().then(()=>{if(!tutSeen())tutorial()});if(performance.now()-t0>300){await wait(250);el.classList.add("gone");await wait(650)}el.remove()}
 // title screen: the knight walks onto the forest path, then the title and Play. A tap skips ahead;
 // Play flies the title up into the header while the knight walks on and the rest fades away.
 let closeIntro=()=>{};
