@@ -75,7 +75,7 @@ button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
   <p class="status" id="status">You're on the path. What do you do?</p>
   <div class="moves" id="moves"></div>
   <button class="gold" id="inv">Inventory</button>
-  <p class="small" style="text-align:center">Preview build · tap Sound on for the howls</p>
+  <p class="small" style="text-align:center">Preview build · tap Sound on for the howls (iPhone: turn off silent mode)</p>
 </div>
 <div id="layer"></div>
 <script>
@@ -99,11 +99,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const $=id=>document.getElementById(id);
 
 // sound: unlocked by the first tap, since phones block audio that a tap didn't start
-const sounds={};let soundOn=false;
-for(const k of["power","transform","short"]){const a=new Audio("sounds/howl_"+k+".wav");a.preload="auto";sounds[k]=a}
-function howl(k){if(!soundOn)return;const a=sounds[k];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
-$("snd").onclick=()=>{soundOn=!soundOn;$("snd").textContent=soundOn?"Sound off":"Sound on";
- if(soundOn)for(const a of Object.values(sounds)){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}};
+// Web Audio: fetch each howl, decode it in memory, and play it through an AudioContext
+// that the Sound button's tap unlocks (phones block sound a tap didn't start).
+let ctx=null,soundOn=false;const buf={};
+function loadSounds(){for(const k of["power","transform","short"])fetch("sounds/howl_"+k+".wav").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+ .then(d=>new Promise((ok,no)=>ctx.decodeAudioData(d,ok,no))).then(b=>{buf[k]=b}).catch(e=>{$("snd").textContent="Sound failed";console.error("howl",k,e)})}
+function howl(k){if(!soundOn||!ctx||!buf[k])return;if(ctx.state!=="running")ctx.resume();const n=ctx.createBufferSource();n.buffer=buf[k];n.connect(ctx.destination);n.start()}
+$("snd").onclick=()=>{
+ if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("snd").textContent="No sound here";return}ctx=new AC();loadSounds()}
+ soundOn=!soundOn;$("snd").textContent=soundOn?"Sound off":"Sound on";
+ if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start();
+  setTimeout(()=>howl("short"),600)}};  // a short howl confirms sound works
 // preload sprites
 for(const m of[...Object.values(MONSTERS),BOSS])for(const v of[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash].flat())if(v)new Image().src=v;
 
