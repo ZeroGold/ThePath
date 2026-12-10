@@ -36,7 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya San
 .frame{position:relative;background:linear-gradient(#121a33ee,#0b1022ee);border:1px solid var(--gold2);border-radius:6px;box-shadow:inset 0 0 0 3px #0a0e1c,inset 0 0 0 4px #5a4626,0 10px 30px #0008}
 .frame::before,.frame::after{content:"";position:absolute;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);top:-5px;left:calc(50% - 4.5px);box-shadow:0 0 6px #e8c87088}
 .frame::after{top:auto;bottom:-5px}
-.scene{padding:16px;overflow:visible}
+.scene{padding:0;overflow:visible}.scene #track{border-radius:5px 5px 0 0}.scene .moonline{padding:4px 16px 14px}
 #track{display:block;width:100%;height:auto}.moonline svg{flex:none}
 .moonline{display:flex;align-items:center;gap:12px;margin-top:10px}
 .moonline b{font-family:Cinzel,serif;color:var(--gold)}.moonline.full b{color:var(--hp)}
@@ -96,7 +96,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
   <p class="tag">Something waits at the end of the path…</p>
   <div class="scene frame">
     <button class="sound" id="snd">Sound on</button>
-    <svg id="track" viewBox="0 0 520 150" aria-label="Path progress"></svg>
+    <svg id="track" viewBox="0 0 520 300" aria-label="Path progress"></svg>
     <div class="moonline" id="moon"></div>
   </div>
   <div class="bar" id="hpbar"></div>
@@ -152,16 +152,61 @@ function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
  const f=ph/4,R=size/2,rx=Math.abs(1-2*f)*R,sweep=f<.5?0:1;
  const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#eee9dc"/>`;
  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${R-1}" fill="#1a2140" stroke="#d8b26a88"/>${lit}</svg>`}
+// The path as a scene: a cobbled road winding from your feet up to the horizon, where
+// something waits under the moon. Stones you've walked glow gold; red eyes brighten as the moon fills.
+function drawTrack(ph){
+ const prog=Math.min(1,dist/PATH),f=ph/4;
+ const P0=[150,300],P1=[470,235],P2=[40,170],P3=[300,112];
+ const pt=t=>{const u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i])};
+ const wid=t=>78*Math.pow(1-t,1.6)+3;
+ const N=60,L=[],R=[];
+ for(let i=0;i<=N;i++){const t=i/N,[x,y]=pt(t),[x2,y2]=pt(Math.min(1,t+.01)),a=Math.atan2(y2-y,x2-x)+Math.PI/2,w=wid(t)/2;
+  L.push([x+Math.cos(a)*w,y+Math.sin(a)*w*.45]);R.push([x-Math.cos(a)*w,y-Math.sin(a)*w*.45])}
+ const road=[...L,...R.reverse()].map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
+ let stones="";
+ for(let i=0;i<44;i++){const t=i/44,[x,y]=pt(t),w=wid(t),lit=t<=prog,j=(i%3-1)*w*.18;
+  stones+=`<ellipse cx="${(x+j).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w*.2).toFixed(1)}" ry="${(w*.075).toFixed(1)}" fill="${lit?"#d8b26a":"#39405c"}" ${lit?'opacity=".95"':'opacity=".8"'}/>`}
+ const pine=(x,y,h,c)=>`<path d="M${x} ${y-h}l${-h*.16} ${h*.3}h${h*.08}l${-h*.14} ${h*.3}h${h*.08}l${-h*.16} ${h*.4}h${h*.68}l${-h*.16}-${h*.4}h${h*.08}l${-h*.14}-${h*.3}h${h*.08}z" fill="${c}"/>`;
+ let far="",near="";
+ [[10,120,22],[38,116,28],[70,122,20],[355,118,24],[385,114,30],[420,120,22],[455,116,28],[490,121,22]].forEach(([x,y,h])=>far+=pine(x,y,h,"#121a33"));
+ [[18,210,70],[70,236,90],[470,200,64],[505,240,96],[420,262,80],[6,290,110]].forEach(([x,y,h])=>near+=pine(x,y,h,"#070b17"));
+ const [wx,wy]=pt(prog),ws=wid(prog)/78*1.25+.35;
+ const [ex,ey]=pt(1),R0=34,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1;
+ const lit=f===0?"":`<path d="M0 ${-R0} A${R0} ${R0} 0 0 1 0 ${R0} A${rx} ${R0} 0 0 ${sweep} 0 ${-R0}Z" fill="url(#moonG)"/>`;
+ const eyes=.15+.85*f;
+ $("track").innerHTML=`<defs>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset=".45" stop-color="#18224a"/><stop offset=".62" stop-color="#232c55"/><stop offset="1" stop-color="#0a0f20"/></linearGradient>
+  <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
+  <radialGradient id="haloG"><stop offset="0" stop-color="#dfe6ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <linearGradient id="roadG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#1a1f33"/></linearGradient>
+  <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9bc4" stop-opacity="0"/><stop offset=".5" stop-color="#8d9bc4" stop-opacity=".16"/><stop offset="1" stop-color="#8d9bc4" stop-opacity="0"/></linearGradient>
+ </defs>
+ <rect width="520" height="300" fill="url(#skyG)"/>
+ ${[[40,30],[120,18],[200,44],[430,26],[480,60],[90,70],[460,90],[250,20],[20,90],[330,60]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity=".7"/>`).join("")}
+ <g transform="translate(300 62)"><circle r="${R0*2.6}" fill="url(#haloG)"/><circle r="${R0}" fill="#1b2346" stroke="#d8b26a55"/>${lit}</g>
+ <path d="M0 128 L60 104 L120 118 L180 96 L240 112 L300 100 L360 114 L420 94 L480 110 L520 100 V150 H0Z" fill="#141c3a"/>
+ ${far}
+ <path d="M0 122 Q260 104 520 124 V300 H0Z" fill="#0c1226"/>
+ <polygon points="${road}" fill="url(#roadG)"/>
+ ${stones}
+ <g opacity="${eyes.toFixed(2)}"><circle cx="${ex-3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex+3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex}" cy="${ey-5}" r="7" fill="#ff3b30" opacity=".18"/></g>
+ <rect y="150" width="520" height="70" fill="url(#fogG)"/>
+ <g transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)}) scale(${ws.toFixed(2)})">
+  <circle cy="-14" r="22" fill="url(#lampG)"/>
+  <ellipse cy="1" rx="9" ry="2.5" fill="#000" opacity=".45"/>
+  <path d="M-5 0 L-4 -14 Q0 -17 4 -14 L5 0 Z" fill="#9aa1b4"/><path d="M-4 -14 L-9 -1 L-3 -3Z" fill="#7d2328"/>
+  <circle cy="-18" r="3.6" fill="#c8ccd6"/><rect x="-2.6" y="-19" width="5.2" height="1.2" fill="#2a2f45"/>
+  <path d="M5 -10 L13 -20" stroke="#e8e6dc" stroke-width="1.6"/><circle cx="6" cy="-8" r="2" fill="#ffd98a"/>
+ </g>
+ ${near}
+ <g font-family="Cinzel,serif" font-size="13" font-weight="700">
+  <text x="16" y="286" fill="#d8b26a">Start</text>
+  <text x="504" y="286" fill="${dist>=PATH?"#ff6b5e":"#d8b26a"}" text-anchor="end">${dist>=PATH?"The end":Math.max(0,PATH-dist)+" to go"}</text>
+ </g>`}
 function refresh(){
  const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
- const x=30+420*Math.min(1,dist/PATH);
- const trees=[50,90,140,200,260,330,390].map((tx,i)=>{const y=70+i%3*6,h=34+i%2*10;return `<path d="M${tx} ${y-h}l-7 ${h*.35}h4l-9 ${h*.35}h5l-11 ${h*.3}h36l-11-${h*.3}h5l-9-${h*.35}h4z" fill="#141c36"/>`}).join("");
- $("track").innerHTML=`${trees}<path d="M30 110 C150 80 300 140 450 100" stroke="#1a2038" stroke-width="16" fill="none" stroke-linecap="round"/>
-  <path d="M30 110 C150 80 300 140 450 100" stroke="#3a4160" stroke-width="10" fill="none" stroke-linecap="round" pathLength="420" stroke-dasharray="9 5"/>
-  <path d="M30 110 C150 80 300 140 450 100" stroke="#d8b26a" stroke-width="10" fill="none" pathLength="420" stroke-dasharray="${Array(Math.max(1,Math.floor((x-30)/14))).fill("9 5").join(" ")} 0 999" filter="drop-shadow(0 0 4px #e8c870)"/>
-  <g transform="translate(470 70)">${moonSvg(ph,40).replace(/<svg[^>]*>|<\/svg>/g,"")}</g>
-  <circle cx="${x}" cy="${110-((x-30)/420)*10}" r="10" fill="#eee9dc" stroke="#d8b26a" stroke-width="3"/>
-  <text x="30" y="140" fill="#9aa3b8" font-size="13">Start</text><text x="450" y="140" fill="#9aa3b8" font-size="13" text-anchor="middle">${dist>=PATH?"The end":Math.max(0,PATH-dist)+" to go"}</text>`;
+ drawTrack(ph);
  const m=$("moon");m.className="moonline"+(full?" full":"");
  m.innerHTML=moonSvg(ph,34)+`<div><b>${PHASES[ph]}</b> · Werewolf HP ${b.hp}, ATK ${b.atk}<br><span class="small">${full?"The moon is full!":`New phase in ${left} move${left>1?"s":""}`}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
