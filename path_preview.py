@@ -776,7 +776,7 @@ class Game:
         name, icon = MOON_PHASES[self.phase]
         b = boss_for_phase(self.phase)
         left = MOVES_PER_PHASE - self.turns % MOVES_PER_PHASE
-        nxt = "the moon is full!" if self.phase == len(MOON_PHASES) - 1 else f"waxes in {left} move(s)"
+        nxt = "the moon is full!" if self.phase == len(MOON_PHASES) - 1 else f"new phase in {left} move(s)"
         self.moon.config(text=f"{icon} {name} - Werewolf HP {b['hp']}, ATK {b['atk']}  ({nxt})",
                          fg=HP_C if self.phase == len(MOON_PHASES) - 1 else ACCENT)
         self.stats.config(text=f"Gold {p.gold}g   |   XP {p.xp}   |   MP {p.mp}/{p.max_mp}   |   "
@@ -803,7 +803,7 @@ class Game:
             name, icon = MOON_PHASES[self.phase]
             if self.phase == len(MOON_PHASES) - 1:
                 play_howl()
-            message(self.root, "The Moon Waxes",
+            message(self.root, "A New Phase",
                     f"{icon}  {name}\n\nA howl echoes down the path.\nThe Werewolf grows stronger...")
 
         if random.randint(1, 100) <= shop:

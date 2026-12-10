@@ -163,7 +163,7 @@ function refresh(){
   <circle cx="${x}" cy="${110-((x-30)/420)*10}" r="10" fill="#eee9dc" stroke="#d8b26a" stroke-width="3"/>
   <text x="30" y="140" fill="#9aa3b8" font-size="13">Start</text><text x="450" y="140" fill="#9aa3b8" font-size="13" text-anchor="middle">${dist>=PATH?"The end":Math.max(0,PATH-dist)+" to go"}</text>`;
  const m=$("moon");m.className="moonline"+(full?" full":"");
- m.innerHTML=moonSvg(ph,34)+`<div><b>${PHASES[ph]}</b> · Werewolf HP ${b.hp}, ATK ${b.atk}<br><span class="small">${full?"The moon is full!":`Waxes in ${left} move${left>1?"s":""}`}</span></div>`;
+ m.innerHTML=moonSvg(ph,34)+`<div><b>${PHASES[ph]}</b> · Werewolf HP ${b.hp}, ATK ${b.atk}<br><span class="small">${full?"The moon is full!":`New phase in ${left} move${left>1?"s":""}`}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
  $("stats").innerHTML=`<div class="stat frame"><b>${P.gold}g</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><div class="stat frame"><b>${P.xp}</b><span>XP</span></div>`;
 }
@@ -259,7 +259,7 @@ function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=
 let busy=false;
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
  try{const[dd,enc,g,sh]=MOVES[n];dist+=dd;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g}g)`;refresh();
-  if(phase()>old){if(phase()===4)howl("power");await message("The Moon Waxes",`${PHASES[phase()]}\n\nA howl echoes down the path.\nThe Werewolf grows stronger…`)}
+  if(phase()>old){if(phase()===4)howl("power");await message("A New Phase",`${PHASES[phase()]}\n\nA howl echoes down the path.\nThe Werewolf grows stronger…`)}
   if(r100()<=sh&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
   if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;await fight(names[i],{...MONSTERS[names[i]]})}
   if(dist>=PATH&&P.hp>0){await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",BOSS.idle);
