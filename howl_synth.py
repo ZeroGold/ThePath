@@ -93,7 +93,7 @@ def _envelope(n, fade_in, fade_out):
     env = np.ones(n)
     a, r = int(fade_in * SR), int(fade_out * SR)
     env[:a] = np.linspace(0, 1, a)
-    env[n - r:] *= np.linspace(1, 0, r) ** 1.5
+    env[n - r:] *= 1 - np.linspace(0, 1, r) ** 2.5  # hold volume through the drop
     return env
 
 
@@ -119,11 +119,12 @@ def _reverb(dry, tail, gap, level_db=None, mix=None, hi_cut=None, stereo=False):
         size = len(src) + len(ir)
         wet = np.fft.irfft(np.fft.rfft(src, size) * np.fft.rfft(ir, size), size)
         dry_pad = np.concatenate([src, np.zeros(len(ir))])
+        # match total energy, not RMS: the tail is far longer than the howl, so RMS
+        # matching would make the reverb carry several times the howl's energy
+        wet *= np.sqrt(np.sum(src ** 2) / (np.sum(wet ** 2) or 1))
         if level_db is not None:
-            wet = _at(wet, level_db, _rms(src))
-            out.append(dry_pad + wet)
+            out.append(dry_pad + wet * 10 ** (level_db / 20))
         else:
-            wet = _at(wet, 0, _rms(src))
             out.append((1 - mix) * dry_pad + mix * wet)
     return np.array(out) if stereo else out[0]
 
@@ -138,16 +139,16 @@ def _big_howl(length, fall, hold_end_hz, level):
     f0 = (f0 + vib) * _wobble(n, 0.004)
 
     levels = [1.0, 0.62, 0.46, 0.33, 0.22]
-    voice = _drive(_harmonics(_phase(f0), f0, levels), 1.6)
+    voice = _drive(_harmonics(_phase(f0), f0, levels), 1.1)
     voice += 0.05 * _band(RNG.standard_normal(n), 900, 3200) / 0.3
 
     f_sharp = f0 * 2 ** (13 / 1200)
-    sharp = _drive(_harmonics(_phase(f_sharp), f_sharp, levels), 1.6)
+    sharp = _drive(_harmonics(_phase(f_sharp), f_sharp, levels), 1.1)
     d = int(0.007 * SR)
     sharp_right = np.concatenate([np.zeros(d), sharp[:-d]])
 
     f_oct = f0 / 2
-    octave = _drive(_harmonics(_phase(f_oct), f_oct, levels), 1.6)
+    octave = _drive(_harmonics(_phase(f_oct), f_oct, levels), 1.1)
 
     roar_f = 80 + (f0 - 335) / (565 - 335) * 35  # 80-115 Hz, following the howl
     roar = _saw(_phase(roar_f), roar_f, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 27 * t))
@@ -161,7 +162,7 @@ def _big_howl(length, fall, hold_end_hz, level):
     right = main + body + _at(sharp_right, -9.9, ref)
     env = _envelope(n, 0.040, 0.550)
     dry = np.array([left * env, right * env]) * level
-    return _reverb(dry, tail=3.8, gap=0.030, level_db=-1.0, hi_cut=5200, stereo=True)
+    return _reverb(dry, tail=3.8, gap=0.030, level_db=-6.0, hi_cut=5200, stereo=True)
 
 
 def power_howl():
