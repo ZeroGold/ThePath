@@ -149,8 +149,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .shopv .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}.shopv .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
 .shopv .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}.shopv .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
 .stall{position:relative;flex:1 1 auto;min-height:150px}.stall img{position:absolute;image-rendering:pixelated;bottom:6%}
-.stall::after{content:"";position:absolute;left:12%;right:12%;bottom:2%;height:14%;border-radius:50%;background:radial-gradient(closest-side,#5a4030,#3a2a1f 70%,transparent);z-index:-1}
-.stall .tent{left:50%;translate:-50% 0;height:62%}.stall .lan{left:72%;height:36%;bottom:40%;filter:drop-shadow(0 0 14px #ffb04a)}.stall .fire{left:3%;height:20%}.stall .mer{left:17%;height:42%}
+.stall::after{display:none;content:"";position:absolute;left:12%;right:12%;bottom:2%;height:14%;border-radius:50%;background:radial-gradient(closest-side,#5a4030,#3a2a1f 70%,transparent);z-index:-1}
+.stall .st{left:50%;translate:-50% 0;bottom:0;height:100%;max-width:100%;object-fit:contain;image-rendering:auto}.stall .lglow{position:absolute;left:50%;top:14%;width:110px;height:110px;translate:30% 0;border-radius:50%;background:radial-gradient(closest-side,#ffb84a66,#ff9a2a22 60%,transparent);animation:flick 2.4s ease-in-out infinite}@keyframes flick{50%{opacity:.7}}
 .wares{padding:12px 14px}.wares h3,.merch h4{margin:0 0 6px;font:700 13px "Alegreya Sans";letter-spacing:.2em;color:#b8a8d0}.merch h4{color:var(--gold)}
 .ware{display:flex;align-items:baseline;gap:8px;width:100%;min-height:42px;background:none;border:0;box-shadow:none;padding:4px 10px 4px 26px;position:relative;border-radius:3px}
 .ware b{font:700 19px Cinzel,serif;color:var(--ink);white-space:nowrap}.ware .dots{flex:1;border-bottom:2px dotted #6a6488;translate:0 -5px}.ware em{font:700 18px "Alegreya Sans";font-style:normal;color:var(--gold);white-space:nowrap}
@@ -326,7 +326,7 @@ function shop(){return new Promise(res=>{const d=document.createElement("div");d
  const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
  const draw=()=>{d.innerHTML=`<div class="bsky"><div class="stars"></div><img src="${M("forest")}" style="left:-10%;width:120%;bottom:46%;opacity:.7" alt=""><div class="ground"></div></div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">SHOP</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
-  <div class="stall"><img src="${M("tent")}" class="tent" alt=""><img src="${M("lantern")}" class="lan" alt=""><img src="${M("campfire")}" class="fire" alt=""><img src="${S("salesman_walk_0")}" class="mer" alt="Salesman"></div>
+  <div class="stall"><img src="${M("shop_stall")}" class="st" alt="The salesman's stall"></div>
   <div class="bpanel frame wares"><h3>WARES</h3>${stock.map(([n,x,k])=>{const own=k==="w"&&P.weapons.includes(n),poor=!own&&P.gold<x.price;
    return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}" data-w="${n}"><b>${n}</b><span class="dots"></span><em>${own?"Owned":x.price+" G"}</em></button>`}).join("")}</div>
   <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
