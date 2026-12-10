@@ -26,12 +26,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya San
 .fog{position:absolute;left:-20%;right:-20%;bottom:0;height:30vh;background:radial-gradient(50% 60% at 30% 100%,#9aa6c822,transparent),radial-gradient(50% 50% at 75% 100%,#9aa6c81c,transparent);animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translateX(6%)}}
 .app{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
-.logo{margin:8px 0 0;text-align:center;font-family:Cinzel,serif;line-height:1;filter:drop-shadow(0 3px 0 #0009) drop-shadow(0 0 18px #f0a84433)}
-.logo .l1{display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:clamp(28px,8.5vw,40px);letter-spacing:.08em}
-.logo .l2{display:block;font-weight:900;font-size:clamp(46px,14vw,68px);letter-spacing:.03em;margin-top:2px}
+/* title: one lockup for the header and the title screen, sized in em so the big one can shrink into the small one.
+   Each line is stacked copies of the text: dark outline, a light top edge, the metal face, a passing shine */
+.logo{margin:0;font:400 var(--ls,clamp(38px,11.4vw,56px))/1 Cinzel,serif;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lk{display:flex;flex-direction:column;align-items:center}
+.tx{display:inline-grid}.tx>*{grid-area:1/1;position:relative;white-space:nowrap}
+.tx .o{color:#170903;text-shadow:var(--r) 0 #170903,calc(var(--r)*0.87) calc(var(--r)*0.5) #170903,calc(var(--r)*0.5) calc(var(--r)*0.87) #170903,0 var(--r) #170903,calc(var(--r)*-0.5) calc(var(--r)*0.87) #170903,calc(var(--r)*-0.87) calc(var(--r)*0.5) #170903,calc(var(--r)*-1) 0 #170903,calc(var(--r)*-0.87) calc(var(--r)*-0.5) #170903,calc(var(--r)*-0.5) calc(var(--r)*-0.87) #170903,0 calc(var(--r)*-1) #170903,calc(var(--r)*0.5) calc(var(--r)*-0.87) #170903,calc(var(--r)*0.87) calc(var(--r)*-0.5) #170903;filter:drop-shadow(0 var(--dy) 0 #000d)}  /* outline from 12 shadows: round corners, no spikes */
+.tx .h{color:#fff3cf;translate:0 -.025em}
+.tx .f{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tx .s{background:linear-gradient(100deg,transparent 45%,#fffdf0d0 50%,transparent 55%) 100% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out 2s infinite}
+@keyframes shine{0%{background-position:100% 0}25%,100%{background-position:0 0}}
+.l1{display:flex;align-items:center;gap:.65em;font-size:.36em;font-weight:700;letter-spacing:.3em}
+.l1 .tx{--r:.1em;--dy:.1em;--g:linear-gradient(#fff4cf,#e9c67e 42%,#a87a36 56%,#dcb468 74%,#f6dca0)}.l1 .tx .h{translate:0 -.05em}
+.l1 .tx>*{margin-right:-.3em}
+.orn{display:block;width:2.6em;height:.075em;background:linear-gradient(90deg,transparent,#d8b26a);position:relative}
+.orn::after{content:"";position:absolute;right:-.2em;top:50%;width:.3em;height:.3em;translate:0 -50%;rotate:45deg;background:#f0d08e;box-shadow:0 0 .3em #e8c870}
+.orn.r{transform:scaleX(-1)}
+.l2{font-weight:900;letter-spacing:.02em;margin-top:.07em;--r:.06em;--dy:.07em;--g:linear-gradient(#fff0bf,#ffcf72 24%,#ff9838 47%,#cc4814 61%,#e8782a 79%,#ffc36a);filter:drop-shadow(0 0 .27em #ff7a2a38)}
 .engrave{background:linear-gradient(#fff4cf 0%,#e6c27a 38%,#9c7232 52%,#d9b061 68%,#f6dca0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ember{background:linear-gradient(#ffe2a0 0%,#ffb24a 35%,#e0661c 62%,#ffb050 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.logo svg{width:.92em;height:1.22em;margin:0 .02em;overflow:visible}
 .tagline{text-align:center;color:var(--mute);font-style:italic;margin:-4px 0 0;letter-spacing:.02em}
 .frame{position:relative;background:linear-gradient(#121a33ee,#0b1022ee);border:1px solid var(--gold2);border-radius:6px;box-shadow:inset 0 0 0 3px #0a0e1c,inset 0 0 0 4px #5a4626,0 10px 30px #0008}
 .frame::before,.frame::after{content:"";position:absolute;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);top:-5px;left:calc(50% - 4.5px);box-shadow:0 0 6px #e8c87088}
@@ -225,10 +239,50 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
 .bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
+/* title screen. Until it is built, a dark cover hides the page (it lifts by itself if the script ever fails) */
+body.booting::after{content:"";position:fixed;inset:0;z-index:39;background:#010208;animation:boot .3s 4s forwards}
+@keyframes boot{to{opacity:0;visibility:hidden}}
+.intro{position:fixed;inset:0;z-index:40;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
+.intro>*{position:absolute}
+.ibg{inset:0;background:linear-gradient(#010208,#04061a 55%,#020309)}
+.iglow{left:-20%;right:-20%;top:22%;height:44%;background:radial-gradient(50% 50% at 50% 60%,#2c2f78aa,#161a4a55 55%,transparent 75%);opacity:0;transition:opacity 2.4s}
+.intro .sk{inset:0 0 34%;opacity:0;transition:opacity 2.4s}
+.imoon{left:50%;top:46%;height:min(46%,84vw,420px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;transform:translateY(22%);transition:opacity 1.8s,transform 2.6s cubic-bezier(.15,.7,.25,1);
+ background:radial-gradient(circle at 31% 58%,#0000000d 0 7%,transparent 7.5%),radial-gradient(circle at 63% 30%,#0000000f 0 5%,transparent 5.5%),radial-gradient(circle at 60% 66%,#00000009 0 11%,transparent 11.5%),radial-gradient(circle at 42% 36%,#fffdf6,#f0e9d6 45%,#d9d1b9 75%,#bfb79d);
+ box-shadow:0 0 40px 10px #f6eed855,0 0 140px 46px #c8d0ff22}
+.imt,.ifr{left:0;right:0;background:50% 100%/auto 100% repeat-x;image-rendering:pixelated;opacity:0;transition:opacity 1.4s .3s}
+.imt{bottom:39%;height:12%;background-image:url(map/mountains_wide.png);filter:brightness(.5)}
+.ifr{bottom:37%;height:12.5%;background-image:url(map/forest_wide.png);filter:brightness(.42) saturate(.7)}
+.iland{left:0;right:0;top:63%;bottom:0;background:linear-gradient(#10121f,#07080f 45%,#030409);opacity:0;transition:opacity 1.4s .3s}
+.iland svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.iwolf{left:50%;bottom:36.6%;height:22%;aspect-ratio:222/240;translate:-50% 0}
+.iwolf img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s .9s}
+.iwolf .b{filter:brightness(0)}.iwolf .e{transition:opacity .25s}
+.imi{left:0;width:1840px;bottom:calc(37% - 22px);height:46px;opacity:0;transition:opacity 2s .6s;background:radial-gradient(closest-side,#b4bcff26,transparent) 0 0/230px 100% repeat-x,radial-gradient(closest-side,#d0d4ff18,transparent) 70px 30%/184px 60% repeat-x;animation:mist 70s linear infinite}
+.istory{left:5%;right:5%;top:30%;text-align:center;font:italic 500 clamp(18px,5vw,24px)/1.45 "Alegreya Sans",serif;color:#cfc9e6;transition:opacity .8s}
+.istory p{margin:0 0 .8em;opacity:0;transform:translateY(10px);transition:opacity 1.1s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.istory p.on{opacity:1;transform:none}.istory em{color:#ff8f78;text-shadow:0 0 14px #ff3a2a66}
+.ititle{left:0;right:0;top:max(6.5%,env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none}
+.ititle .logo{--ls:clamp(46px,15.4vw,74px);opacity:0;transform:scale(.92);transition:opacity 1.1s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.iplay{left:0;right:0;top:73%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(16px);transition:opacity .9s,transform .9s;pointer-events:none}
+#play{display:flex;align-items:center;justify-content:center;gap:.45em;min-width:min(66vw,270px);min-height:62px;padding:0 1em 0 1.2em;font:900 clamp(22px,6.4vw,28px) Cinzel,serif;letter-spacing:.2em;color:#2a1706;
+ border:1px solid #fff0b8;border-radius:8px;background:linear-gradient(#fbe3a0,#e2b45c 45%,#b9853a 55%,#efca7c);text-shadow:0 1px 0 #fff6;animation:playglow 2.2s ease-in-out infinite}
+#play svg{width:.62em;height:.62em;margin-left:-.2em}
+@keyframes playglow{0%,100%{box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 2px #7a541c44,0 4px 0 #5a3a10,0 0 0 #ffd27a00,0 10px 24px #000a}50%{box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 2px #7a541c44,0 4px 0 #5a3a10,0 0 30px #ffd27acc,0 10px 24px #000a}}
+.isnd{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;font:700 14px "Alegreya Sans";letter-spacing:.08em;color:#b8b2d0;background:#0b0f22aa;border-color:#ffffff24;box-shadow:none}
+.isnd svg{width:20px;height:20px}.isnd[aria-pressed=true] .x,.isnd[aria-pressed=false] .w{display:none}
+.iskip{left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0;text-align:center;font:700 12px "Alegreya Sans";letter-spacing:.2em;text-transform:uppercase;color:#ffffff4d;transition:opacity .6s}
+.intro.s1 .sk{opacity:1}
+.intro.s2 .istory,.intro.s2 .iskip{opacity:0}
+.intro.s2 .imoon{opacity:1;transform:none}.intro.s2 .iglow{opacity:1}.intro.s2 :is(.imt,.ifr,.iland){opacity:1}.intro.s2 .imi{opacity:1}.intro.s2 .iwolf .b{opacity:1}
+.intro.s3 .iwolf .e{opacity:1}.intro.s3 .ititle .logo{opacity:1;transform:none}
+.intro.s4 .iplay{opacity:1;transform:none;pointer-events:auto}
+.intro.done *{transition-duration:.35s!important;transition-delay:0s!important}
+.intro.out>:not(.ititle){opacity:0!important;transition:opacity .8s!important}
+@media(prefers-reduced-motion:reduce){.imoon,.istory p,.iplay,.ititle .logo{transform:none!important}.imi,#play{animation:none}.tx .s{display:none}.intro.out .ititle{opacity:0;transition:opacity .3s}}
 /* one screen: everything above the fold, buttons at the bottom */
 .app{height:100dvh;min-height:0;gap:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.logo .l1{font-size:clamp(20px,6vw,32px)}.logo .l2{font-size:clamp(34px,10.5vw,54px)}
-.logo{margin-top:0}.tagline{display:none}
+.tagline{display:none}
 .scene{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #track{flex:1 1 0;min-height:90px;width:100%;background:#0f0b2d}
 .scene .moonline{padding:8px 14px 10px;margin:0}
@@ -244,16 +298,13 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 @media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick{animation:none}}
 </style>
 </head>
-<body>
+<body class="booting">
 <div class="sky" aria-hidden="true"><div class="stars" id="stars"></div><div class="orb"></div>
  <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 L40 40 L70 62 L110 30 L150 58 L190 36 L230 60 L270 28 L310 55 L350 34 L400 58 V120 H0Z" fill="#0b1226"/>
  <path d="M0 95 l8-22 8 22 6-16 6 16 9-28 9 28 7-18 7 18 10-24 10 24 6-14 6 14 8-26 8 26 7-17 7 17 9-22 9 22 6-15 6 15 10-27 10 27 7-18 7 18 8-21 8 21 6-14 6 14 9-25 9 25 7-17 7 17 8-23 8 23 6-15 6 15 9-26 9 26 7-18 7 18 8-20 8 20V120H0Z" fill="#060a16"/></svg>
  <div class="fog"></div></div>
 <div class="app">
-  <h1 class="logo" aria-label="The Path: Origins"><span class="l1 engrave">THE&nbsp;P<svg viewBox="0 0 46 60" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".45" stop-color="#d9b061"/><stop offset=".55" stop-color="#9c7232"/><stop offset="1" stop-color="#f0d08e"/></linearGradient></defs>
-   <circle cx="23" cy="5" r="5" fill="#f4efe0"/><circle cx="23" cy="5" r="8" fill="#f4efe0" opacity=".18"/>
-   <path d="M23 12 L2 60 H10 L23 26 L36 60 H44Z" fill="url(#gA)"/>
-   <g fill="#c99a48"><ellipse cx="23" cy="56" rx="7" ry="2.2"/><ellipse cx="22" cy="49" rx="5.6" ry="1.9"/><ellipse cx="24" cy="42.5" rx="4.4" ry="1.6"/><ellipse cx="23" cy="36.5" rx="3.4" ry="1.3"/><ellipse cx="23" cy="31.5" rx="2.4" ry="1"/></g></svg>TH:</span><span class="l2 ember">ORIGINS</span></h1>
+  <h1 class="logo" id="logo"><span class="sr">The Path: Origins</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span></span></h1>
   <p class="tagline">Something waits at the end of the path…</p>
   <div class="scene frame">
     <button class="sound" id="snd">Sound on</button>
@@ -292,15 +343,16 @@ const $=id=>document.getElementById(id);
 // sound: unlocked by the first tap, since phones block audio that a tap didn't start
 // Web Audio: fetch each howl, decode it in memory, and play it through an AudioContext
 // that the Sound button's tap unlocks (phones block sound a tap didn't start).
-let ctx=null,soundOn=false;const buf={};
-function loadSounds(){for(const k of["power","transform","short"])fetch("sounds/howl_"+k+".wav").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+let ctx=null,soundOn=false;const buf={},bufP={};
+function loadSounds(){for(const k of["power","transform","short"])bufP[k]=fetch("sounds/howl_"+k+".wav").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
  .then(d=>new Promise((ok,no)=>ctx.decodeAudioData(d,ok,no))).then(b=>{buf[k]=b}).catch(e=>{$("snd").textContent="Sound failed";console.error("howl",k,e)})}
 function howl(k){if(!soundOn||!ctx||!buf[k])return;if(ctx.state!=="running")ctx.resume();const n=ctx.createBufferSource();n.buffer=buf[k];n.connect(ctx.destination);n.start()}
-$("snd").onclick=()=>{
- if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("snd").textContent="No sound here";return}ctx=new AC();loadSounds()}
- soundOn=!soundOn;$("snd").textContent=soundOn?"Sound off":"Sound on";
- if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start();
-  setTimeout(()=>howl("short"),600)}};  // a short howl confirms sound works
+function setSound(on){
+ if(on&&!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("snd").textContent="No sound here";return false}ctx=new AC();loadSounds()}
+ soundOn=on;$("snd").textContent=soundOn?"Sound off":"Sound on";
+ if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start()}
+ return true}
+$("snd").onclick=()=>{if(setSound(!soundOn)&&soundOn)setTimeout(()=>howl("short"),600)};  // a short howl confirms sound works
 // preload sprites
 for(const m of[...Object.values(MONSTERS),BOSS])for(const v of[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat())if(v)new Image().src=v;
 
@@ -477,7 +529,8 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
    boom:()=>{tone("sine",90,30,.005,.7,1);noise("lowpass",1200,60,.005,.6,.7,1)},
    brass:()=>{[196,247,294].forEach(f=>tone("sawtooth",f,f*1.01,.03,.35,.18))},
    rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
-   ping:()=>tone("triangle",1400,1100,.004,.25,.4)})[kind]?.()}
+   ping:()=>tone("triangle",1400,1100,.004,.25,.4),
+   start:()=>{note("sine",98,0,1.8,.32);note("triangle",392,.02,1.2,.12);note("triangle",587,.12,1.3,.1);note("sine",784,.22,1.6,.07);noise("lowpass",900,120,.02,1.2,.7,.3)}})[kind]?.()}
 
 function makeFX(card,stage,wrap,spr,name){
  const th=THEME[name]||{c:"#ffd98a"};
@@ -737,7 +790,50 @@ $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
 for(let i=0;i<4;i++){new Image().src=S("knight_walk_"+i);new Image().src=S("werewolf_map_"+i)}
 ["sky_mountains","ground_strip","arch","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].forEach(n=>new Image().src=M(n));
-buildTrack();newPlayer();reset();
+// title screen: three lines of story, then the title over a rising moon, the Werewolf's shade at the end of
+// a cobbled road, and Play. A tap skips ahead; Play flies the title up into the header and fades the rest away.
+function roadSvg(){let s=5;const R=()=>(s=s*16807%2147483647)/2147483647,N=26;let st="",py=0;
+ for(let k=1;k<=N;k++){const y=360*Math.pow(k/N,1.8),h=y-py,hw=4+160*y/300,n=6;
+  for(let i=0;i<n;i++){const cx=200+hw*(-1+(2*i+1)/n)+(R()-.5)*hw/n*.35,cy=y-h/2,rx=hw/n*(.76+R()*.12),ry=h*.4,l=13+R()*8;
+   st+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="hsl(232 14% ${l|0}%)"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy-ry*.3).toFixed(1)}" rx="${(rx*.7).toFixed(1)}" ry="${(ry*.48).toFixed(1)}" fill="hsl(238 24% ${(l+12)|0}%)" opacity=".42"/>`}
+  py=y}
+ return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><defs><linearGradient id="rl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6d0ff" stop-opacity=".28"/><stop offset=".55" stop-color="#d6d0ff" stop-opacity="0"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#03040a" stop-opacity="0"/><stop offset=".85" stop-color="#03040a" stop-opacity=".85"/></linearGradient></defs><path d="M196 0H204L380 360H20Z" fill="#0a0c16"/>${st}<path d="M196 0H204L380 360H20Z" fill="url(#rl)"/><path d="M196 0H204L380 360H20Z" fill="url(#rd)"/></svg>`}
+let closeIntro=()=>{};
+function intro(){return new Promise(res=>{
+ const app=document.querySelector(".app"),logo=$("logo"),d=document.createElement("div");
+ let wantSound=true,timer=0,i=0,gone=false;
+ d.className="intro";d.id="intro";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","The Path: Origins");
+ d.innerHTML=`<div class="ibg"></div>${stars()}<i class="iglow"></i><div class="imoon"></div><i class="imt"></i><i class="ifr"></i><div class="iland">${roadSvg()}</div>
+  <div class="iwolf"><img class="b" src="${BOSS.idle}" alt=""><img class="e" alt=""></div><i class="imi"></i>
+  <div class="istory"><p>A lone knight sets out on the forest path.</p><p>Every night, the moon grows fuller…</p><p>…and at the end of the path,<br><em>something waits.</em></p></div>
+  <div class="ititle">${logo.outerHTML.replace(' id="logo"',"").replace('<h1','<div').replace('</h1>','</div>')}</div>
+  <div class="iplay"><button id="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Play</button>
+   <button class="isnd" id="isnd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound on</span></button></div>
+  <p class="iskip">Tap to skip</p>`;
+ document.body.append(d);document.body.classList.remove("booting");app.inert=true;logo.style.visibility="hidden";
+ shadeOf(BOSS.idle,EYES0).then(u=>d.querySelector(".iwolf .e").src=u);
+ const ps=d.querySelectorAll(".istory p"),play=d.querySelector("#play"),snd=d.querySelector("#isnd");
+ const steps=[[250,()=>d.classList.add("s1")],[500,()=>ps[0].classList.add("on")],[1800,()=>ps[1].classList.add("on")],[3100,()=>ps[2].classList.add("on")],
+  [4800,()=>d.classList.add("s2")],[6300,()=>d.classList.add("s3")],[7200,()=>{d.classList.add("s4");setTimeout(()=>gone||play.focus({preventScroll:true}))}]];
+ let t0=0;const tick=()=>{while(i<steps.length&&performance.now()-t0>=steps[i][0])steps[i++][1]();if(i<steps.length)timer=setTimeout(tick,40)};
+ const skip=()=>{if(i>=steps.length)return;clearTimeout(timer);d.classList.add("done");while(i<steps.length)steps[i++][1]()};
+ d.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))skip()});
+ const key=e=>{if(i<steps.length&&!e.repeat){e.preventDefault();skip()}};document.addEventListener("keydown",key);
+ snd.onclick=()=>{wantSound=!wantSound;snd.setAttribute("aria-pressed",wantSound);snd.querySelector("span").textContent=wantSound?"Sound on":"Sound off"};
+ const end=()=>{if(gone)return;gone=true;clearTimeout(timer);document.removeEventListener("keydown",key);d.remove();app.inert=false;logo.style.visibility="";res()};
+ closeIntro=end;
+ play.onclick=async()=>{if(gone||d.classList.contains("out"))return;play.disabled=true;
+  if(wantSound&&setSound(true)){sfx("start");Promise.race([bufP.short,wait(2500)]).then(()=>howl("short"))}
+  // fly the big title into the header logo; measure both at rest (a skip or a quick tap can land mid fade-in)
+  const big=d.querySelector(".ititle .logo"),lk=big.querySelector(".lk");d.classList.remove("done");big.style.transition="none";big.style.transform="none";
+  if(!RM){const a=lk.getBoundingClientRect(),b=logo.querySelector(".lk").getBoundingClientRect();
+   lk.style.transformOrigin="0 0";lk.style.transition="transform .9s cubic-bezier(.6,0,.2,1)";
+   lk.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}
+  d.classList.add("out");
+  await wait(RM?300:950);end()};
+ // wait for the fonts (briefly) so the story doesn't change typeface as it fades in
+ Promise.race([document.fonts?document.fonts.ready:0,wait(1200)]).then(()=>{t0=performance.now();tick()})})}
+buildTrack();newPlayer();reset();intro();
 }
 </script>
 </body>

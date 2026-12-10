@@ -21,4 +21,4 @@
 ## Phone version (web/index.html)
 
 - **Guard** (battle command): halves the damage of the monster's next hit. Only in the phone version so far.
-- The phone version has the full-screen encounters, shop, boss intro and battle effects; the desktop game (`path_preview.py`) has none of these yet.
+- The phone version has the title screen with a short story intro and a Play button, full-screen encounters, shop, boss intro and battle effects; the desktop game (`path_preview.py`) has none of these yet.
