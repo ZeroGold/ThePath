@@ -130,6 +130,15 @@ def _reverb(dry, tail, gap, level_db=None, mix=None, hi_cut=None, stereo=False):
 
 
 # ------------------------------------------------------------------- howls ----
+# Mix for the power-up / transform howls. The original spec (overtones 1.0/.62/.46/.33/.22,
+# roar -6.3 dB, octave -9.8 dB, sharp copy -9.9 dB) sounded like an engine, not a howl,
+# so the voice now leads with a near-pure tone and the beast layers sit underneath.
+VOICE_LEVELS = [1.0, 0.30, 0.12, 0.06, 0.03]
+VOICE_DRIVE = 0.6     # distortion amount (higher = grittier)
+OCTAVE_DB = -16.0
+ROAR_DB = -18.0
+SHARP_DB = -12.0
+
 def _big_howl(length, fall, hold_end_hz, level):
     """Power-up recipe; the transform howl is the same thing shortened."""
     t = _t(length)
@@ -138,17 +147,17 @@ def _big_howl(length, fall, hold_end_hz, level):
     vib = np.where(t > 0.33, 10 * np.sin(2 * np.pi * 5.6 * t), 0.0)
     f0 = (f0 + vib) * _wobble(n, 0.004)
 
-    levels = [1.0, 0.62, 0.46, 0.33, 0.22]
-    voice = _drive(_harmonics(_phase(f0), f0, levels), 1.1)
+    levels = VOICE_LEVELS
+    voice = _drive(_harmonics(_phase(f0), f0, levels), VOICE_DRIVE)
     voice += 0.05 * _band(RNG.standard_normal(n), 900, 3200) / 0.3
 
     f_sharp = f0 * 2 ** (13 / 1200)
-    sharp = _drive(_harmonics(_phase(f_sharp), f_sharp, levels), 1.1)
+    sharp = _drive(_harmonics(_phase(f_sharp), f_sharp, levels), VOICE_DRIVE)
     d = int(0.007 * SR)
     sharp_right = np.concatenate([np.zeros(d), sharp[:-d]])
 
     f_oct = f0 / 2
-    octave = _drive(_harmonics(_phase(f_oct), f_oct, levels), 1.1)
+    octave = _drive(_harmonics(_phase(f_oct), f_oct, levels), VOICE_DRIVE)
 
     roar_f = 80 + (f0 - 335) / (565 - 335) * 35  # 80-115 Hz, following the howl
     roar = _saw(_phase(roar_f), roar_f, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 27 * t))
@@ -157,9 +166,9 @@ def _big_howl(length, fall, hold_end_hz, level):
 
     ref = 1.0
     main = _at(voice, -2.4, ref)
-    body = _at(octave, -9.8, ref) + _at(roar, -6.3, ref) + _at(grit, -33, ref)
+    body = _at(octave, OCTAVE_DB, ref) + _at(roar, ROAR_DB, ref) + _at(grit, -33, ref)
     left = main + body
-    right = main + body + _at(sharp_right, -9.9, ref)
+    right = main + body + _at(sharp_right, SHARP_DB, ref)
     env = _envelope(n, 0.040, 0.550)
     dry = np.array([left * env, right * env]) * level
     return _reverb(dry, tail=3.8, gap=0.030, level_db=-6.0, hi_cut=5200, stereo=True)
