@@ -877,7 +877,9 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
  try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();await walkTo(was,Math.min(1,dist/PATH));
   if(phase()>old){if(phase()===4)howl("power");await message("A New Phase","A howl echoes down the path.\nThe Werewolf grows stronger…","Continue",phaseArt(phase()))}
   if(r100()<=sh&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
-  if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;await fight(names[i],{...MONSTERS[names[i]]})}
+  if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
+   // running away sends you back to where this move started: no ground gained
+   if(await fight(names[i],{...MONSTERS[names[i]]})==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",`<div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div>`);
    if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);await message("Victory!",`With the end of the path in sight, you trek on to the neighboring village.\n\nYou won the Demo!\n${P.gold} G · ${P.xp} XP`,"Play again",knightArt("win"),"wincard");reset(true);music("path")}}
  }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
