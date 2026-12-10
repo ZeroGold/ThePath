@@ -81,6 +81,7 @@ MOON_PHASES = [("New Moon", "\U0001F311"), ("Crescent", "\U0001F312"), ("Half Mo
                ("Gibbous", "\U0001F314"), ("Full Moon", "\U0001F315")]
 MOVES_PER_PHASE = 3
 PHASE_HP, PHASE_ATK = 30, 3  # boss bonus per phase
+THIEF_ESCAPE = 40  # % chance the Thief runs off with the gold right after a successful steal
 
 
 def boss_for_phase(phase):
@@ -170,6 +171,7 @@ class SpriteView(tk.Canvas):
         self.frames, self.delay, self.bob, self.loop = frames, delay, bob or not loop, loop
         self.pose = None  # a single image that overrides the animation for a moment
         self.hidden = False
+        self.dx = 0  # horizontal offset, used to run a sprite off screen
         self.i = 0
         self.item = self.create_image(width // 2, height, anchor="s")
         if not frames:  # no art yet: draw a simple silhouette placeholder
@@ -191,7 +193,7 @@ class SpriteView(tk.Canvas):
         img = self.pose or idle
         self.itemconfig(self.item, image="" if self.hidden else img)
         if self.bob:  # single-frame sprites "breathe"
-            self.coords(self.item, int(self["width"]) // 2, self.ground - (2 if self.i % 4 < 2 else 0))
+            self.coords(self.item, int(self["width"]) // 2 + self.dx, self.ground - (2 if self.i % 4 < 2 else 0))
         self.i += 1
         self.after(self.delay, self.tick)
 
@@ -203,6 +205,14 @@ class SpriteView(tk.Canvas):
         """Play a short sequence of poses once, then fall back to idle."""
         for n, img in enumerate(imgs):
             self.after(ms_each * n, lambda img=img: self.show_pose(img, ms_each))
+
+    def slide_off(self, step=0):
+        """Run the sprite off the right edge of the canvas."""
+        self.dx += 22
+        x, y = self.coords(self.item)
+        self.coords(self.item, int(self["width"]) // 2 + self.dx, y)
+        if step < 25:
+            self.after(30, lambda: self.slide_off(step + 1))
 
     def blink(self, n=6):
         self.hidden = n % 2 == 1
@@ -614,6 +624,9 @@ class BattleWindow(Popup):
                 self.sprite.play([sprites("thief_steal")[0], sprites("thief_escape")[0]], 600)
                 self.write(f"The Thief snatches {amount}g from your purse! Beat it to get it back.",
                            "weak")
+                if random.randint(1, 100) <= THIEF_ESCAPE:
+                    self.after(1300, self.thief_escapes)
+                    return
             self.lock(False)
             return
         elif trait == "double_bite" and random.randint(1, 100) <= 25:
@@ -658,6 +671,18 @@ class BattleWindow(Popup):
         imgs = [frames[i] for i in idx if i < len(frames)]
         self.sprite.play(imgs, max(1, total_ms // len(imgs)))
         return True
+
+    def thief_escapes(self):
+        """The Thief runs off with what it stole: the fight ends and the gold is gone."""
+        if not self.winfo_exists():
+            return
+        self.write(f"The Thief bolts into the trees with your {self.stolen}g!", "bad")
+        self.result = "escaped"
+        run = sprites("thief_escape")
+        if run:
+            self.sprite.pose = run[0]
+        self.sprite.slide_off()
+        self.after(1800, self.close)
 
     def resolve_attack(self, bonus, pose=None, hit_text=None, miss=25, final=True):
         if not self.winfo_exists():

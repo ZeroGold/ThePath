@@ -5,6 +5,7 @@
 - **Slime** is still in the encounter pool but has no sprite yet, so its battles show a "no sprite yet" placeholder. Thief and Wild Dog now have full sprite sets (idle, intro, attack, special, hurt).
 - **Every enemy has a special trick** (first pass, numbers are guesses):
   - **Thief:** 30% of turns it grabs for your purse instead of attacking. It steals 10–25g, but you slap its hand away 1 time in 4. Beat it to get the gold back; flee or lose and it's gone.
+    It then has a 40% chance to run off with the gold, ending the fight (THIEF_ESCAPE).
   - **Slime:** oozes back together for +6 HP each turn. Fire stops it reforming that turn.
   - **Wild Dog:** 25% of the time it bites twice in one turn.
   - **Goblin:** 30% of the time it lights a bomb and throws it next for +7 damage.

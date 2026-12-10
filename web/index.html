@@ -48,7 +48,7 @@ button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .item{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:8px 10px;margin:6px 0}
 .item div{flex:1}.item b{display:block}.item button{min-width:76px}
 .ok{color:var(--good);font-weight:700}
-.stage{position:relative;height:clamp(160px,30vh,260px);display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(60% 30% at 50% 100%,#2a3a5e 0%,transparent 70%)}
+.stage{position:relative;overflow:hidden;height:clamp(160px,30vh,260px);display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(60% 30% at 50% 100%,#2a3a5e 0%,transparent 70%)}
 .stage img{max-height:100%;max-width:100%;object-fit:contain}
 .bob{animation:bob 1.3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
 .ph{width:150px;height:170px;border:2px dashed var(--mute);border-radius:50%;display:grid;place-items:center;color:var(--mute);font:700 48px Cinzel;margin-bottom:6px}
@@ -90,6 +90,7 @@ const MONSTERS={
  "Wild Dog":{hp:50,atk:10,weak:["fire"],gold:15,xp:6,howl:1,trait:"double_bite",idle:S("dog_idle"),intro:S("dog_snarl"),attack:[S("dog_leap"),S("dog_bite1")],bite:[S("dog_bite1"),S("dog_bite2")],hurt:S("dog_hurt"),wt:"The wild dog yelps and flees the flames!!!!"},
  "Iron Hound":{hp:110,atk:16,weak:[],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""}};
 const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:0,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
+const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
 const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3;
 const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
@@ -202,7 +203,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;write(`The slime oozes back together (+${h} HP).`)}burned=false;bars()}
   else if(E.trait==="steal"&&P.gold>0&&r100()<=30){
    if(r100()<=25){play(E.hurt,700);write("The Thief grabs for your coin purse… you slap its hand away!","crit")}
-   else{play(E.steal,1200);const a=Math.min(P.gold,rint(10,25));P.gold-=a;stolen+=a;refresh();write(`The Thief snatches ${a}g from your purse! Beat it to get it back.`,"weak")}
+   else{play(E.steal,1200);const a=Math.min(P.gold,rint(10,25));P.gold-=a;stolen+=a;refresh();write(`The Thief snatches ${a}g from your purse! Beat it to get it back.`,"weak");
+    if(r100()<=THIEF_ESCAPE){await wait(1300);write(`The Thief bolts into the trees with your ${stolen}g!`,"bad");pose={};
+     if(spr){spr.classList.remove("bob");spr.src=E.steal[1];spr.style.transition="transform 1s ease-in";requestAnimationFrame(()=>spr.style.transform="translateX(120vw)")}
+     return finish("escaped",1800)}}
    return lock(false)}
   else if(E.trait==="double_bite"&&r100()<=25){write("The Wild Dog lunges twice!","weak");await strike(0,E.bite,null,25,false);if(P.hp>0){await wait(800);strike(0,E.bite)}return}
   else if(E.trait==="furnace"){
