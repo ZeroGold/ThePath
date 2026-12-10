@@ -50,12 +50,16 @@ MONSTERS = {
                "intro_sprite": "goblin_alert", "attack_sprite": "goblin_stab",
                "hurt_sprite": "goblin_hurt", "bomb": {"chance": 30, "bonus": 7},
                "weak_text": "The goblin's rags catch fire!!!!"},
-    # TODO: the 2017 enemies have no sprites yet; they show a placeholder until art exists.
+    # TODO: the Slime has no sprite yet; it shows a placeholder until art exists.
     # TODO: every enemy should get its own special move (see TODO.md), e.g. the Thief steals gold.
     "Slime": {"hp": 40, "atk": 8, "weak": ["fire"], "gold": 12, "xp": 5, "trait": "regen",
               "weak_text": "The slime boils away!!!!"},
-    "Thief": {"hp": 55, "atk": 12, "weak": [], "gold": 25, "xp": 8, "weak_text": "", "trait": "steal"},
+    "Thief": {"hp": 55, "atk": 12, "weak": [], "gold": 25, "xp": 8, "weak_text": "", "trait": "steal",
+              "sprite": "thief_idle", "intro_sprite": "thief_sneak", "attack_sprite": "thief_stab",
+              "hurt_sprite": "thief_hurt", "steal_sprite": "thief_steal", "escape_sprite": "thief_escape"},
     "Wild Dog": {"hp": 50, "atk": 10, "weak": ["fire"], "gold": 15, "xp": 6, "howl": True, "trait": "double_bite",
+                 "sprite": "dog_idle", "intro_sprite": "dog_snarl", "attack_sprite": ["dog_leap", "dog_bite1"],
+                 "bite_sprite": ["dog_bite1", "dog_bite2"], "hurt_sprite": "dog_hurt",
                  "weak_text": "The wild dog yelps and flees the flames!!!!"},
     # Elite beast: rarer, tougher, pays more. Can't be fled from.
     "Iron Hound": {"hp": 110, "atk": 16, "weak": [], "gold": 60, "xp": 20, "sprite": "hound_sheet",
@@ -601,20 +605,23 @@ class BattleWindow(Popup):
             self.update_bars()
         elif trait == "steal" and self.player.gold > 0 and random.randint(1, 100) <= 30:
             if random.randint(1, 100) <= 25:
+                self.sprite.show_pose(sprites("thief_hurt")[0], 700)
                 self.write("The Thief grabs for your coin purse... you slap its hand away!", "crit")
             else:
                 amount = min(self.player.gold, random.randint(10, 25))
                 self.player.gold -= amount
                 self.stolen += amount
+                self.sprite.play([sprites("thief_steal")[0], sprites("thief_escape")[0]], 600)
                 self.write(f"The Thief snatches {amount}g from your purse! Beat it to get it back.",
                            "weak")
             self.lock(False)
             return
         elif trait == "double_bite" and random.randint(1, 100) <= 25:
             self.write("The Wild Dog lunges twice!", "weak")
-            self.resolve_attack(0, final=False)
+            bite = self.enemy.get("bite_sprite")
+            self.resolve_attack(0, bite, final=False)
             if self.player.hp > 0:
-                self.after(500, lambda: self.resolve_attack(0))
+                self.after(700, lambda: self.resolve_attack(0, bite))
             return
         elif trait == "furnace":
             if self.charged:
@@ -655,7 +662,12 @@ class BattleWindow(Popup):
     def resolve_attack(self, bonus, pose=None, hit_text=None, miss=25, final=True):
         if not self.winfo_exists():
             return
-        imgs = sprites(pose) if pose else []
+        if isinstance(pose, list):  # a sequence of single-image poses
+            imgs = [sprites(n)[0] for n in pose if sprites(n)]
+            if imgs:
+                self.sprite.play(imgs, 350)
+            pose = "seq"
+        imgs = sprites(pose) if pose and pose != "seq" else []
         if imgs:
             self.sprite.show_pose(imgs[0], 700)
         elif pose is None or pose == "lunge":

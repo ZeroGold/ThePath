@@ -2,7 +2,7 @@
 
 ## Enemies
 
-- **Slime, Thief and Wild Dog** are still in the encounter pool, but they have no sprites yet, so battles show a "no sprite yet" placeholder. Handle their art and tuning later.
+- **Slime** is still in the encounter pool but has no sprite yet, so its battles show a "no sprite yet" placeholder. Thief and Wild Dog now have full sprite sets (idle, intro, attack, special, hurt).
 - **Every enemy has a special trick** (first pass, numbers are guesses):
   - **Thief:** 30% of turns it grabs for your purse instead of attacking. It steals 10–25g, but you slap its hand away 1 time in 4. Beat it to get the gold back; flee or lose and it's gone.
   - **Slime:** oozes back together for +6 HP each turn. Fire stops it reforming that turn.
