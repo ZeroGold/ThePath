@@ -155,7 +155,7 @@ function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
 // The path as a scene: a cobbled road winding from your feet up to the horizon, where
 // something waits under the moon. Stones you've walked glow gold; red eyes brighten as the moon fills.
 function drawTrack(ph){
- const prog=Math.min(1,dist/PATH),f=ph/4;
+ const prog=walk.on?walk.p:Math.min(1,dist/PATH),f=ph/4;
  const P0=[150,300],P1=[470,235],P2=[40,170],P3=[300,112];
  const pt=t=>{const u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i])};
  const wid=t=>78*Math.pow(1-t,1.6)+3;
@@ -193,17 +193,20 @@ function drawTrack(ph){
  <g opacity="${eyes.toFixed(2)}"><circle cx="${ex-3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex+3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex}" cy="${ey-5}" r="7" fill="#ff3b30" opacity=".18"/></g>
  <rect y="150" width="520" height="70" fill="url(#fogG)"/>
  <g transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)}) scale(${ws.toFixed(2)})">
-  <circle cy="-14" r="22" fill="url(#lampG)"/>
-  <ellipse cy="1" rx="9" ry="2.5" fill="#000" opacity=".45"/>
-  <path d="M-5 0 L-4 -14 Q0 -17 4 -14 L5 0 Z" fill="#9aa1b4"/><path d="M-4 -14 L-9 -1 L-3 -3Z" fill="#7d2328"/>
-  <circle cy="-18" r="3.6" fill="#c8ccd6"/><rect x="-2.6" y="-19" width="5.2" height="1.2" fill="#2a2f45"/>
-  <path d="M5 -10 L13 -20" stroke="#e8e6dc" stroke-width="1.6"/><circle cx="6" cy="-8" r="2" fill="#ffd98a"/>
+  <circle cy="-16" r="26" fill="url(#lampG)"/>
+  <ellipse cy="1" rx="13" ry="3" fill="#000" opacity=".5"/>
+  <image href="${S("knight_walk_"+(walk.on?walk.f:0))}" x="-23" y="-60" width="48" height="62"/>
  </g>
  ${near}
  <g font-family="Cinzel,serif" font-size="13" font-weight="700">
   <text x="16" y="286" fill="#d8b26a">Start</text>
   <text x="504" y="286" fill="${dist>=PATH?"#ff6b5e":"#d8b26a"}" text-anchor="end">${dist>=PATH?"The end":Math.max(0,PATH-dist)+" to go"}</text>
  </g>`}
+// the knight walks to his new spot: walk cycle frames 1-3 while moving, frame 0 standing
+const walk={on:false,p:0,f:0};
+function walkTo(from,to){return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
+ const tick=now=>{const k=Math.min(1,(now-t0)/dur);walk.p=from+(to-from)*(1-Math.pow(1-k,2));walk.f=1+Math.floor((now-t0)/140)%3;drawTrack(phase());
+  if(k<1)requestAnimationFrame(tick);else{walk.on=false;drawTrack(phase());res()}};requestAnimationFrame(tick)})}
 function refresh(){
  const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
  drawTrack(ph);
@@ -303,7 +306,7 @@ async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh(
 function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
 let busy=false;
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
- try{const[dd,enc,g,sh]=MOVES[n];dist+=dd;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g}g)`;refresh();
+ try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g}g)`;refresh();await walkTo(was,Math.min(1,dist/PATH));
   if(phase()>old){if(phase()===4)howl("power");await message("A New Phase",`${PHASES[phase()]}\n\nA howl echoes down the path.\nThe Werewolf grows stronger…`)}
   if(r100()<=sh&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
   if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;await fight(names[i],{...MONSTERS[names[i]]})}
@@ -313,6 +316,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
+for(let i=0;i<4;i++)new Image().src=S("knight_walk_"+i);
 newPlayer();reset();
 }
 </script>
