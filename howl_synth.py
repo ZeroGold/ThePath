@@ -215,7 +215,11 @@ def make_wav(kind):
 
 
 if __name__ == "__main__":
+    import os
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "sounds")
+    os.makedirs(out, exist_ok=True)
     for name in SOUNDS:
-        with open(f"howl_{name}.wav", "wb") as f:
+        path = os.path.join(out, f"howl_{name}.wav")
+        with open(path, "wb") as f:
             f.write(make_wav(name))
-        print("wrote", f"howl_{name}.wav")
+        print("wrote", path)

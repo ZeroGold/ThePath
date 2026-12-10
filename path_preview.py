@@ -11,7 +11,6 @@ The old modules are left untouched; run this file on its own:  python path_previ
 import glob
 import os
 import random
-import threading
 import tkinter as tk
 
 try:
@@ -107,35 +106,39 @@ class Player:
 
 
 # ---------------------------------------------------------------- sound ----
-try:
-    import howl_synth  # needs numpy; without it the game stays silent
-except ImportError:
-    howl_synth = None
-
-_howls = {}
-_howl_lock = threading.Lock()
+# The howls ship as ready-made WAVs in assets/sounds, so the game needs nothing extra
+# installed to play them. howl_synth.py (numpy) is only needed to re-make them.
+SOUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "sounds")
 
 
-def _get_howl(kind):
-    with _howl_lock:
-        if kind not in _howls:
-            _howls[kind] = howl_synth.make_wav(kind)
-        return _howls[kind]
+def howl_path(kind):
+    return os.path.join(SOUND_DIR, f"howl_{kind}.wav")
 
 
 def prepare_howls():
-    """Build every howl in the background at startup so the first one plays instantly."""
-    if winsound and howl_synth:
-        threading.Thread(target=lambda: [_get_howl(k) for k in howl_synth.SOUNDS],
-                         daemon=True).start()
+    """Report at startup if the howls can't play, instead of failing silently mid-fight."""
+    if winsound is None:
+        print("[sound] winsound is only on Windows: howls are off.")
+        return
+    missing = [k for k in ("power", "transform", "short") if not os.path.exists(howl_path(k))]
+    if missing:
+        print(f"[sound] missing howl files in {SOUND_DIR}: {missing}. "
+              "Run 'python howl_synth.py' (needs numpy) to make them.")
 
 
 def play_howl(kind="power"):
     """kind: 'power' (boss intro / full moon), 'transform' (half HP), 'short' (beasts)."""
-    if winsound is None or howl_synth is None:
+    if winsound is None:
         return
-    threading.Thread(target=lambda: winsound.PlaySound(_get_howl(kind), winsound.SND_MEMORY),
-                     daemon=True).start()
+    path = howl_path(kind)
+    if not os.path.exists(path):
+        print(f"[sound] can't play howl '{kind}': {path} not found")
+        return
+    try:
+        # SND_ASYNC returns at once and Windows plays the file in the background.
+        winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+    except RuntimeError as err:
+        print(f"[sound] howl '{kind}' failed: {err}")
 
 
 # -------------------------------------------------------------- sprites ----
