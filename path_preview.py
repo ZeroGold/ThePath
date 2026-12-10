@@ -50,9 +50,10 @@ MONSTERS = {
                "intro_sprite": "goblin_alert", "attack_sprite": "goblin_stab",
                "hurt_sprite": "goblin_hurt", "bomb": {"chance": 30, "bonus": 7},
                "weak_text": "The goblin's rags catch fire!!!!"},
-    # TODO: the Slime has no sprite yet; it shows a placeholder until art exists.
     # TODO: every enemy should get its own special move (see TODO.md), e.g. the Thief steals gold.
     "Slime": {"hp": 40, "atk": 8, "weak": ["fire"], "gold": 12, "xp": 5, "trait": "regen",
+              "sprite": "slime_idle", "intro_sprite": "slime_slither", "attack_sprite": ["slime_slither", "slime_spit"],
+              "hurt_sprite": "slime_split", "regen_sprite": ["slime_split", "slime_merging", "slime_healed"],
               "weak_text": "The slime boils away!!!!"},
     "Thief": {"hp": 55, "atk": 12, "weak": [], "gold": 25, "xp": 8, "weak_text": "", "trait": "steal",
               "sprite": "thief_idle", "intro_sprite": "thief_sneak", "attack_sprite": "thief_stab",
@@ -610,7 +611,14 @@ class BattleWindow(Popup):
             elif self.ehp < self.enemy["hp"]:
                 heal = min(6, self.enemy["hp"] - self.ehp)
                 self.ehp += heal
+                self.sprite.play([sprites(n)[0] for n in self.enemy.get("regen_sprite", []) if sprites(n)], 350)
                 self.write(f"The slime oozes back together (+{heal} HP).")
+                self.burned = False
+                self.update_bars()
+                # let the merge animation finish before it spits
+                self.after(1100, lambda: self.winfo_exists() and self.resolve_attack(
+                    0, self.enemy.get("attack_sprite")))
+                return
             self.burned = False
             self.update_bars()
         elif trait == "steal" and self.player.gold > 0 and random.randint(1, 100) <= 30:

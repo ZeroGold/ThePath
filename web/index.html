@@ -114,7 +114,7 @@ const POTIONS={Potion:{hp:40,price:15,desc:"Restores 40 HP."},Ether:{mp:30,price
 const S=n=>"sprites/"+n+".png";
 const MONSTERS={
  Goblin:{hp:45,atk:9,weak:["fire"],gold:18,xp:5,idle:S("goblin_idle"),intro:S("goblin_alert"),attack:[S("goblin_stab")],hurt:S("goblin_hurt"),bomb:{chance:30,bonus:7},wt:"The goblin's rags catch fire!!!!"},
- Slime:{hp:40,atk:8,weak:["fire"],gold:12,xp:5,trait:"regen",wt:"The slime boils away!!!!"},
+ Slime:{hp:40,atk:8,weak:["fire"],gold:12,xp:5,trait:"regen",idle:S("slime_idle"),intro:S("slime_slither"),attack:[S("slime_slither"),S("slime_spit")],hurt:S("slime_split"),regen:["split","merging","healed"].map(n=>S("slime_"+n)),wt:"The slime boils away!!!!"},
  Thief:{hp:55,atk:12,weak:[],gold:25,xp:8,trait:"steal",idle:S("thief_idle"),intro:S("thief_sneak"),attack:[S("thief_stab")],hurt:S("thief_hurt"),steal:[S("thief_steal"),S("thief_escape")],wt:""},
  "Wild Dog":{hp:50,atk:10,weak:["fire"],gold:15,xp:6,howl:1,trait:"double_bite",idle:S("dog_idle"),intro:S("dog_snarl"),attack:[S("dog_leap"),S("dog_bite1")],bite:[S("dog_bite1"),S("dog_bite2")],hurt:S("dog_hurt"),wt:"The wild dog yelps and flees the flames!!!!"},
  "Iron Hound":{hp:110,atk:16,weak:[],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""}};
@@ -141,7 +141,7 @@ $("snd").onclick=()=>{
  if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start();
   setTimeout(()=>howl("short"),600)}};  // a short howl confirms sound works
 // preload sprites
-for(const m of[...Object.values(MONSTERS),BOSS])for(const v of[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite].flat())if(v)new Image().src=v;
+for(const m of[...Object.values(MONSTERS),BOSS])for(const v of[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat())if(v)new Image().src=v;
 
 let P,dist,turns;
 function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,weapons:["Rusty Dagger"],items:{Potion:1,Ether:0},eq:"Rusty Dagger"}}
@@ -230,7 +230,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  async function enemyTurn(){
   if(isBoss&&!enraged&&ehp<=E.hp/2){enraged=true;E={...E,atk:E.atk+E.enrage};write("The Werewolf's eyes burn red. It transforms into a frenzy!","weak");howl("transform");play(E.intro,1500)}
   eturns++;
-  if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;write(`The slime oozes back together (+${h} HP).`)}burned=false;bars()}
+  if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;play(E.regen,1050);write(`The slime oozes back together (+${h} HP).`);burned=false;bars();await wait(1100);return strike(0,E.attack)}burned=false;bars()}
   else if(E.trait==="steal"&&P.gold>0&&r100()<=30){
    if(r100()<=25){play(E.hurt,700);write("The Thief grabs for your coin purse… you slap its hand away!","crit")}
    else{play(E.steal,1200);const a=Math.min(P.gold,rint(10,25));P.gold-=a;stolen+=a;refresh();write(`The Thief snatches ${a}g from your purse! Beat it to get it back.`,"weak");

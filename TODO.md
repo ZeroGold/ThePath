@@ -2,7 +2,7 @@
 
 ## Enemies
 
-- **Slime** is still in the encounter pool but has no sprite yet, so its battles show a "no sprite yet" placeholder. Thief and Wild Dog now have full sprite sets (idle, intro, attack, special, hurt).
+- Every enemy now has sprites. Slime: slithers in, slither + acid spit to attack, split → merging → healed when it regenerates, splits when hit.
 - **Every enemy has a special trick** (first pass, numbers are guesses):
   - **Thief:** 30% of turns it grabs for your purse instead of attacking. It steals 10–25g, but you slap its hand away 1 time in 4. Beat it to get the gold back; flee or lose and it's gone.
     It then has a 40% chance to run off with the gold, ending the fight (THIEF_ESCAPE).
