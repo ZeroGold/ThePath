@@ -43,6 +43,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya San
 .orn{display:block;width:2.6em;height:.075em;background:linear-gradient(90deg,transparent,#d8b26a);position:relative}
 .orn::after{content:"";position:absolute;right:-.2em;top:50%;width:.3em;height:.3em;translate:0 -50%;rotate:45deg;background:#f0d08e;box-shadow:0 0 .3em #e8c870}
 .orn.r{transform:scaleX(-1)}
+.l3{display:flex;align-items:center;gap:.9em;margin-top:.1em;font-size:.24em;font-weight:700;letter-spacing:.62em}
+.l3::before,.l3::after{content:"";width:3.2em;height:.1em;background:linear-gradient(90deg,transparent,#c9c6e6b0)}.l3::after{transform:scaleX(-1)}
+.l3 .tx{--r:.12em;--dy:.1em;--g:linear-gradient(#ffffff,#dcdaf2 45%,#8f8cb4 58%,#d4d2ec)}.l3 .tx>*{margin-right:-.62em}.l3 .tx .h{translate:0 -.06em}
 .l2{font-weight:900;letter-spacing:.02em;margin-top:.07em;--r:.06em;--dy:.07em;--g:linear-gradient(#fff0bf,#ffcf72 24%,#ff9838 47%,#cc4814 61%,#e8782a 79%,#ffc36a);filter:drop-shadow(0 0 .27em #ff7a2a38)}
 .engrave{background:linear-gradient(#fff4cf 0%,#e6c27a 38%,#9c7232 52%,#d9b061 68%,#f6dca0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ember{background:linear-gradient(#ffe2a0 0%,#ffb24a 35%,#e0661c 62%,#ffb050 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -240,8 +243,16 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
 /* title screen. Until it is built, a dark cover hides the page (it lifts by itself if the script ever fails) */
-body.booting::after{content:"";position:fixed;inset:0;z-index:39;background:#010208;animation:boot .3s 4s forwards}
-@keyframes boot{to{opacity:0;visibility:hidden}}
+.load{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:linear-gradient(#03041a,#0a0c2e 40%,#1a1848 75%,#2a2358);transition:opacity .6s,visibility .6s}
+.load.gone{opacity:0;visibility:hidden;pointer-events:none}
+.lbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(64vw,300px)}
+.lmoon{width:44px;height:44px;margin-bottom:10px;border-radius:50%;rotate:-18deg;box-shadow:inset -11px 6px 0 #f3e9cb;filter:drop-shadow(0 0 8px #f3e9cb88);animation:lpulse 2.4s ease-in-out infinite}
+@keyframes lpulse{50%{filter:drop-shadow(0 0 16px #f3e9cbcc)}}
+.lt{margin:0;padding-left:.4em;font:700 13px Cinzel,serif;letter-spacing:.4em;color:#e9d9a8}
+.lbar{width:100%;height:6px;border-radius:3px;background:#0007;box-shadow:inset 0 0 0 1px #d8b26a55;overflow:hidden}
+#lfill{display:block;width:0;height:100%;background:linear-gradient(90deg,#b9853a,#ffd98a);box-shadow:0 0 10px #ffd27a;transition:width .25s}
+.lp{margin:0;font:700 12px "Alegreya Sans",sans-serif;letter-spacing:.15em;color:#ffffff70}
+@media(prefers-reduced-motion:reduce){.lmoon{animation:none}}
 .intro{--g:63%;--kh:min(21vh,40vw);position:fixed;inset:0;z-index:40;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
 .intro>*{position:absolute}
 .ibg{inset:0;background:linear-gradient(#03041a,#0a0c2e 22%,#1a1848 36%,#2d2660 46%,#2a2358 63%)}
@@ -312,13 +323,14 @@ body.booting::after{content:"";position:fixed;inset:0;z-index:39;background:#010
 @media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick{animation:none}}
 </style>
 </head>
-<body class="booting">
+<body>
+<div class="load" id="load" role="status" aria-label="Loading"><div class="lbox"><i class="lmoon"></i><p class="lt">LOADING</p><div class="lbar"><i id="lfill"></i></div><p class="lp" id="lpct">0%</p></div></div>
 <div class="sky" aria-hidden="true"><div class="stars" id="stars"></div><div class="orb"></div>
  <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 L40 40 L70 62 L110 30 L150 58 L190 36 L230 60 L270 28 L310 55 L350 34 L400 58 V120 H0Z" fill="#0b1226"/>
  <path d="M0 95 l8-22 8 22 6-16 6 16 9-28 9 28 7-18 7 18 10-24 10 24 6-14 6 14 8-26 8 26 7-17 7 17 9-22 9 22 6-15 6 15 10-27 10 27 7-18 7 18 8-21 8 21 6-14 6 14 9-25 9 25 7-17 7 17 8-23 8 23 6-15 6 15 9-26 9 26 7-18 7 18 8-20 8 20V120H0Z" fill="#060a16"/></svg>
  <div class="fog"></div></div>
 <div class="app">
-  <h1 class="logo" id="logo"><span class="sr">The Path: Origins</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span></span></h1>
+  <h1 class="logo" id="logo"><span class="sr">The Path: Origins (demo)</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span><span class="l3"><span class="tx"><span class="o">DEMO</span><span class="h">DEMO</span><span class="f">DEMO</span></span></span></span></h1>
   <p class="tagline">Something waits at the end of the path…</p>
   <div class="scene frame">
     <button class="sound" id="snd">Sound on</button>
@@ -368,7 +380,6 @@ function setSound(on){
  return true}
 $("snd").onclick=()=>{if(setSound(!soundOn)&&soundOn)setTimeout(()=>howl("short"),600)};  // a short howl confirms sound works
 // preload sprites
-for(const m of[...Object.values(MONSTERS),BOSS])for(const v of[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat())if(v)new Image().src=v;
 
 let P,dist,turns;
 function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,weapons:["Rusty Dagger"],items:{Potion:1,Ether:0},eq:"Rusty Dagger"}}
@@ -802,12 +813,21 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
-for(let i=0;i<4;i++){new Image().src=S("knight_walk_"+i);new Image().src=S("werewolf_map_"+i)}
-["sky_mountains","ground_strip","arch","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].forEach(n=>new Image().src=M(n));
-// title screen: three lines of story, then the title over a rising moon, the Werewolf's shade at the end of
-// a cobbled road, and Play. A tap skips ahead; Play flies the title up into the header and fades the rest away.
+// loading screen: every picture (and the fonts) is in before the intro starts, so nothing pops in
+const ASSETS=[...new Set([...Object.values(MONSTERS),BOSS].flatMap(m=>[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat()).filter(Boolean)
+ .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("werewolf_map_"+i),S("salesman_walk_"+i)]),S("salesman_portrait_0"),
+  ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M)))];
+const keep=[];  // hold on to the loaded images so the browser keeps them decoded
+function preload(){const n=ASSETS.length+1;let k=0;
+ const tick=()=>{const p=Math.round(++k/n*100)+"%";$("lfill").style.width=p;$("lpct").textContent=p};
+ const one=u=>new Promise(ok=>{const im=new Image();keep.push(im);im.onload=()=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(ok);im.onerror=()=>{console.warn("missing",u);ok()};im.src=u}).then(tick);
+ const fonts=(document.fonts?Promise.all(["900 1em Cinzel","700 1em Cinzel","400 1em 'Alegreya Sans'","700 1em 'Alegreya Sans'"].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(tick);
+ return Promise.race([Promise.all([...ASSETS.map(one),fonts]),wait(25000)])}
+async function boot(){const el=$("load"),t0=performance.now();document.querySelector(".app").inert=true;await preload();
+ intro();if(performance.now()-t0>300){await wait(250);el.classList.add("gone");await wait(650)}el.remove()}
+// title screen: the knight walks onto the forest path, then the title and Play. A tap skips ahead;
+// Play flies the title up into the header while the knight walks on and the rest fades away.
 let closeIntro=()=>{};
-// title screen: the knight walks onto the forest path, then the title and Play appear
 function intro(){return new Promise(res=>{
  const app=document.querySelector(".app"),logo=$("logo"),d=document.createElement("div");
  let wantSound=true,timer=0,i=0,gone=false,fr=0;
@@ -822,7 +842,7 @@ function intro(){return new Promise(res=>{
   <div class="iplay"><button id="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Play</button>
    <button class="isnd" id="isnd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound on</span></button></div>
   <p class="iskip">Tap to skip</p>`;
- document.body.append(d);document.body.classList.remove("booting");app.inert=true;logo.style.visibility="hidden";
+ document.body.append(d);app.inert=true;logo.style.visibility="hidden";
  const kn=d.querySelector(".ikn"),play=d.querySelector("#play"),snd=d.querySelector("#isnd");
  // walking frames 1-3 like on the map; frame 0 is standing
  const stride=on=>{clearInterval(fr);let f=1;kn.dataset.f=on&&!RM?1:0;if(on&&!RM)fr=setInterval(()=>kn.dataset.f=f=f%3+1,140)};
@@ -846,7 +866,7 @@ function intro(){return new Promise(res=>{
   await wait(RM?300:950);end()};
  // wait for the fonts (briefly) so the title doesn't change typeface as it fades in
  Promise.race([document.fonts?document.fonts.ready:0,wait(1200)]).then(()=>{t0=performance.now();tick()})})}
-buildTrack();newPlayer();reset();intro();
+buildTrack();newPlayer();reset();boot();
 }
 </script>
 </body>
