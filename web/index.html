@@ -39,13 +39,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya San
 .scene{padding:0;overflow:visible}.scene #track{border-radius:5px 5px 0 0}.scene .moonline{padding:4px 16px 14px}
 #track{display:block;width:100%;height:auto}.moonline svg{flex:none}
 .journey{padding:12px 16px 4px}
-.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-.jtop b{font:900 22px Cinzel,serif;color:var(--gold)}.jtop .left{font:700 17px Cinzel,serif;color:var(--ink)}.jtop .left.end{color:#ff6b5e}
-.segs{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:center}
-.segs i{height:12px;border-radius:2px;background:#1b2238;border:1px solid #3a3222}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:22px}
+.togo{font:700 18px Cinzel,serif;color:var(--ink)}.togo b{font-size:30px;color:var(--gold);margin-right:4px}.togo.end b{color:#ff6b5e}
+.jrow{display:flex;align-items:center;gap:8px}
+.segs{position:relative;flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:center}
+.segs i{height:14px;border-radius:2px;background:#1b2238;border:1px solid #3a3222;transition:background .2s}
+.segs i.fin{background:#2a1418;border-color:#7a2a2a}
 .segs i.on{background:linear-gradient(#f3d58f,#b8892f);border-color:#f3d58f;box-shadow:0 0 6px #e8c87066}
-.segs i.nx{background:repeating-linear-gradient(90deg,#d8b26a55 0 3px,transparent 3px 6px);border-color:#d8b26a88}
-.jends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:5px}.jends span:last-child{color:#ff8a80}
+.segs i.on.fin{background:linear-gradient(#ffb08a,#c2412c);border-color:#ffb08a}
+.segs i.nx{background:linear-gradient(90deg,#d8b26a 0 50%,#1b2238 50%)}
+.segs i.pv:not(.on){background:repeating-linear-gradient(135deg,#f3d58faa 0 4px,#f3d58f33 4px 8px);border-color:#f3d58f}
+.jk{position:absolute;bottom:12px;height:34px;translate:-50% 0;pointer-events:none;filter:drop-shadow(0 2px 2px #000);transition:left .6s ease-out}
+.jboss{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#140a12;border:2px solid #b8453a}
+.jends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:5px 48px 0 0}.fintxt{color:#ff8a80}
 .moonline{display:flex;align-items:center;gap:12px;margin-top:10px}
 .moonline b{font-family:Cinzel,serif;color:var(--gold)}.moonline.full b{color:var(--hp)}
 .small{font-size:14px;color:var(--mute)}
@@ -116,7 +122,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
   <p class="tag">Something waits at the end of the path…</p>
   <div class="scene frame">
     <button class="sound" id="snd">Sound on</button>
-    <svg id="track" viewBox="0 0 520 300" aria-hidden="true"></svg>
+    <svg id="track" viewBox="0 0 520 240" aria-hidden="true"></svg>
     <div class="journey" id="journey" role="progressbar" aria-valuemin="0" aria-valuemax="60"></div>
     <div class="moonline" id="moon"></div>
   </div>
@@ -175,67 +181,66 @@ function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
  const f=ph/4,R=size/2,rx=Math.abs(1-2*f)*R,sweep=f<.5?0:1;
  const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#eee9dc"/>`;
  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${R-1}" fill="#1a2140" stroke="#d8b26a88"/>${lit}</svg>`}
-// The path as a scene: a cobbled road winding from your feet up to the horizon, where
-// something waits under the moon. Stones you've walked glow gold; red eyes brighten as the moon fills.
-function drawTrack(ph){
- const prog=walk.on?walk.p:Math.min(1,dist/PATH),f=ph/4;
- const P0=[150,300],P1=[470,235],P2=[40,170],P3=[300,112];
- const pt=t=>{const u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i])};
- const wid=t=>78*Math.pow(1-t,1.6)+3;
- const N=60,L=[],R=[];
- for(let i=0;i<=N;i++){const t=i/N,[x,y]=pt(t),[x2,y2]=pt(Math.min(1,t+.01)),a=Math.atan2(y2-y,x2-x)+Math.PI/2,w=wid(t)/2;
-  L.push([x+Math.cos(a)*w,y+Math.sin(a)*w*.45]);R.push([x-Math.cos(a)*w,y-Math.sin(a)*w*.45])}
- const road=[...L,...R.reverse()].map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
- let stones="";
- for(let i=0;i<44;i++){const t=i/44,[x,y]=pt(t),w=wid(t),lit=t<=prog,j=(i%3-1)*w*.18;
-  stones+=`<ellipse cx="${(x+j).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w*.2).toFixed(1)}" ry="${(w*.075).toFixed(1)}" fill="${lit?"#d8b26a":"#39405c"}" ${lit?'opacity=".95"':'opacity=".8"'}/>`}
- const pine=(x,y,h,c)=>`<path d="M${x} ${y-h}l${-h*.16} ${h*.3}h${h*.08}l${-h*.14} ${h*.3}h${h*.08}l${-h*.16} ${h*.4}h${h*.68}l${-h*.16}-${h*.4}h${h*.08}l${-h*.14}-${h*.3}h${h*.08}z" fill="${c}"/>`;
- let far="",near="";
- [[10,120,22],[38,116,28],[70,122,20],[355,118,24],[385,114,30],[420,120,22],[455,116,28],[490,121,22]].forEach(([x,y,h])=>far+=pine(x,y,h,"#121a33"));
- [[18,210,70],[70,236,90],[470,200,64],[505,240,96],[420,262,80],[6,290,110]].forEach(([x,y,h])=>near+=pine(x,y,h,"#070b17"));
- const [wx,wy]=pt(prog),ws=wid(prog)/78*1.25+.35;
- const [ex,ey]=pt(1),R0=34,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1;
- const lit=f===0?"":`<path d="M0 ${-R0} A${R0} ${R0} 0 0 1 0 ${R0} A${rx} ${R0} 0 0 ${sweep} 0 ${-R0}Z" fill="url(#moonG)"/>`;
- const eyes=.15+.85*f;
- $("track").innerHTML=`<defs>
-  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset=".45" stop-color="#18224a"/><stop offset=".62" stop-color="#232c55"/><stop offset="1" stop-color="#0a0f20"/></linearGradient>
-  <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
-  <radialGradient id="haloG"><stop offset="0" stop-color="#dfe6ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-  <linearGradient id="roadG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#1a1f33"/></linearGradient>
-  <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9bc4" stop-opacity="0"/><stop offset=".5" stop-color="#8d9bc4" stop-opacity=".16"/><stop offset="1" stop-color="#8d9bc4" stop-opacity="0"/></linearGradient>
- </defs>
- <rect width="520" height="300" fill="url(#skyG)"/>
- ${[[40,30],[120,18],[200,44],[430,26],[480,60],[90,70],[460,90],[250,20],[20,90],[330,60]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity=".7"/>`).join("")}
- <g transform="translate(300 62)"><circle r="${R0*2.6}" fill="url(#haloG)"/><circle r="${R0}" fill="#1b2346" stroke="#d8b26a55"/>${lit}</g>
- <path d="M0 128 L60 104 L120 118 L180 96 L240 112 L300 100 L360 114 L420 94 L480 110 L520 100 V150 H0Z" fill="#141c3a"/>
- ${far}
- <path d="M0 122 Q260 104 520 124 V300 H0Z" fill="#0c1226"/>
- <polygon points="${road}" fill="url(#roadG)"/>
- ${stones}
- <g opacity="${eyes.toFixed(2)}"><circle cx="${ex-3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex+3}" cy="${ey-5}" r="1.4" fill="#ff3b30"/><circle cx="${ex}" cy="${ey-5}" r="7" fill="#ff3b30" opacity=".18"/></g>
- <rect y="150" width="520" height="70" fill="url(#fogG)"/>
- <g transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)}) scale(${ws.toFixed(2)})">
-  <circle cy="-16" r="26" fill="url(#lampG)"/>
-  <ellipse cy="1" rx="13" ry="3" fill="#000" opacity=".5"/>
-  <image href="${S("knight_walk_"+(walk.on?walk.f:0))}" x="-23" y="-60" width="48" height="62"/>
- </g>
- ${near}
- ${[.25,.5,.75].map(m=>{const [mx,my]=pt(m),sc=wid(m)/78*1.1+.45,left=Math.round(PATH*(1-m)),passed=prog>=m;
-  return `<g transform="translate(${(mx+wid(m)*.62).toFixed(1)} ${my.toFixed(1)}) scale(${sc.toFixed(2)})"><rect x="-1.5" y="-22" width="3" height="22" fill="#5a4330"/>
-   <rect x="-13" y="-31" width="26" height="13" rx="2" fill="${passed?"#6b5330":"#3b3020"}" stroke="${passed?"#f3d58f":"#8a6a34"}"/>
-   <text y="-21.5" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="9" fill="${passed?"#fff1c8":"#d8b26a"}">${left}</text></g>`}).join("")}`}
 // the knight walks to his new spot: walk cycle frames 1-3 while moving, frame 0 standing
 const walk={on:false,p:0,f:0};
 function walkTo(from,to){return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
  const tick=now=>{const k=Math.min(1,(now-t0)/dur);walk.p=from+(to-from)*(1-Math.pow(1-k,2));walk.f=1+Math.floor((now-t0)/140)%3;drawTrack(phase());
   if(k<1)requestAnimationFrame(tick);else{walk.on=false;drawTrack(phase());res()}};requestAnimationFrame(tick)})}
-// a plain-reading progress strip: one segment per 5 distance, gold for travelled
-function drawJourney(){const d=Math.min(dist,PATH),left=Math.max(0,PATH-d),seg=PATH/12,el=$("journey");
+// The path, side-on: the road runs left to right like the bar under it. The knight walks
+// toward the Werewolf waiting under the moon on the right. Walked stones glow gold; the
+// final stretch before the boss is stained red; signposts show what's left.
+const roadY=x=>196+7*Math.sin(x/62);
+const posX=d=>24+430*Math.min(1,d/PATH);
+function drawTrack(ph){
+ const prog=walk.on?walk.p:Math.min(1,dist/PATH),f=ph/4,kx=24+430*prog,finX=posX(PATH-10);
+ const R0=24,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1;
+ const lit=f===0?"":`<path d="M0 ${-R0} A${R0} ${R0} 0 0 1 0 ${R0} A${rx} ${R0} 0 0 ${sweep} 0 ${-R0}Z" fill="url(#moonG)"/>`;
+ const pine=(x,y,h,c)=>`<path d="M${x} ${y-h}l${-h*.16} ${h*.3}h${h*.08}l${-h*.14} ${h*.3}h${h*.08}l${-h*.16} ${h*.4}h${h*.44}l${-h*.16}-${h*.4}h${h*.08}l${-h*.14}-${h*.3}h${h*.08}z" fill="${c}"/>`;
+ let far="";for(let i=0;i<16;i++){const x=10+i*33+(i%3)*6,h=26+(i*7)%18;far+=pine(x,150+(i%2)*4,h,"#111933")}
+ let road="";for(let x=14;x<=468;x+=13){const y=roadY(x),fin=x>=finX,on=x<=kx;
+  road+=`<ellipse cx="${x}" cy="${(y+2).toFixed(1)}" rx="5.6" ry="3.2" fill="${on?(fin?"#ff8a5a":"#d8b26a"):(fin?"#5a2630":"#363d58")}"/>`}
+ const posts=[15,30,45].map(d=>{const x=posX(d),y=roadY(x),left=PATH-d,passed=dist>=d;
+  return `<g transform="translate(${x.toFixed(1)} ${(y-8).toFixed(1)})"><rect x="-2" y="-30" width="4" height="30" fill="#5a4330"/>
+   <rect x="-19" y="-48" width="38" height="20" rx="3" fill="${passed?"#6b5330":"#2b2418"}" stroke="${passed?"#f3d58f":"#8a6a34"}" stroke-width="1.5"/>
+   <text y="-33" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="14" fill="${passed?"#fff1c8":"#e0bd72"}">${left}</text></g>`}).join("");
+ const eyes=.25+.75*f,wy=roadY(492);
+ $("track").innerHTML=`<defs>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset=".55" stop-color="#1c2650"/><stop offset="1" stop-color="#0a0f20"/></linearGradient>
+  <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
+  <radialGradient id="haloG"><stop offset="0" stop-color="#dfe6ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerG" cx="1" cy=".8" r=".5"><stop offset="0" stop-color="#ff2a2a" stop-opacity="${(.08+.22*f).toFixed(2)}"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+  <filter id="sil"><feColorMatrix values="0 0 0 0 .02  0 0 0 0 .02  0 0 0 0 .05  0 0 0 1 0"/></filter>
+ </defs>
+ <rect width="520" height="240" fill="url(#skyG)"/>
+ ${[[40,30],[120,18],[200,44],[300,26],[360,60],[90,70],[250,80],[20,95],[170,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity=".7"/>`).join("")}
+ <g transform="translate(330 52)"><circle r="${R0*2.6}" fill="url(#haloG)"/><circle r="${R0}" fill="#1b2346" stroke="#d8b26a55"/>${lit}</g>
+ <path d="M0 150 L70 128 L140 142 L210 122 L290 138 L360 120 L430 136 L520 124 V240 H0Z" fill="#141c3a"/>
+ ${far}
+ <rect width="520" height="240" fill="url(#dangerG)"/>
+ <path d="M0 176 Q260 164 520 178 V240 H0Z" fill="#0c1226"/>
+ <path d="M8 ${roadY(8)} ${Array.from({length:26},(_,i)=>{const x=8+i*20;return `L${x} ${roadY(x).toFixed(1)}`}).join(" ")}" stroke="#1b2036" stroke-width="22" fill="none" stroke-linecap="round"/>
+ ${road}
+ ${posts}
+ <image href="${BOSS.idle}" x="458" y="${(wy-92).toFixed(1)}" width="80" height="88" filter="url(#sil)" opacity=".92"/>
+ <g opacity="${eyes.toFixed(2)}"><circle cx="489" cy="${(wy-74).toFixed(1)}" r="1.8" fill="#ff3b30"/><circle cx="497" cy="${(wy-74).toFixed(1)}" r="1.8" fill="#ff3b30"/><circle cx="493" cy="${(wy-74).toFixed(1)}" r="9" fill="#ff3b30" opacity=".22"/></g>
+ <g transform="translate(${kx.toFixed(1)} ${roadY(kx).toFixed(1)})">
+  <circle cy="-26" r="34" fill="url(#lampG)"/><ellipse cy="3" rx="16" ry="3.5" fill="#000" opacity=".5"/>
+  <image href="${S("knight_walk_"+(walk.on?walk.f:0))}" x="-26" y="-64" width="52" height="68"/>
+ </g>
+ <path d="M0 226 q10 -10 20 0 q12 -12 24 0 q9 -8 18 0 V240 H0Z M520 226 q-10 -10 -20 0 q-12 -12 -24 0 V240 H520Z" fill="#070b17"/>`}
+// a plain-reading progress strip: "to go" first, one segment per 5, a knight riding the fill,
+// the Werewolf at the end, the final stretch in red, and a preview of the move you're about to make
+let preview=0;
+function drawJourney(){const d=Math.min(dist,PATH),left=Math.max(0,PATH-d),seg=PATH/12,el=$("journey"),f=phase()/4,pv=Math.min(PATH,d+preview);
  el.setAttribute("aria-valuenow",d);el.setAttribute("aria-valuetext",`${d} of ${PATH} travelled, ${left} to go`);
- el.innerHTML=`<div class="jtop"><span><b>${d}</b> <span class="small">/ ${PATH} travelled</span></span><span class="left${left?"":" end"}">${left?left+" to go":"The end!"}</span></div>
-  <div class="segs">${Array.from({length:12},(_,i)=>`<i class="${(i+1)*seg<=d?"on":i*seg<d?"nx":""}"></i>`).join("")}</div>
-  <div class="jends"><span>Start</span><span>Werewolf</span></div>`}
+ el.innerHTML=`<div class="jtop"><span class="togo${left?"":" end"}">${left?`<b>${left}</b> to go`:"<b>The end!</b>"}</span>
+   <span class="small">${preview&&left?`<span style="color:var(--gold)">+${preview} → ${Math.max(0,PATH-pv)} to go</span>`:`${d} / ${PATH} travelled`}</span></div>
+  <div class="jrow"><div class="segs">${Array.from({length:12},(_,i)=>{const a=i*seg,b=(i+1)*seg;
+     return `<i class="${b<=d?"on":a<d?"nx":""}${b>d&&a<pv?" pv":""}${i>=10?" fin":""}"></i>`}).join("")}
+    <img class="jk" src="${S("knight_walk_0")}" alt="" style="left:${(d/PATH*100).toFixed(1)}%"></div>
+   <img class="jboss" src="${BOSS.idle}" alt="Werewolf" style="box-shadow:0 0 ${4+14*f}px ${(1+4*f).toFixed(1)}px #ff2a2a${Math.round(60+120*f).toString(16)}"></div>
+  <div class="jends"><span>Start</span><span class="fintxt">Final stretch</span></div>`}
 function refresh(){
  const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
  drawTrack(ph);drawJourney();
@@ -498,8 +503,12 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;await fight(names[i],{...MONSTERS[names[i]]})}
   if(dist>=PATH&&P.hp>0){await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",BOSS.idle);
    if(await fight("Werewolf",bossFor(phase()),true)==="win"){await message("Victory!","With the end of the path in sight, you trek on to the neighboring village.\n\nYou won the Demo!","Play again");reset(true)}}
- }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
-$("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
+ }finally{busy=false;preview=0;drawJourney();ms.forEach(b=>b.disabled=false)}}
+$("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b){preview=0;move(b.dataset.m)}};
+// preview: hovering, focusing or pressing a move lights up the stretch it would cover
+for(const b of $("moves").querySelectorAll("[data-m]")){const v=MOVES[b.dataset.m][0],on=()=>{if(!busy){preview=v;drawJourney()}},off=()=>{if(preview){preview=0;drawJourney()}};
+ b.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")on()});b.addEventListener("pointerleave",off);
+ b.addEventListener("touchstart",on,{passive:true});b.addEventListener("touchcancel",off);b.addEventListener("keyup",e=>{if(e.key==="Tab")on()});b.addEventListener("blur",off)}
 $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
 for(let i=0;i<4;i++)new Image().src=S("knight_walk_"+i);
