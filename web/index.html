@@ -377,7 +377,7 @@ function setSound(on){
  if(on&&!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("snd").textContent="No sound here";return false}ctx=new AC();loadSounds()}
  soundOn=on;$("snd").textContent=soundOn?"Sound off":"Sound on";
  if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start()}
- return true}
+ playMusic(soundOn?wantMus:null);return true}
 $("snd").onclick=()=>{if(setSound(!soundOn)&&soundOn)setTimeout(()=>howl("short"),600)};  // a short howl confirms sound works
 // preload sprites
 
@@ -480,7 +480,7 @@ const EYES0=[[129,56,2.6],[148,57,2.2]];
 function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${walk?`<div class="stage warm" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
  let f=0;const t=walk&&setInterval(()=>{const w=d.querySelector("#walk");if(w)w.src=S("salesman_walk_"+(++f%4))},200);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{clearInterval(t);d.remove();res(!!b.dataset.v)})})}
-function shop(){return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);let sel=null,say="Rare wares for a brave soul…",paid=false;
+function shop(){return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);music("shop");let sel=null,say="Rare wares for a brave soul…",paid=false;
  const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
  const find=n=>stock.find(z=>z[0]===n),owns=n=>find(n)[2]==="w"&&P.weapons.includes(n);
  const buy=()=>{const[n,x,k]=find(sel);if(owns(n)||P.gold<x.price)return;P.gold-=x.price;paid=true;sfx("coin");
@@ -497,7 +497,7 @@ function shop(){return new Promise(res=>{const d=document.createElement("div");d
    if(sel===n&&!owns(n)&&P.gold>=x.price)return buy();   // a second tap buys, too
    sel=n;say=owns(n)?"You already carry that one, friend.":P.gold<x.price?`${x.desc} Come back with more coin.`:(k==="w"?`ATK +${x.atk}${x.el==="silver"?", silver":""}. ${x.desc}`:x.desc);draw()});
   d.querySelector("#buy").onclick=buy;
-  d.querySelector("#leave").onclick=()=>{d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
+  d.querySelector("#leave").onclick=()=>{music("path");d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
 function inventory(inBattle){return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
  const draw=()=>{d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div>
   <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span></div>
@@ -556,6 +556,77 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
    rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
    ping:()=>tone("triangle",1400,1100,.004,.25,.4),
    start:()=>{note("sine",98,0,1.8,.32);note("triangle",392,.02,1.2,.12);note("triangle",587,.12,1.3,.1);note("sine",784,.22,1.6,.07);noise("lowpass",900,120,.02,1.2,.7,.3)}})[kind]?.()}
+
+// the score: a small synth band, one looping theme per place, crossfaded. Everything is
+// generated here on the sound effects' AudioContext, so there is nothing extra to download.
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const NOTE=s=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)};
+const CHORD=s=>{const m=/^([A-G][#b]?)(m?)$/.exec(s),r=NOTE(m[1]+"3");return(m[2]?[0,3,7]:[0,4,7]).map(x=>r+x)};
+const MELODY=s=>s.split("|").map(bar=>{let t=0;return bar.trim().split(/\s+/).map(k=>{const[n,l]=k.split(":"),e=n==="-"?null:[t,NOTE(n),+l];t+=+l;return e}).filter(Boolean)});
+const SCORE={ // bpm counts eighth-note steps as half beats; spb = steps per bar
+ title:{bpm:72,spb:8,ch:"Dm Bb F C Dm Bb Gm A",lead:"bell",parts:["pad","harp"],
+  mel:"D5:3 E5:1 F5:4|D5:6 C5:2|C5:3 D5:1 A4:4|G4:6 E4:2|D5:3 E5:1 F5:2 G5:2|A5:4 F5:2 D5:2|G5:2 F5:2 E5:2 D5:2|C#5:6 E5:2"},
+ path:{bpm:96,spb:8,ch:"Dm C Dm G Dm C Bb A",lead:"flute",parts:["softpad","pluck","bass","shaker"],rest:2,
+  mel:"A4:2 D5:2 E5:2 F5:2|E5:4 C5:2 G4:2|A4:3 D5:1 F5:2 A5:2|G5:4 B4:2 D5:2|F5:2 E5:2 D5:2 A4:2|G4:2 C5:2 E5:4|D5:3 C5:1 Bb4:2 F4:2|A4:6 -:2"},
+ battle:{bpm:150,spb:8,ch:"Am F G E Am F Dm E",lead:"square",parts:["drive","drums","stab"],
+  mel:"A4:1 C5:1 E5:1 A5:2 G5:1 E5:2|F5:2 E5:1 C5:1 A4:2 C5:2|D5:1 G5:1 B4:1 D5:1 G5:2 F5:1 D5:1|E5:3 G#5:1 B5:2 G#5:2|A4:1 C5:1 E5:1 A5:2 G5:1 E5:2|A5:2 G5:1 F5:1 E5:2 C5:2|D5:1 F5:1 A5:2 G5:1 F5:1 E5:2|E5:2 D5:1 C5:1 B4:2 G#4:2"},
+ boss:{bpm:132,spb:8,ch:"Dm Dm Eb Eb Bb Bb A A",lead:"saw",parts:["ostinato","heavy","choir"],
+  mel:"D5:6 F5:2|Eb5:4 D5:4|G5:6 F5:2|Eb5:4 Bb4:4|D5:4 F5:2 Bb5:2|A5:4 F5:4|E5:4 C#5:4|A4:8"},
+ shop:{bpm:116,spb:6,ch:"F C Dm Bb F C Bb C",lead:"musicbox",parts:["waltz"],
+  mel:"A5:2 C6:2 A5:2|G5:4 E5:2|F5:2 A5:2 F5:2|D5:4 F5:2|C5:2 F5:2 A5:2|G5:2 E5:2 C5:2|D5:2 F5:2 G5:2|E5:6"}};
+for(const k in SCORE){const d=SCORE[k];d.ch=d.ch.split(" ").map(CHORD);d.mel=MELODY(d.mel)}
+let mus=null,wantMus=null,mbus=null,mtimer=0;
+function musicBus(){if(mbus)return mbus;
+ if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const vol=ctx.createGain(),rev=ctx.createConvolver(),wet=ctx.createGain(),len=ctx.sampleRate*2.4|0,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+ rev.buffer=ir;vol.gain.value=.55;wet.gain.value=.32;vol.connect(ctx.destination);vol.connect(rev);rev.connect(wet);wet.connect(ctx.destination);
+ return mbus={vol}}
+// one voice: oscillator → (lowpass) → envelope
+function voice(out,type,m,t,a,hold,rel,v,o={}){const os=ctx.createOscillator(),g=ctx.createGain();os.type=type;os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ let n=os;if(o.lp){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.lp;os.connect(f);n=f}
+ if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5;lg.gain.value=o.vib;l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+a+hold+rel+.1)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+hold);g.gain.exponentialRampToValueAtTime(.0005,t+a+hold+rel);
+ n.connect(g);g.connect(out);os.start(t);os.stop(t+a+hold+rel+.05)}
+function hit(out,kind,t,v){const g=ctx.createGain();g.connect(out);
+ if(kind==="kick"||kind==="tom"){const os=ctx.createOscillator(),f0=kind==="kick"?150:200,f1=kind==="kick"?42:90;os.frequency.setValueAtTime(f0,t);os.frequency.exponentialRampToValueAtTime(f1,t+.16);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+(kind==="kick"?.3:.4));os.connect(g);os.start(t);os.stop(t+.45);return}
+ const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();n.buffer=noiseBuf;n.loop=true;
+ f.type=kind==="snare"?"bandpass":"highpass";f.frequency.value=kind==="snare"?1900:7000;f.Q.value=kind==="snare"?.8:.7;const dur=kind==="snare"?.18:.045;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);n.connect(f);f.connect(g);n.start(t,Math.random()*.5);n.stop(t+dur+.02);
+ if(kind==="snare")voice(out,"triangle",55,t,.002,0,.09,v*.6)}
+// play one step of the theme: accompaniment parts, then the melody
+function step(M,t){const d=M.def,sp=60/d.bpm/2,s=M.step%d.spb,b=Math.floor(M.step/d.spb)%d.ch.length,loop=Math.floor(M.step/(d.spb*d.ch.length)),c=d.ch[b],r=c[0],o=M.g,bar=sp*d.spb;
+ const P={
+  pad:()=>{if(!s)c.forEach((m,i)=>{voice(o,"sawtooth",m+12,t,.7,bar-.7,1.4,.022,{lp:900,det:-7});voice(o,"sawtooth",m+12,t,.7,bar-.7,1.4,.022,{lp:900,det:7})});if(!s)voice(o,"sine",r-12,t,.3,bar-.3,1,.12)},
+  harp:()=>{const ar=[r,c[2],r+12,c[1]+12,c[2]+12,c[1]+12,r+12,c[2]];voice(o,"triangle",ar[s]+12,t,.004,0,1.1,.05)},
+  softpad:()=>{if(!s)c.forEach(m=>voice(o,"triangle",m+12,t,.35,bar*.75,.8,.03))},
+  pluck:()=>{const pat={0:r,2:c[1],3:c[2],4:r+12,6:c[2]};if(pat[s]!=null)voice(o,"triangle",pat[s]+12,t,.003,0,.45,.055,{lp:2600})},
+  bass:()=>{const pat={0:r,4:r+7,6:r};if(pat[s]!=null)voice(o,"triangle",pat[s]-12,t,.01,sp*1.2,.2,.16,{lp:500})},
+  shaker:()=>{if(s%2)hit(o,"hat",t,.035)},
+  drive:()=>{const pat=[0,0,12,0,0,12,0,10];voice(o,"square",r-24+pat[s],t,.004,sp*.45,.06,.05,{lp:700})},
+  drums:()=>{if(s===0||s===3||s===4)hit(o,"kick",t,.5);if(s===2||s===6)hit(o,"snare",t,.22);hit(o,"hat",t,s%2?.03:.05)},
+  stab:()=>{if(s===0||s===5)c.forEach(m=>voice(o,"sawtooth",m+12,t,.004,.06,.12,.022,{lp:1600}))},
+  ostinato:()=>{const pat=[0,0,12,0,1,0,12,3];voice(o,"sawtooth",r-24+pat[s],t,.004,sp*.5,.08,.06,{lp:520})},
+  heavy:()=>{if(s===0||s===3)hit(o,"kick",t,.6);if(s===4)hit(o,"snare",t,.26);if(b===7&&s>=4)hit(o,"tom",t,.35);if(s%2===0)hit(o,"hat",t,.025)},
+  choir:()=>{if(!s)c.forEach(m=>{voice(o,"sawtooth",m+12,t,.9,bar-.9,1.2,.018,{lp:750,det:-9,vib:8});voice(o,"sawtooth",m,t,.9,bar-.9,1.2,.014,{lp:600,det:9})})},
+  waltz:()=>{if(!s)voice(o,"triangle",r-12,t,.01,sp,.3,.15,{lp:600});if(s===2||s===4)c.forEach(m=>voice(o,"triangle",m+12,t,.004,0,.35,.042))}};
+ d.parts.forEach(p=>P[p]());
+ if(d.rest&&loop%d.rest===1)return;  // every other time round, the path tune leaves the melody out
+ for(const[at,m,l]of d.mel[b])if(at===s){const len=l*sp;
+  ({bell:()=>{voice(o,"sine",m,t,.005,0,len+1.2,.09);voice(o,"sine",m+12,t,.005,0,.6,.025)},
+    flute:()=>voice(o,"sine",m,t,.06,len*.75,.25,.085,{vib:10}),
+    square:()=>voice(o,"square",m,t,.005,len*.7,.08,.045,{lp:2400}),
+    saw:()=>{voice(o,"sawtooth",m,t,.08,len*.85,.3,.04,{lp:1700,vib:6});voice(o,"sawtooth",m-12,t,.08,len*.85,.3,.02,{lp:900})},
+    musicbox:()=>{voice(o,"sine",m,t,.003,0,1.1,.12);voice(o,"sine",m+24,t,.003,0,.3,.025)}})[d.lead]()}}
+function tickMusic(){if(!mus||!ctx||ctx.state!=="running")return;const now=ctx.currentTime;if(mus.t<now-.1)mus.t=now+.05;
+ while(mus.t<now+.3){step(mus,mus.t);mus.t+=60/mus.def.bpm/2;mus.step++}}
+// music(name) picks the theme for where the player is; it starts once sound is on. null fades out.
+function music(name,delay=0){wantMus=name;playMusic(name,delay)}
+function playMusic(name,delay=0){if(!soundOn||!ctx){if(mus)stopMusic();return}if(mus&&mus.name===name)return;stopMusic();if(!name)return;
+ const bus=musicBus(),g=ctx.createGain(),t=ctx.currentTime+.05+delay;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);g.connect(bus.vol);
+ mus={name,def:SCORE[name],g,step:0,t};if(!mtimer)mtimer=setInterval(tickMusic,60);tickMusic()}
+function stopMusic(){if(!mus)return;const g=mus.g,now=ctx.currentTime;mus=null;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+1);setTimeout(()=>g.disconnect(),1600)}
 
 function makeFX(card,stage,wrap,spr,name){
  const th=THEME[name]||{c:"#ffd98a"};
@@ -711,7 +782,7 @@ function scenery(th){const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
  const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
- const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;
+ const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;music(isBoss?null:"battle");
  const pot=P.items.Potion||0;
  c.innerHTML=`<div class="bsky">${th==="elite"?'<div class="rays"></div>':stars()}</div>
   <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${tag}</div><div class="bar" id="eb"></div></div>
@@ -732,8 +803,8 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const heroFlash=()=>{const st=c.querySelector("#st"),f=document.createElement("div");f.style.cssText="position:absolute;inset:0;background:radial-gradient(circle,#fff6d0cc,#f2c45a55 40%,transparent 70%);pointer-events:none;transition:opacity .5s";st.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=0));setTimeout(()=>f.remove(),600)};
  const result=(title,sub,cls)=>{const r=document.createElement("div");r.className="result "+cls;r.innerHTML=`<b class="${cls==="win"?"engrave":""}">${title}</b>${sub?`<span>${sub}</span>`:""}`;c.querySelector("#st").append(r)};
  const finish=async(r,ms)=>{over=true;lock(true);
-  if(r==="win"){const g=E.gold+stolen;result(isBoss?"THE WEREWOLF FALLS":"VICTORY",[g?`+${g} G`:"",`+${E.xp} XP`].filter(Boolean).join("  ·  "),"win");sfx("win");pose={};if(spr)spr.src=restSrc;await fx.defeat()}
-  else if(r==="lose"){c.classList.add("ko");result("YOU COLLAPSE…","","lose");sfx("lose")}
+  if(r==="win"){music(null);const g=E.gold+stolen;result(isBoss?"THE WEREWOLF FALLS":"VICTORY",[g?`+${g} G`:"",`+${E.xp} XP`].filter(Boolean).join("  ·  "),"win");sfx("win");pose={};if(spr)spr.src=restSrc;await fx.defeat()}
+  else if(r==="lose"){music(null);c.classList.add("ko");result("YOU COLLAPSE…","","lose");sfx("lose")}
   else if(r==="flee")result("GOT AWAY!","","flee");
   else if(r==="escaped")result("THE THIEF ESCAPED",`−${stolen} G`,"lose");
   await wait(ms);d.classList.add("out");await wait(320);d.remove();done(r)};
@@ -796,10 +867,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
  (async()=>{im.src=await shadeOf(E.intro,[[125,20,2.5]]);await wait(80);em.style.opacity=1;await wait(1800);im.style.opacity=1;await wait(700);
   em.style.opacity=0;howl("power");storm(bi,im);im.src=E.intro;im.style.filter="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b070ff)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
   await wait(500);bn.style.transform="none";await wait(2600);bi.style.opacity=0;await wait(600);bi.remove();
-  play(E.intro,1600);lock(false)})()})}
+  play(E.intro,1600);lock(false);music("boss")})()})}
 
 async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh();
- if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}return r}
+ if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(!(isBoss&&r==="win"))music("path");return r}
 function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
 let busy=false;
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
@@ -808,7 +879,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(r100()<=sh&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
   if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;await fight(names[i],{...MONSTERS[names[i]]})}
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",`<div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div>`);
-   if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");await message("Victory!",`With the end of the path in sight, you trek on to the neighboring village.\n\nYou won the Demo!\n${P.gold} G · ${P.xp} XP`,"Play again",knightArt("win"),"wincard");reset(true)}}
+   if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);await message("Victory!",`With the end of the path in sight, you trek on to the neighboring village.\n\nYou won the Demo!\n${P.gold} G · ${P.xp} XP`,"Play again",knightArt("win"),"wincard");reset(true);music("path")}}
  }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
@@ -850,13 +921,14 @@ function intro(){return new Promise(res=>{
   [3550,()=>d.classList.add("s3")],[4300,()=>{d.classList.add("s4");setTimeout(()=>gone||play.focus({preventScroll:true}))}]];
  let t0=0;const tick=()=>{while(i<steps.length&&performance.now()-t0>=steps[i][0])steps[i++][1]();if(i<steps.length)timer=setTimeout(tick,40)};
  const skip=()=>{if(i>=steps.length)return;clearTimeout(timer);d.classList.add("done");while(i<steps.length)steps[i++][1]()};
- d.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))skip()});
- const key=e=>{if(i<steps.length&&!e.repeat){e.preventDefault();skip()}};document.addEventListener("keydown",key);
- snd.onclick=()=>{wantSound=!wantSound;snd.setAttribute("aria-pressed",wantSound);snd.querySelector("span").textContent=wantSound?"Sound on":"Sound off"};
+ music("title");const unlock=()=>{if(wantSound&&!soundOn)setSound(true)};  // a tap or key is a gesture: sound (and the title theme) can start
+ d.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))skip()});d.addEventListener("click",e=>{if(!e.target.closest("button"))unlock()});
+ const key=e=>{unlock();if(i<steps.length&&!e.repeat){e.preventDefault();skip()}};document.addEventListener("keydown",key);
+ snd.onclick=()=>{wantSound=!wantSound;snd.setAttribute("aria-pressed",wantSound);snd.querySelector("span").textContent=wantSound?"Sound on":"Sound off";if(wantSound)setSound(true);else if(soundOn)setSound(false)};
  const end=()=>{if(gone)return;gone=true;clearTimeout(timer);clearInterval(fr);document.removeEventListener("keydown",key);d.remove();app.inert=false;logo.style.visibility="";res()};
  closeIntro=end;
  play.onclick=async()=>{if(gone||d.classList.contains("out"))return;play.disabled=true;
-  if(wantSound&&setSound(true)){sfx("start");Promise.race([bufP.short,wait(2500)]).then(()=>howl("short"))}
+  music("path");if(wantSound&&setSound(true))sfx("start");
   // fly the big title into the header logo; measure both at rest (a skip or a quick tap can land mid fade-in)
   const big=d.querySelector(".ititle .logo"),lk=big.querySelector(".lk");d.classList.remove("done");big.style.transition="none";big.style.transform="none";
   if(!RM){const a=lk.getBoundingClientRect(),b=logo.querySelector(".lk").getBoundingClientRect();

@@ -18,6 +18,8 @@
 
 - Howls ship as WAVs in `assets/sounds` (no extra installs needed; re-make them with `python howl_synth.py`, which needs numpy): the power-up howl (Werewolf fight starts, Full Moon), the transform howl (Werewolf at half HP) and the short howl (Wild Dog, Iron Hound).
 
+- Music (phone version only): five looping themes synthesized in the page (title, path, battle, Werewolf, shop), no audio files. Tunes and instruments live in `SCORE` in `web/index.html`.
+
 ## Phone version (web/index.html)
 
 - **Guard** (battle command): halves the damage of the monster's next hit. Only in the phone version so far.
