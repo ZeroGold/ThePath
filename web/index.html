@@ -147,7 +147,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 /* boss intro */
 .bintro{position:absolute!important;inset:0;z-index:20!important;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#07061a;transition:opacity .6s}
 .bintro em{font:italic 500 20px "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s}
-.bintro img{position:absolute;bottom:22%;height:50%;filter:brightness(0);opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
+.bintro img{position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
 .bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
 .bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
@@ -260,7 +260,7 @@ function drawTrack(ph){
   stones+=`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1" fill="${on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760")}"/>`}
  const wf=walk.on?walk.f%4:0,wh=86,ww=wh*202/213,wx=480;
  $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
- $("track").innerHTML=`<defs><filter id="shadowW" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .03  0 0 0 0 .02  0 0 0 0 .07  0 0 0 1 0" result="sil"/><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="d"/><feGaussianBlur in="d" stdDeviation="1.2" result="b"/><feFlood flood-color="#c04a6a" flood-opacity=".75"/><feComposite in2="b" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="sil"/></feMerge></filter>
+ $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1  0 0 0 0 .12  0 0 0 0 .08  4 -4 -4 0 -.4" result="eye"/><feGaussianBlur in="eye" stdDeviation="2.5" result="eg"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/><feMergeNode in="eg"/><feMergeNode in="eg"/><feMergeNode in="eye"/></feMerge></filter>
   <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
   <radialGradient id="haloG"><stop offset="0" stop-color="#e8e0ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#e8e0ff" stop-opacity="0"/></radialGradient>
   <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
@@ -469,6 +469,11 @@ function makeFX(card,stage,wrap,spr,name){
   resize:size};
 }
 
+// a sprite drawn as a pure shade: black body, only the red eyes left burning
+function shadeOf(src,eyes){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,w,h),a=d.data,eye=document.createElement("canvas");eye.width=w;eye.height=h;const eg=eye.getContext("2d"),ed=eg.createImageData(w,h);
+ for(let k=0;k<a.length;k+=4){const r=a[k],gr=a[k+1],b=a[k+2];if(a[k+3]>200&&r>150&&gr<90&&b<90){ed.data.set([255,40,30,255],k)}a[k]=6;a[k+1]=3;a[k+2]=10}
+ g.putImageData(d,0,0);eg.putImageData(ed,0,0);if(eyes)for(const[x,y,r]of eyes){const gl=g.createRadialGradient(x,y,0,x,y,r*6);gl.addColorStop(0,"#ff4030");gl.addColorStop(.15,"#ff2a20cc");gl.addColorStop(.45,"#c0101033");gl.addColorStop(1,"#c0101000");g.fillStyle=gl;g.fillRect(x-r*6,y-r*6,r*12,r*12);g.fillStyle="#ffb0a0";g.fillRect(x-r/2,y-r/2,r,r)}g.save();g.shadowColor="#ff2020";for(const bl of[w/18,w/40,0]){g.shadowBlur=bl;g.drawImage(eye,0,0)}g.restore();res(c.toDataURL())};im.onerror=()=>res(src);im.src=src})}
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
  const tag=isBoss?'<em class="tag boss">BOSS</em>':E.elite?'<em class="tag">ELITE</em>':E.trait==="steal"?'<em class="tag ambush">AMBUSH</em>':"";
@@ -551,10 +556,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
  // boss intro: a line in the dark, the silhouette, the howl, then the title card
  lock(true);const bi=document.createElement("div");bi.className="bintro";
- bi.innerHTML=`<em>Something stirs at the end of the path…</em><img src="${E.intro}" alt=""><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div>`;c.append(bi);
+ bi.innerHTML=`<em>Something stirs at the end of the path…</em><img alt=""><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div>`;c.append(bi);
  const em=bi.querySelector("em"),im=bi.querySelector("img"),bn=bi.querySelector(".banner");
- (async()=>{await wait(80);em.style.opacity=1;await wait(1500);im.style.opacity=1;await wait(700);
-  em.style.opacity=0;howl("power");im.style.filter="brightness(1) drop-shadow(0 0 18px #a060ff)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
+ (async()=>{im.src=await shadeOf(E.intro,[[125,20,2.5]]);await wait(80);em.style.opacity=1;await wait(1500);im.style.opacity=1;await wait(700);
+  em.style.opacity=0;howl("power");im.src=E.intro;im.style.filter="brightness(1) drop-shadow(0 0 24px #000) drop-shadow(0 0 6px #ff202066)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
   await wait(500);bn.style.transform="none";await wait(2000);bi.style.opacity=0;await wait(600);bi.remove();
   play(E.intro,1600);lock(false)})()})}
 
