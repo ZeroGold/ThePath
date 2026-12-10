@@ -109,7 +109,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 <div id="layer"></div>
 <script>
 {
-const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,desc:"Better than nothing."},Sword:{atk:10,price:20,el:"iron",desc:"Sturdy and reliable."},Longsword:{atk:15,price:40,el:"iron",desc:"Longer reach, harder hits."},"Silver Sword":{atk:12,price:50,el:"silver",desc:"Weaker steel… but some beasts fear silver."},"Hero Sword":{atk:25,price:100,el:"iron",desc:"Forged for legends."}};
+const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,desc:"Better than nothing."},Sword:{atk:10,price:20,el:"iron",desc:"Sturdy and reliable."},Longsword:{atk:15,price:40,el:"iron",desc:"Longer reach, harder hits."},"Silver Sword":{atk:12,price:50,el:"silver",desc:"Weaker steel… but some beasts fear silver."},"Hero Sword":{atk:25,price:100,el:"iron",desc:"Forged for legends.",double:20}};
 const POTIONS={Potion:{hp:40,price:15,desc:"Restores 40 HP."},Ether:{mp:30,price:15,desc:"Restores 30 MP."}};
 const S=n=>"sprites/"+n+".png";
 const MONSTERS={
@@ -257,6 +257,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   imgs.forEach((src,i)=>setTimeout(()=>{if(pose===tok)spr.src=src},each*i));setTimeout(()=>{if(pose===tok){spr.src=E.idle;pose=null}},total)};
  const blink=()=>{if(!spr)return;let n=6;const t=setInterval(()=>{spr.style.visibility=n%2?"hidden":"visible";if(--n<0){clearInterval(t);spr.style.visibility="visible"}},60)};
  const flashWeak=()=>{const st=c.querySelector("#st"),w=document.createElement("div");w.className="weakfx";w.textContent="WEAK!";st.append(w);c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");setTimeout(()=>w.remove(),700)};
+ const heroFlash=()=>{const st=c.querySelector("#st"),f=document.createElement("div");f.style.cssText="position:absolute;inset:0;background:radial-gradient(circle,#fff6d0cc,#f2c45a55 40%,transparent 70%);pointer-events:none;transition:opacity .5s";st.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=0));setTimeout(()=>f.remove(),600)};
  const finish=async(r,ms)=>{over=true;lock(true);await wait(ms);d.remove();done(r)};
  function hit(dmg,el,weapon){
   if(el==="fire")burned=true;
@@ -293,7 +294,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(E.bomb&&r100()<=E.bomb.chance){play(S("goblin_bombprep"),900);write(`The ${name} lights a bomb!`,"weak");await wait(900);return strike(E.bomb.bonus,S("goblin_throw"),"BOOM! The bomb explodes for {d}!",10)}
   strike(0,enraged?E.slash:E.attack)}
  c.querySelector(".acts").onclick=async ev=>{const a=ev.target.closest("[data-a]")?.dataset.a;if(!a||over)return;
-  if(a==="atk"){lock(true);const w=WEAPONS[P.eq];write(`You swing your ${P.eq}…`);if(r100()<=8)write("You miss!","bad");else hit(BASE_ATK+w.atk,w.el,true);afterPlayer()}
+  if(a==="atk"){lock(true);const w=WEAPONS[P.eq];write(`You swing your ${P.eq}…`);if(r100()<=8)write("You miss!","bad");else{hit(BASE_ATK+w.atk,w.el,true);
+   // secret: the Hero Sword sometimes strikes twice (never shown in the shop)
+   if(w.double&&ehp>0&&r100()<=w.double){await wait(450);write("The Hero Sword blazes with light… it strikes again!","crit");heroFlash();hit(BASE_ATK+w.atk,w.el,true)}}
+  afterPlayer()}
   if(a==="fire"){if(P.mp<FIRE.mp)return write("Not enough MP!","bad");lock(true);P.mp-=FIRE.mp;write("You cast Fireball!");if(r100()<=FIRE.hit)hit(FIRE.dmg,"fire");else write("The fireball goes wide!","bad");afterPlayer()}
   if(a==="item"){const t=await inventory(true);bars();if(t){lock(true);write(t);afterPlayer()}}
   if(a==="flee"){lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};

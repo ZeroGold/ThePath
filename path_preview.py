@@ -39,7 +39,8 @@ WEAPONS = {
     "Longsword": {"atk": 15, "price": 40, "element": "iron", "desc": "Longer reach, harder hits."},
     "Silver Sword": {"atk": 12, "price": 50, "element": "silver",
                      "desc": "Weaker steel... but some beasts fear silver."},
-    "Hero Sword": {"atk": 25, "price": 100, "element": "iron", "desc": "Forged for legends."},
+    "Hero Sword": {"atk": 25, "price": 100, "element": "iron", "desc": "Forged for legends.",
+                   "double_strike": 20},  # secret: % chance to hit twice; never shown to the player
 }
 POTIONS = {
     "Potion": {"heal_hp": 40, "price": 15, "desc": "Restores 40 HP."},
@@ -545,6 +546,11 @@ class BattleWindow(Popup):
             self.write("You miss!", "bad")
         else:
             self.hit_enemy(BASE_ATK + w["atk"], w["element"], weapon=True)
+            # Secret: the Hero Sword sometimes strikes twice. Not mentioned in the shop.
+            if (w.get("double_strike") and self.ehp > 0
+                    and random.randint(1, 100) <= w["double_strike"]):
+                self.write("The Hero Sword blazes with light... it strikes again!", "crit")
+                self.hit_enemy(BASE_ATK + w["atk"], w["element"], weapon=True)
         self.after(700, self.after_player)
 
     def fireball(self):

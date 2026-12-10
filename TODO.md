@@ -4,6 +4,7 @@
 
 - Every enemy now has sprites. Slime: slithers in, slither + acid spit to attack, split → merging → healed when it regenerates, splits when hit.
 - **Every enemy has a special trick** (first pass, numbers are guesses):
+  - **Hero Sword (secret):** 20% of attacks strike twice ("The Hero Sword blazes with light… it strikes again!"). The shop never mentions it. Tune with `double_strike` / `double`.
   - **Thief:** 30% of turns it grabs for your purse instead of attacking. It steals 10–25g, but you slap its hand away 1 time in 4. Beat it to get the gold back; flee or lose and it's gone.
     It then has a 40% chance to run off with the gold, ending the fight (THIEF_ESCAPE).
   - **Slime:** oozes back together for +6 HP each turn. Fire stops it reforming that turn.
