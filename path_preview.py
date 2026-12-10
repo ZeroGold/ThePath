@@ -533,7 +533,11 @@ class BattleWindow(Popup):
             self.write(f"You deal {dmg} damage.")
         self.ehp -= dmg
         hurt = sprites(self.enemy.get("hurt_sprite", ""))
-        if hurt and self.ehp > 0:
+        if hurt and self.ehp > 0 and self.enemy.get("trait") == "regen":
+            # the Slime stays split while hurt, until it merges back together
+            self.sprite.pose = None
+            self.sprite.frames = [hurt[0]]
+        elif hurt and self.ehp > 0:
             self.sprite.show_pose(hurt[0], 600)
         else:
             self.sprite.blink()
@@ -617,7 +621,8 @@ class BattleWindow(Popup):
             elif self.ehp < self.enemy["hp"]:
                 heal = min(6, self.enemy["hp"] - self.ehp)
                 self.ehp += heal
-                self.sprite.play([sprites(n)[0] for n in self.enemy.get("regen_sprite", []) if sprites(n)], 350)
+                self.sprite.frames = sprites(self.enemy["sprite"])  # back to idle once merged
+                self.sprite.play([sprites(n)[0] for n in self.enemy.get("regen_sprite", [])[1:] if sprites(n)], 450)
                 self.write(f"The slime oozes back together (+{heal} HP).")
                 self.burned = False
                 self.update_bars()

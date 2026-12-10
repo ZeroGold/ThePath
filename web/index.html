@@ -407,8 +407,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const bars=()=>{bar(c.querySelector("#eb"),ehp,E.hp,name,"var(--hp)");bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
  const lock=l=>btns.forEach(b=>b.disabled=l);
  // idle unless acting: play a short pose sequence, then back to the idle frame
+ // the frame it rests on between actions: the Slime stays split once hurt until it merges back
+ let restSrc=E.idle;const setRest=src=>{restSrc=src;if(!pose&&spr)spr.src=src};
  const play=(imgs,total=700)=>{if(!spr||!imgs)return;imgs=[].concat(imgs);const tok=pose={};const each=total/imgs.length;
-  imgs.forEach((src,i)=>setTimeout(()=>{if(pose===tok)spr.src=src},each*i));setTimeout(()=>{if(pose===tok){spr.src=E.idle;pose=null}},total)};
+  imgs.forEach((src,i)=>setTimeout(()=>{if(pose===tok)spr.src=src},each*i));setTimeout(()=>{if(pose===tok){spr.src=restSrc;pose=null}},total)};
  const blink=()=>{if(!spr)return;let n=6;const t=setInterval(()=>{spr.style.visibility=n%2?"hidden":"visible";if(--n<0){clearInterval(t);spr.style.visibility="visible"}},60)};
  const flashWeak=()=>{const st=c.querySelector("#st"),w=document.createElement("div");w.className="weakfx";w.textContent="WEAK!";st.append(w);c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");setTimeout(()=>w.remove(),700)};
  const heroFlash=()=>{const st=c.querySelector("#st"),f=document.createElement("div");f.style.cssText="position:absolute;inset:0;background:radial-gradient(circle,#fff6d0cc,#f2c45a55 40%,transparent 70%);pointer-events:none;transition:opacity .5s";st.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=0));setTimeout(()=>f.remove(),600)};
@@ -419,7 +421,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(el&&E.weak.includes(el)){dmg*=2;weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[el]:E.wt;if(wt)write(wt,"weak")}
   else if(r100()<=10){dmg=Math.floor(dmg*1.5);crit=true;write(`Critical hit! ${dmg} damage!`,"crit")}
   else write(`You deal ${dmg} damage.`);
-  ehp-=dmg;if(E.hurt&&ehp>0)play(E.hurt,600);
+  ehp-=dmg;if(E.hurt&&ehp>0){if(E.trait==="regen"){pose=null;setRest(E.hurt)}else play(E.hurt,600)}
   setTimeout(bars,60);
   return fx.enemyHit(dmg,{kind:el==="fire"&&!weapon?"spell":"sword",weak,crit,big:o.big||crit,dir:o.dir||1})}
  async function afterPlayer(){await wait(700);bars();
@@ -439,7 +441,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  async function enemyTurn(){
   if(isBoss&&!enraged&&ehp<=E.hp/2){enraged=true;E={...E,atk:E.atk+E.enrage};write("The Werewolf's eyes burn red. It transforms into a frenzy!","weak");howl("transform");play(E.intro,1500)}
   eturns++;
-  if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;play(E.regen,1050);write(`The slime oozes back together (+${h} HP).`);burned=false;bars();await wait(1100);return strike(0,E.attack)}burned=false;bars()}
+  if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;setRest(E.idle);play(E.regen.slice(1),900);write(`The slime oozes back together (+${h} HP).`);burned=false;bars();await wait(1100);return strike(0,E.attack)}burned=false;bars()}
   else if(E.trait==="steal"&&P.gold>0&&r100()<=30){
    if(r100()<=25){play(E.hurt,700);write("The Thief grabs for your coin purse… you slap its hand away!","crit")}
    else{play(E.steal,1200);const a=Math.min(P.gold,rint(10,25));P.gold-=a;stolen+=a;refresh();write(`The Thief snatches ${a}g from your purse! Beat it to get it back.`,"weak");
