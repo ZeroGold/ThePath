@@ -108,13 +108,13 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .port{width:84px;flex:none}
 .sound{position:absolute;top:10px;right:10px;min-height:36px;font-size:12px;padding:4px 10px;z-index:1}
 /* battle screen, full-screen encounter */
-.bscreen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:hidden;background:#0a0b24;animation:bin .35s ease-out}
+.bscreen{position:fixed;inset:0;height:100dvh;z-index:5;overflow-y:auto!important;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:hidden;background:#0a0b24;animation:bin .35s ease-out}
 @keyframes bin{from{opacity:0}}
 .bscreen>*{position:relative;z-index:1}.bscreen>.bsky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bsky img{position:absolute;image-rendering:pixelated}
 .bsky .moon{position:absolute;right:18%;top:12%;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1e7c0,#cfc08e);box-shadow:0 0 30px #e8dca055}
 .bsky .stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 70% 9%,#fff8,transparent),radial-gradient(1px 1px at 40% 30%,#fff7,transparent),radial-gradient(1px 1px at 88% 34%,#fff8,transparent),radial-gradient(1px 1px at 25% 44%,#fff6,transparent),radial-gradient(1px 1px at 58% 22%,#fff9,transparent)}
-.bsky .ground{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(#17142a,#0a0914)}
+.bsky .ground{position:absolute;left:0;right:0;bottom:0;height:56%;background:linear-gradient(#17142a,#0a0914);-webkit-mask:linear-gradient(transparent,#000 8%);mask:linear-gradient(transparent,#000 8%)}
 .t-night{background:linear-gradient(#0b0d2a,#1b1a48 55%,#0a0914)}
 .t-elite{background:radial-gradient(70% 45% at 50% 50%,#b0201e,#5a0c12 60%,#1c0508)}
 .t-elite .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffc8a014 0 1.2deg,transparent 1.2deg 9deg);animation:spin 60s linear infinite}
@@ -127,13 +127,14 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bplate .nm{display:flex;align-items:center;gap:10px}.bplate .nm b{font:700 clamp(22px,6.5vw,30px) Cinzel,serif;letter-spacing:.04em}
 .tag{font:700 12px "Alegreya Sans";letter-spacing:.14em;padding:3px 9px;border-radius:4px;color:#fff;background:#b8261e;box-shadow:inset 0 0 0 1px #ff8a7a66}
 .tag.ambush{background:#a8501c}.tag.boss{background:#6a2fb0}
-.run{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;min-height:36px;font-size:13px;padding:4px 12px;z-index:2}
-.bscreen .stage{flex:1 1 auto;height:auto;min-height:120px;background:none;border:0;overflow:visible}
+.run{position:absolute!important;top:max(14px,env(safe-area-inset-top));right:12px;min-height:42px;font-size:16px;padding:6px 18px;z-index:2;color:#fff6dc;border-color:#ffd27a;background:linear-gradient(#e0902c,#8a4a12);text-shadow:0 1px 2px #0008;animation:runglow 1.4s ease-in-out infinite}
+@keyframes runglow{0%,100%{box-shadow:inset 0 1px 0 #fff5,0 0 8px #ffb24a88,0 3px 0 #000a}50%{box-shadow:inset 0 1px 0 #fff5,0 0 22px #ffc35aee,0 0 40px #ff9a2a77,0 3px 0 #000a}}
+.bscreen .stage{flex:1 1 auto;height:auto;min-height:150px;background:none;border:0;overflow:visible}
 .bscreen .stage::after{content:"";position:absolute;left:50%;bottom:2%;width:min(78%,360px);aspect-ratio:4/1;translate:-50% 0;border-radius:50%;z-index:-1;
  background:repeating-conic-gradient(from 0deg,#0003 0 2deg,transparent 2deg 12deg),radial-gradient(closest-side,#4a4366 0 70%,#3a3452 71% 90%,#2a2540 91%);box-shadow:0 10px 0 #1c1830,0 18px 24px #000a}
 .bscreen .sprw{height:88%;padding-bottom:5%}
 .bscreen.t-elite .stage img{filter:drop-shadow(0 0 6px #ff3020aa) drop-shadow(0 6px 8px #000a)}
-.bmid{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.bmid{display:flex;flex-direction:column;gap:8px}.vit{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vit .bar{height:16px}.vit .bar span{font-size:12px;line-height:16px}
 .bpanel{padding:10px 12px}
 .bscreen .log{height:auto;min-height:64px;margin:0;background:none;border:0;box-shadow:none;padding:0;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .bscreen .log div{margin:1px 0;opacity:.45}.bscreen .log div:not(:nth-last-child(-n+2)){display:none}.bscreen .log div:last-child{opacity:1}
@@ -144,10 +145,25 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bscreen .acts button b{font:700 clamp(18px,5vw,22px) Cinzel,serif;letter-spacing:.05em}
 .bscreen .acts button small{font:500 14px "Alegreya Sans";color:var(--mute);letter-spacing:0}
 .bscreen .acts button:first-child{border-color:#e0943a;background:linear-gradient(#5a3c22,#2a1c12)}
+.shopv{gap:12px}.shtop{display:flex;justify-content:space-between;align-items:flex-start}
+.shopv .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}.shopv .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
+.shopv .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}.shopv .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
+.stall{position:relative;flex:1 1 auto;min-height:150px}.stall img{position:absolute;image-rendering:pixelated;bottom:6%}
+.stall::after{content:"";position:absolute;left:12%;right:12%;bottom:2%;height:14%;border-radius:50%;background:radial-gradient(closest-side,#5a4030,#3a2a1f 70%,transparent);z-index:-1}
+.stall .tent{left:50%;translate:-50% 0;height:62%}.stall .lan{left:72%;height:36%;bottom:40%;filter:drop-shadow(0 0 14px #ffb04a)}.stall .fire{left:3%;height:20%}.stall .mer{left:17%;height:42%}
+.wares{padding:12px 14px}.wares h3,.merch h4{margin:0 0 6px;font:700 13px "Alegreya Sans";letter-spacing:.2em;color:#b8a8d0}.merch h4{color:var(--gold)}
+.ware{display:flex;align-items:baseline;gap:8px;width:100%;min-height:42px;background:none;border:0;box-shadow:none;padding:4px 10px 4px 26px;position:relative;border-radius:3px}
+.ware b{font:700 19px Cinzel,serif;color:var(--ink);white-space:nowrap}.ware .dots{flex:1;border-bottom:2px dotted #6a6488;translate:0 -5px}.ware em{font:700 18px "Alegreya Sans";font-style:normal;color:var(--gold);white-space:nowrap}
+.ware.on{background:#3a2616}.ware.on::before{content:"▶";position:absolute;left:8px;color:var(--gold);font-size:12px;top:50%;translate:0 -50%}
+.ware.poor em{color:#8a7a6a}.ware.own b,.ware.own em{color:var(--good)}
+.merch{display:flex;gap:12px;align-items:center;padding:10px}.merch img{width:84px;height:96px;object-fit:cover;object-position:top;border:1px solid var(--gold2);background:#3a2456;image-rendering:pixelated}
+@media (max-height:720px){.ware{min-height:34px}.ware b{font-size:17px}.stall{min-height:110px}.merch img{width:64px;height:72px}.wares{padding:8px 12px}}
+.merch p{margin:0;font:700 17px/1.3 Cinzel,serif;color:var(--ink)}.leave{min-height:46px}
 /* boss intro */
 .bintro{position:absolute!important;inset:0;z-index:20!important;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#07061a;transition:opacity .6s}
 .bintro em{font:italic 500 20px "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s}
-.bintro img{position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
+.bintro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bintro .fg{z-index:3}.bintro .banner{z-index:4}
+.bintro img{z-index:2;position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
 .bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
 .bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
@@ -306,13 +322,20 @@ function message(title,text,btn="Continue",img){return new Promise(res=>{const d
 function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${walk?`<div class="stage" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
  let f=0;const t=walk&&setInterval(()=>{const w=d.querySelector("#walk");if(w)w.src=S("salesman_walk_"+(++f%4))},200);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{clearInterval(t);d.remove();res(!!b.dataset.v)})})}
-function shop(){return new Promise(res=>{const d=sheet("");let note="";
- const draw=()=>{const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
-  d.firstChild.innerHTML=`<h2 class="engrave">Wandering Salesman</h2><div class="rule"></div><div class="item" style="background:none"><img class="port" src="${S("salesman_portrait_0")}" alt=""><div><i>"Finest wares on the path, traveler!"</i><br><b style="font-family:Cinzel,serif;color:var(--gold)">Your gold: ${P.gold}g</b></div></div>`+
-  stock.map(([n,x,k])=>{const own=k==="w"&&P.weapons.includes(n);return `<div class="item"><div><b>${n}</b><span class="small">${k==="w"?`ATK +${x.atk}${x.el==="silver"?" · silver":""} · ${x.desc}`:x.desc}</span></div>${own?'<span class="ok">Owned</span>':`<button data-b="${n}" data-k="${k}" ${P.gold<x.price?"disabled":""}>${x.price}g</button>`}</div>`}).join("")+
-  `<p class="small" style="margin-top:8px">${esc(note)}</p><div class="row"><button id="leave">Leave</button></div>`;
-  d.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const n=b.dataset.b,w=b.dataset.k==="w",x=(w?WEAPONS:POTIONS)[n];if(P.gold<x.price)return;P.gold-=x.price;
-   if(w){P.weapons.push(n);note=`Bought ${n}! Equip it from your Inventory.`}else{P.items[n]++;note=`Bought a ${n}.`}draw();refresh()});
+function shop(){return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);let sel=null,say="Rare wares for a brave soul…";
+ const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
+ const draw=()=>{d.innerHTML=`<div class="bsky"><div class="stars"></div><img src="${M("forest")}" style="left:-10%;width:120%;bottom:46%;opacity:.7" alt=""><div class="ground"></div></div>
+  <div class="shtop"><div class="bplate frame sp"><b class="engrave">SHOP</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
+  <div class="stall"><img src="${M("tent")}" class="tent" alt=""><img src="${M("lantern")}" class="lan" alt=""><img src="${M("campfire")}" class="fire" alt=""><img src="${S("salesman_walk_0")}" class="mer" alt="Salesman"></div>
+  <div class="bpanel frame wares"><h3>WARES</h3>${stock.map(([n,x,k])=>{const own=k==="w"&&P.weapons.includes(n),poor=!own&&P.gold<x.price;
+   return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}" data-w="${n}"><b>${n}</b><span class="dots"></span><em>${own?"Owned":x.price+" G"}</em></button>`}).join("")}</div>
+  <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
+  <button class="leave" id="leave">Leave</button>`;
+  d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const n=b.dataset.w,[,x,k]=stock.find(z=>z[0]===n),w=k==="w";
+   if(w&&P.weapons.includes(n)){sel=n;say="You already carry that one, friend.";return draw()}
+   if(sel!==n){sel=n;say=(w?`ATK +${x.atk}${x.el==="silver"?", silver":""}. ${x.desc}`:x.desc)+` Tap again to buy.`;return draw()}
+   if(P.gold<x.price){say="Come back with more coin.";return draw()}
+   P.gold-=x.price;if(w){P.weapons.push(n);say=`The ${n} is yours. Equip it from your Inventory.`}else{P.items[n]++;say=`One ${n}. Mind you don't drop it.`}sel=null;refresh();draw()});
   d.querySelector("#leave").onclick=()=>{d.remove();res()}};draw()})}
 function inventory(inBattle){return new Promise(res=>{const d=sheet("");
  const draw=()=>{d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div><p>HP ${P.hp}/${P.maxhp} · MP ${P.mp}/${P.maxmp} · Gold ${P.gold}g</p><b style="font-family:Cinzel,serif;color:var(--gold)">Weapons</b>`+
@@ -474,6 +497,25 @@ function shadeOf(src,eyes){return new Promise(res=>{const im=new Image();im.onlo
  const d=g.getImageData(0,0,w,h),a=d.data,eye=document.createElement("canvas");eye.width=w;eye.height=h;const eg=eye.getContext("2d"),ed=eg.createImageData(w,h);
  for(let k=0;k<a.length;k+=4){const r=a[k],gr=a[k+1],b=a[k+2];if(a[k+3]>200&&r>150&&gr<90&&b<90){ed.data.set([255,40,30,255],k)}a[k]=6;a[k+1]=3;a[k+2]=10}
  g.putImageData(d,0,0);eg.putImageData(ed,0,0);if(eyes)for(const[x,y,r]of eyes){const gl=g.createRadialGradient(x,y,0,x,y,r*6);gl.addColorStop(0,"#ff4030");gl.addColorStop(.15,"#ff2a20cc");gl.addColorStop(.45,"#c0101033");gl.addColorStop(1,"#c0101000");g.fillStyle=gl;g.fillRect(x-r*6,y-r*6,r*12,r*12);g.fillStyle="#ffb0a0";g.fillRect(x-r/2,y-r/2,r,r)}g.save();g.shadowColor="#ff2020";for(const bl of[w/18,w/40,0]){g.shadowBlur=bl;g.drawImage(eye,0,0)}g.restore();res(c.toDataURL())};im.onerror=()=>res(src);im.src=src})}
+// the boss's power: a surging aura behind him, lightning from the sky, sparks crawling over him
+function storm(bi,im){const [bg,fg]=bi.querySelectorAll("canvas"),dpr=Math.min(2,devicePixelRatio||1);
+ const W=bi.clientWidth,H=bi.clientHeight;for(const c of[bg,fg]){c.width=W*dpr;c.height=H*dpr;c.getContext("2d").scale(dpr,dpr)}
+ const b=bg.getContext("2d"),f=fg.getContext("2d"),R=()=>{const r=im.getBoundingClientRect(),o=bi.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+ const rnd=(a,b)=>a+Math.random()*(b-a);let surge=1,bolts=[],sparks=[],t0=performance.now(),nextBolt=0,nextSurge=0;
+ const jag=(x1,y1,x2,y2,d)=>{let pts=[[x1,y1],[x2,y2]];for(let k=0;k<6;k++){const n=[];for(let i=0;i<pts.length-1;i++){const[a,c]=[pts[i],pts[i+1]];n.push(a,[(a[0]+c[0])/2+rnd(-d,d),(a[1]+c[1])/2+rnd(-d,d)*.3])}n.push(pts.at(-1));pts=n;d*=.55}return pts};
+ const line=(g,pts,col,w,blur)=>{g.save();g.strokeStyle=col;g.lineWidth=w;g.shadowColor=col;g.shadowBlur=blur;g.lineJoin="round";g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.restore()};
+ const loop=now=>{if(!bi.isConnected)return;const t=now-t0,r=R(),cx=r.x+r.w/2,cy=r.y+r.h*.48;
+  if(t>nextSurge){surge=rnd(1.5,2.3);nextSurge=t+rnd(280,650)}surge+=(1-surge)*.08;
+  b.clearRect(0,0,W,H);b.globalCompositeOperation="lighter";
+  for(let i=0;i<14;i++){const a=rnd(0,6.28),d=rnd(.15,.55)*r.w*surge,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*1.2,rad=rnd(.18,.4)*r.w*surge,g=b.createRadialGradient(x,y,0,x,y,rad);
+   g.addColorStop(0,`rgba(${rnd(150,200)|0},${rnd(70,120)|0},255,${.16*surge})`);g.addColorStop(1,"rgba(80,20,160,0)");b.fillStyle=g;b.fillRect(x-rad,y-rad,rad*2,rad*2)}
+  b.globalCompositeOperation="source-over";
+  if(t>nextBolt){const tx=cx+rnd(-.45,.45)*r.w,ty=r.y+rnd(.1,.6)*r.h;bolts.push({p:jag(tx+rnd(-80,80),-10,tx,ty,90),life:1});if(Math.random()<.5){const fl=$("flash");fl.style.transition="none";fl.style.background="#c9a8ff";fl.style.opacity=.35;requestAnimationFrame(()=>{fl.style.transition="opacity .25s";fl.style.opacity=0})}nextBolt=t+rnd(250,900)}
+  if(Math.random()<.55){const a=rnd(0,6.28),x=cx+Math.cos(a)*r.w*rnd(.3,.5),y=cy+Math.sin(a)*r.h*rnd(.3,.5),l=rnd(18,46),a2=a+rnd(1.2,2);sparks.push({p:jag(x,y,x+Math.cos(a2)*l,y+Math.sin(a2)*l,14),life:1})}
+  f.clearRect(0,0,W,H);
+  bolts=bolts.filter(o=>{line(f,o.p,`rgba(170,120,255,${o.life})`,6,24);line(f,o.p,`rgba(255,255,255,${o.life})`,2,6);o.life-=.09;return o.life>0});
+  sparks=sparks.filter(o=>{line(f,o.p,`rgba(200,170,255,${o.life})`,2.5,10);line(f,o.p,`rgba(255,255,255,${o.life})`,1,0);o.life-=.2;return o.life>0});
+  requestAnimationFrame(loop)};if(!RM)requestAnimationFrame(loop)}
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
  const tag=isBoss?'<em class="tag boss">BOSS</em>':E.elite?'<em class="tag">ELITE</em>':E.trait==="steal"?'<em class="tag ambush">AMBUSH</em>':"";
@@ -485,7 +527,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  c.innerHTML=`<div class="bsky">${sky}</div>${flee?'<button class="run" data-a="flee">Run</button>':""}
   <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${tag}</div><div class="bar" id="eb"></div></div>
   <div class="stage" id="st"><div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
-  <div class="bmid"><div class="bpanel frame"><div class="log" id="log"></div></div><div class="bpanel frame kn"><b class="engrave">KNIGHT</b><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
+  <div class="bmid"><div class="bpanel frame"><div class="log" id="log"></div></div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
   <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small>${esc(P.eq)}</small></button><button data-a="fire"><b class="engrave">SPELL</b><small>Fireball · ${FIRE.mp} MP</small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm">Potion ×${pot}</small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Halve damage</small></button></div>`;
  let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,charged=false,over=false,pose=null;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
@@ -556,11 +598,11 @@ function battle(name,E,isBoss){return new Promise(done=>{
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
  // boss intro: a line in the dark, the silhouette, the howl, then the title card
  lock(true);const bi=document.createElement("div");bi.className="bintro";
- bi.innerHTML=`<em>Something stirs at the end of the path…</em><img alt=""><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div>`;c.append(bi);
+ bi.innerHTML=`<canvas class="bg"></canvas><em>Something stirs at the end of the path…</em><img alt=""><canvas class="fg"></canvas><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div>`;c.append(bi);
  const em=bi.querySelector("em"),im=bi.querySelector("img"),bn=bi.querySelector(".banner");
  (async()=>{im.src=await shadeOf(E.intro,[[125,20,2.5]]);await wait(80);em.style.opacity=1;await wait(1500);im.style.opacity=1;await wait(700);
-  em.style.opacity=0;howl("power");im.src=E.intro;im.style.filter="brightness(1) drop-shadow(0 0 24px #000) drop-shadow(0 0 6px #ff202066)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
-  await wait(500);bn.style.transform="none";await wait(2000);bi.style.opacity=0;await wait(600);bi.remove();
+  em.style.opacity=0;howl("power");storm(bi,im);im.src=E.intro;im.style.filter="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b070ff)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
+  await wait(500);bn.style.transform="none";await wait(2600);bi.style.opacity=0;await wait(600);bi.remove();
   play(E.intro,1600);lock(false)})()})}
 
 async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh();
