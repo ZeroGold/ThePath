@@ -99,32 +99,63 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bscreen{margin:0 auto;max-width:560px;box-shadow:0 0 0 100vmax #02040bf2}
 @keyframes bin{from{opacity:0}}
 .bscreen>*{position:relative;z-index:1}.bscreen>.bsky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bsky img{position:absolute;image-rendering:pixelated}
-.bsky .moon{position:absolute;right:18%;top:12%;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1e7c0,#cfc08e);box-shadow:0 0 30px #e8dca055}
-.bsky .stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 70% 9%,#fff8,transparent),radial-gradient(1px 1px at 40% 30%,#fff7,transparent),radial-gradient(1px 1px at 88% 34%,#fff8,transparent),radial-gradient(1px 1px at 25% 44%,#fff6,transparent),radial-gradient(1px 1px at 58% 22%,#fff9,transparent)}
-.bsky .ground{position:absolute;left:0;right:0;bottom:0;height:56%;background:linear-gradient(#17142a,#0a0914);-webkit-mask:linear-gradient(transparent,#000 8%);mask:linear-gradient(transparent,#000 8%)}
-.t-night{background:linear-gradient(#0b0d2a,#1b1a48 55%,#0a0914)}
-.t-elite{background:radial-gradient(70% 45% at 50% 50%,#b0201e,#5a0c12 60%,#1c0508)}
-.t-elite .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffc8a014 0 1.2deg,transparent 1.2deg 9deg);animation:spin 60s linear infinite}
+/* backdrop: the sky fills the screen, the scenery sits inside the stage so the horizon lines up
+   with the platform on any screen height */
+.t-night{background:linear-gradient(#03051a,#0a0d31 22%,#17194a 40%,#29275f 50%,#0b0a18 57%)}
+.t-elite{background:radial-gradient(90% 40% at 50% 36%,#c0281c,#6a0f14 50%,#2a070a 78%,#130305)}
+.t-boss{background:radial-gradient(90% 40% at 50% 36%,#7a3cc2,#3f1d74 50%,#170b30 78%,#0b0618)}
+.t-elite .rays{position:absolute;left:-50%;right:-50%;top:-64%;bottom:-36%;background:repeating-conic-gradient(from 0deg,#ffc8a012 0 1.2deg,transparent 1.2deg 9deg);animation:spin 80s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-.t-elite .ground{background:linear-gradient(#2a0c10,#120306)}
-.t-boss{background:radial-gradient(60% 40% at 50% 45%,#7b3cc0,#3a1a6a 55%,#120a26)}
-.t-boss .ground{background:linear-gradient(#1c1630,#0b0914)}
+.sk{position:absolute;inset:0 0 38%;overflow:hidden;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
+.sk i{position:absolute;left:0;top:0;width:1px;height:1px}.sk i+i{width:2px;height:2px;animation:tw 3.4s ease-in-out infinite}.sk i+i+i{animation-duration:5.2s;animation-delay:-2s}
+@keyframes tw{50%{opacity:.25}}
+.scn{position:absolute;inset:0 -12px -24px;z-index:-2;overflow:hidden;pointer-events:none;--hz:calc(24px + max(27%,92px))}
+.scn i{position:absolute;left:0;right:0;display:block}
+.scn .gl{bottom:var(--hz);height:50%;background:radial-gradient(60% 100% at 50% 100%,#6a5ab055,transparent 75%)}
+.scn .mt,.scn .fr{background:50% 100%/auto 100% repeat-x;image-rendering:pixelated}
+.scn .mt{bottom:calc(24px + 40%);height:38%;background-image:url(map/mountains_wide.png)}
+.scn .fr{bottom:calc(var(--hz) - 8px);height:36%;background-image:url(map/forest_wide.png)}
+.scn .fl{bottom:0;height:calc(var(--hz) + 2px);background:radial-gradient(46% 34% at 50% 52%,#7470b030,transparent 75%),linear-gradient(#1c1f2b,#15152a 30%,#0b0a18 90%);-webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px)}
+.scn .mi{--m:#b4bcff24;--m2:#d0d4ff16;right:auto;width:1840px;bottom:calc(var(--hz) - 24px);height:48px;background:radial-gradient(closest-side,var(--m),transparent) 0 0/230px 100% repeat-x,radial-gradient(closest-side,var(--m2),transparent) 70px 30%/184px 60% repeat-x;animation:mist 70s linear infinite}
+@keyframes mist{to{transform:translateX(-920px)}}
+.scn::after{content:"";position:absolute;inset:0;background:radial-gradient(125% 90% at 50% 58%,transparent 58%,#03020ab0)}
+.scn .pr{position:absolute;image-rendering:pixelated;max-width:none;max-height:none;filter:brightness(.5) saturate(.8)}
+.scn .mn{position:absolute;top:2%;right:5%;height:clamp(66px,22%,108px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(closest-side,#e9e4ff2e,#e9e4ff0c 55%,transparent)}
+.scn .mn svg{width:54%;height:54%;filter:drop-shadow(0 0 6px #f4eccc66)}.scn .mn circle{fill:#20274a;stroke:#efe2b8;stroke-opacity:.75}.s-shop .mn{right:auto;left:4%}
+.scn .mn.full{background:radial-gradient(closest-side,#fff0c850,#ffe0a014 60%,transparent)}.scn .mn.full svg{filter:drop-shadow(0 0 10px #fff4d0aa)}
+.scn .mo{left:auto;right:auto;width:3px;height:3px;border-radius:50%;opacity:0;animation:ff 7s ease-in-out infinite}
+.mo.ff{background:#f4ffb8;box-shadow:0 0 6px 2px #d8ff7a88}
+@keyframes ff{0%{opacity:0;transform:none}25%{opacity:1}50%{transform:translate(14px,-10px)}75%{opacity:.9}100%{opacity:0;transform:translate(-6px,-26px)}}
+.mo.em{background:#ffc060;box-shadow:0 0 5px 1px #ff6a1aaa;animation-name:em}.mo.pm{background:#e0c8ff;box-shadow:0 0 6px 2px #9a60ffaa;animation-name:em}
+@keyframes em{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(16px,-150px)}}
+.s-elite .mt{bottom:calc(var(--hz) - 6px);height:34%;filter:brightness(.55) sepia(1) saturate(2.6) hue-rotate(-38deg)}
+.s-elite .gl{background:radial-gradient(60% 100% at 50% 100%,#ff5a2a40,transparent 75%)}
+.s-elite .fl{background:radial-gradient(46% 34% at 50% 52%,#ff6a4a24,transparent 75%),linear-gradient(#2a1216,#1c090c 30%,#110305 90%)}
+.s-elite .mi{--m:#ff8a5a1c;--m2:#ffb08a12}
+.s-elite .pr{filter:brightness(.42) sepia(.7) saturate(1.8) hue-rotate(-30deg)}
+.s-boss .mt{filter:saturate(1.4) hue-rotate(14deg)}
+.s-boss .fr{filter:brightness(.6) saturate(1.3) hue-rotate(22deg)}
+.s-boss .gl{background:radial-gradient(60% 100% at 50% 100%,#a060ff55,transparent 75%)}
+.s-boss .fl{background:radial-gradient(46% 34% at 50% 52%,#a070ff28,transparent 75%),linear-gradient(#1d1830,#140f26 30%,#0a0716 90%)}
+.s-boss .mi{--m:#c49aff2a;--m2:#e0c8ff18}
+.s-boss .pr{filter:brightness(.42) saturate(1.2) hue-rotate(12deg)}
 .bplate{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-width:420px;width:82%}
 .bplate::before,.bplate::after,.bpanel::before,.bpanel::after{display:none}
 .bplate .nm{display:flex;align-items:center;gap:10px}.bplate .nm b{font:700 clamp(22px,6.5vw,30px) Cinzel,serif;letter-spacing:.04em}
 .btag{font:700 12px "Alegreya Sans";font-style:normal;letter-spacing:.14em;padding:3px 9px;border-radius:4px;color:#fff;background:#b8261e;box-shadow:inset 0 0 0 1px #ff8a7a66;white-space:nowrap}
 .btag.ambush{background:#a8501c}.btag.boss{background:#6a2fb0;box-shadow:inset 0 0 0 1px #c9a0ff88,0 0 12px #8a50e066}
-.run{position:absolute!important;top:max(14px,env(safe-area-inset-top));right:12px;min-height:42px;font-size:16px;padding:6px 18px;z-index:2;color:#fff6dc;border-color:#ffd27a;background:linear-gradient(#e0902c,#8a4a12);text-shadow:0 1px 2px #0008;animation:runglow 1.4s ease-in-out infinite}
+.mrow{display:flex;gap:10px;align-items:stretch}.mrow .bpanel{flex:1;min-width:0}
+.run{flex:none;width:84px;min-height:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff6dc;border-color:#ffd27a;background:linear-gradient(#e0902c,#8a4a12);text-shadow:0 1px 2px #0008;animation:runglow 1.4s ease-in-out infinite}
+.run svg{width:24px;height:16px;filter:drop-shadow(0 1px 1px #0008)}.run b{font:700 19px/1 Cinzel,serif;letter-spacing:.08em}.run small{font:700 12px/1.1 "Alegreya Sans";color:#ffe2b0;letter-spacing:.06em}
 @keyframes runglow{0%,100%{box-shadow:inset 0 1px 0 #fff5,0 0 8px #ffb24a88,0 3px 0 #000a}50%{box-shadow:inset 0 1px 0 #fff5,0 0 22px #ffc35aee,0 0 40px #ff9a2a77,0 3px 0 #000a}}
 .bscreen .stage{flex:1 1 auto;height:auto;min-height:150px;background:none;border:0;overflow:visible}
 .bscreen .stage::after{content:"";position:absolute;left:50%;bottom:2%;width:min(78%,360px);aspect-ratio:4/1;translate:-50% 0;border-radius:50%;z-index:-1;
  background:repeating-conic-gradient(from 0deg,#0003 0 2deg,transparent 2deg 12deg),radial-gradient(closest-side,#4a4366 0 70%,#3a3452 71% 90%,#2a2540 91%);box-shadow:0 10px 0 #1c1830,0 18px 24px #000a}
 .bscreen .sprw{height:88%;padding-bottom:5%}
-.bscreen.t-elite .stage img{filter:drop-shadow(0 0 6px #ff3020aa) drop-shadow(0 6px 8px #000a)}
+.bscreen.t-elite .sprw img{filter:drop-shadow(0 0 6px #ff3020aa) drop-shadow(0 6px 8px #000a)}
 .bmid{display:flex;flex-direction:column;gap:8px}.vit{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vit .bar{height:16px}.vit .bar span{font-size:12px;line-height:16px}
 .bpanel{padding:10px 12px}
-.bscreen .log{height:auto;min-height:64px;margin:0;background:none;border:0;box-shadow:none;padding:0;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.bscreen .log{height:69px;line-height:1.3;-webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px);margin:0;background:none;border:0;box-shadow:none;padding:0;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .bscreen .log div{margin:1px 0;opacity:.45}.bscreen .log div:not(:nth-last-child(-n+2)){display:none}.bscreen .log div:last-child{opacity:1}
 .bscreen .acts{grid-template-columns:1fr 1fr;gap:10px}
 .bscreen .acts button{text-align:left;padding:10px 16px;min-height:62px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
@@ -142,7 +173,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .ware.on{background:#3a2616}.ware.on::before{content:"▶";position:absolute;left:8px;color:var(--gold);font-size:12px;top:50%;translate:0 -50%}
 .ware.poor em{color:#8a7a6a}.ware.own b,.ware.own em{color:var(--good)}
 .merch{display:flex;gap:12px;align-items:center;padding:10px}.merch img{width:84px;height:96px;object-fit:cover;object-position:top;border:1px solid var(--gold2);background:#3a2456;image-rendering:pixelated}
-@media (max-height:720px){.ware{min-height:34px}.ware b{font-size:17px}.stall{min-height:110px}.merch img{width:64px;height:72px}.wares{padding:8px 12px}}
+@media (max-height:760px){.ware{min-height:34px}.ware b{font-size:17px}.stall{min-height:110px}.merch img{width:64px;height:72px}.wares{padding:8px 12px}}
 .merch p{margin:0;font:700 17px/1.3 Cinzel,serif;color:var(--ink)}.shrow button{min-height:46px}.shrow #buy{flex:1.4}
 .gp.paid{animation:paid .5s ease-out}@keyframes paid{30%{scale:1.12;box-shadow:0 0 24px #ffd27a99}}
 /* sheets: art and inventory */
@@ -182,11 +213,10 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 @keyframes pop{from{scale:.6;opacity:0}}
 .bscreen.out{opacity:0;transition:opacity .3s}
 .bscreen.ko::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle,transparent 30%,#5a0010aa);animation:bin .6s ease-out}
-.bsky .pmoon{position:absolute;right:14%;top:13%;filter:drop-shadow(0 0 18px #e8e0ff55)}.bsky .pmoon.full{filter:drop-shadow(0 0 26px #fff4d0aa)}
-.bscreen.t-boss .stage img{scale:1.16;transform-origin:50% 100%;filter:drop-shadow(0 0 2px #c9a0ff) drop-shadow(0 0 16px #8a50e0aa) drop-shadow(0 6px 8px #000a)}
+.bscreen.t-boss .sprw img{scale:1.16;transform-origin:50% 100%;filter:drop-shadow(0 0 2px #c9a0ff) drop-shadow(0 0 16px #8a50e0aa) drop-shadow(0 6px 8px #000a)}
 .bscreen .acts button:disabled{opacity:.5;filter:saturate(.3)}
 .run:disabled{animation:none;opacity:.5}
-@media(prefers-reduced-motion:reduce){.run,.t-elite .rays,.result{animation:none}}
+@media(prefers-reduced-motion:reduce){.run,.t-elite .rays,.result,.scn .mi,.sk i{animation:none}.scn .mo{display:none}}
 /* boss intro */
 .bintro{position:absolute!important;inset:0;z-index:20!important;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#07061a;transition:opacity .6s}
 .bintro em{font:italic 500 20px/1.4 "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s;text-align:center;max-width:86%}
@@ -379,9 +409,9 @@ function shop(){return new Promise(res=>{const d=document.createElement("div");d
  const buy=()=>{const[n,x,k]=find(sel);if(owns(n)||P.gold<x.price)return;P.gold-=x.price;paid=true;sfx("coin");
   if(k==="w"){P.weapons.push(n);say=`The ${n} is yours. Equip it from your Inventory.`}else{P.items[n]++;say=`One ${n}. Mind you don't drop it.`}refresh();draw()};
  const draw=()=>{const[, sx]=sel?find(sel):[];const label=!sel?"Buy":owns(sel)?"Owned":P.gold<sx.price?`Need ${sx.price} G`:`Buy · ${sx.price} G`;
-  d.innerHTML=`<div class="bsky"><div class="stars"></div><img src="${M("forest")}" style="left:-10%;width:120%;bottom:46%;opacity:.7" alt=""><div class="ground"></div></div>
+  d.innerHTML=`<div class="bsky">${stars()}</div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">SHOP</b></div><div class="bplate frame sp gp${paid?" paid":""}"><i></i><b>${P.gold} G</b></div></div>
-  <div class="stall"><img src="${M("shop_stall")}" class="st" alt="The salesman's stall"></div>
+  <div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The salesman's stall"></div>
   <div class="bpanel frame wares"><h3>WARES</h3>${stock.map(([n,x,k])=>{const own=owns(n),poor=!own&&P.gold<x.price;
    return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}" data-w="${n}"><b>${n}</b><span class="dots"></span><em>${own?"Owned":x.price+" G"}</em></button>`}).join("")}</div>
   <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
@@ -581,18 +611,34 @@ function storm(bi,im){const [bg,fg]=bi.querySelectorAll("canvas"),dpr=Math.min(2
   bolts=bolts.filter(o=>{line(f,o.p,`rgba(170,120,255,${o.life})`,6,24);line(f,o.p,`rgba(255,255,255,${o.life})`,2,6);o.life-=.09;return o.life>0});
   sparks=sparks.filter(o=>{line(f,o.p,`rgba(200,170,255,${o.life})`,2.5,10);line(f,o.p,`rgba(255,255,255,${o.life})`,1,0);o.life-=.2;return o.life>0});
   requestAnimationFrame(loop)};if(!RM)requestAnimationFrame(loop)}
+// battle backdrop. Stars: a few box-shadow layers, made once. Scenery: moon, mountains, forest,
+// mist, ground and a few props, laid out in the stage (see .scn)
+let starsHTML="";
+function stars(){if(!starsHTML){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
+ const set=(n,a,glow)=>Array.from({length:n},()=>{const x=R()*620|0,y=R()*560|0,o=a*(.45+R()*.55);
+  return `${x}px ${y}px rgba(255,247,226,${o.toFixed(2)})`+(glow?`,${x}px ${y}px ${glow}px rgba(190,205,255,${(o*.6).toFixed(2)})`:"")}).join(",");
+ starsHTML=`<div class="sk"><i style="box-shadow:${set(70,.75)}"></i><i style="box-shadow:${set(16,.95,3)}"></i><i style="box-shadow:${set(7,1,5)}"></i></div>`}
+ return starsHTML}
+const RUN='<button class="run" data-a="flee"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 2l6 6-6 6M12 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>RUN</b><small>Flee</small></button>';
+function scenery(th){const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
+ const pr=(n,st)=>`<img class="pr" src="${M(n)}" style="${st}" alt="">`;
+ const motes=(n,k,lo,hi)=>Array.from({length:n},()=>`<i class="mo ${k}" style="left:${r(3,97).toFixed(1)}%;bottom:calc(var(--hz) + ${r(lo,hi)|0}px);animation-duration:${r(5,9).toFixed(1)}s;animation-delay:${(-r(0,9)).toFixed(1)}s"></i>`).join("");
+ const moon=th==="elite"?"":`<div class="mn${ph===4?" full":""}">${moonSvg(ph,60)}</div>`;
+ const props={
+  night:pr("dead_tree","left:-12%;bottom:calc(var(--hz) - 20px);height:44%")+pr("rocks","right:3%;bottom:calc(var(--hz) - 16px);height:11%")+motes(9,"ff",-50,120),
+  elite:pr("ruin_b","left:-1%;bottom:calc(var(--hz) - 16px);height:40%")+pr("ruin_a","right:-3%;bottom:calc(var(--hz) - 16px);height:34%")+motes(12,"em",-70,20),
+  boss:pr("ruin_b","left:-5%;bottom:calc(var(--hz) - 16px);height:38%")+pr("tomb_a","left:21%;bottom:calc(var(--hz) - 8px);height:11%")+pr("arch","right:-16%;bottom:calc(var(--hz) - 18px);height:50%")+motes(12,"pm",-70,60),
+  shop:motes(7,"ff",-20,120)}[th];
+ return `<div class="scn s-${th}">${moon}<i class="gl"></i><i class="mt"></i>${th==="elite"?"":'<i class="fr"></i>'}<i class="fl"></i><i class="mi"></i>${props}</div>`}
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
  const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
- const sky=th==="night"?`<div class="stars"></div><div class="moon"></div><img src="${M("forest")}" style="left:-10%;width:120%;bottom:44%" alt=""><div class="ground"></div><img src="${M("dead_tree")}" style="left:-6%;width:36%;bottom:44%" alt="">`
-  :th==="elite"?`<div class="rays"></div><img src="${M("sky_mountains")}" style="left:-10%;width:120%;bottom:44%;opacity:.35;filter:sepia(1) hue-rotate(-30deg) saturate(3) brightness(.5)" alt=""><div class="ground"></div><img src="${M("ruin_b")}" style="left:4%;width:22%;bottom:46%;filter:brightness(.6) sepia(.6) hue-rotate(-30deg)" alt=""><img src="${M("ruin_a")}" style="right:2%;width:28%;bottom:46%;filter:brightness(.6) sepia(.6) hue-rotate(-30deg)" alt="">`
-  :`<div class="stars"></div><div class="pmoon${phase()===4?" full":""}">${moonSvg(phase(),58)}</div><img src="${M("sky_mountains")}" style="left:-10%;width:120%;bottom:44%;opacity:.6" alt=""><div class="ground"></div><img src="${M("arch")}" style="right:-12%;width:52%;bottom:44%;filter:brightness(.55)" alt="">`;
  const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;
  const pot=P.items.Potion||0;
- c.innerHTML=`<div class="bsky">${sky}</div>${flee?'<button class="run" data-a="flee">Run</button>':""}
+ c.innerHTML=`<div class="bsky">${th==="elite"?'<div class="rays"></div>':stars()}</div>
   <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${tag}</div><div class="bar" id="eb"></div></div>
-  <div class="stage" id="st"><div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
-  <div class="bmid"><div class="bpanel frame"><div class="log" id="log"></div></div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
+  <div class="stage" id="st">${scenery(th)}<div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
+  <div class="bmid"><div class="mrow"><div class="bpanel frame"><div class="log" id="log"></div></div>${flee?RUN:""}</div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
   <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small>${esc(P.eq)}</small></button><button data-a="fire"><b class="engrave">SPELL</b><small>Fireball · ${FIRE.mp} MP</small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm">Potion ×${pot} · Ether ×${P.items.Ether||0}</small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Halve damage</small></button></div>`;
  let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,charged=false,over=false,pose=null;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
