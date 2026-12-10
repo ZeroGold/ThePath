@@ -112,13 +112,14 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .logo .l1{font-size:clamp(20px,6vw,32px)}.logo .l2{font-size:clamp(34px,10.5vw,54px)}
 .logo{margin-top:0}.tag{display:none}
 .scene{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-#track{flex:1 1 0;min-height:90px;width:100%;background:#0c1430}
+#track{flex:1 1 0;min-height:90px;width:100%;background:#120d30}
 .scene .moonline{padding:8px 14px 10px;margin:0}
 .stats{gap:6px}.stat{padding:4px}.stat b{font-size:17px}.stat span{font-size:12px}
 .status{min-height:0;font-size:15px}
 .moves button{min-height:52px}
 .app>.small:last-child{display:none}
 @media(min-height:760px){.tag{display:block}}
+#track image{image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -200,50 +201,47 @@ const walk={on:false,p:0,f:0};
 function walkTo(from,to){return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
  const tick=now=>{const k=Math.min(1,(now-t0)/dur);walk.p=from+(to-from)*(1-Math.pow(1-k,2));walk.f=1+Math.floor((now-t0)/140)%3;drawTrack(phase());
   if(k<1)requestAnimationFrame(tick);else{walk.on=false;drawTrack(phase());res()}};requestAnimationFrame(tick)})}
-// The path, side-on: the road runs left to right like the bar under it. The knight walks
-// toward the Werewolf waiting under the moon on the right. Walked stones glow gold; the
-// final stretch before the boss is stained red; signposts show what's left.
-const roadY=x=>196+7*Math.sin(x/62);
-const posX=d=>24+430*Math.min(1,d/PATH);
+// The path, side-on, built from the map art: mountains and treeline behind, the knight's
+// camp at the start, rocks, a dead tree and graves on the way, and the Werewolf waiting in a
+// ruined arch at the end. Walked stones glow gold; the final stretch is stained red.
+const GY=184,M=n=>"map/"+n+".png";
+const roadY=()=>GY;
+const posX=d=>30+405*Math.min(1,d/PATH);
 function drawTrack(ph){
- const prog=walk.on?walk.p:Math.min(1,dist/PATH),f=ph/4,kx=24+430*prog,finX=posX(PATH-10);
- const R0=24,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1;
+ const prog=walk.on?walk.p:Math.min(1,dist/PATH),f=ph/4,kx=30+405*prog,finX=posX(PATH-10);
+ const R0=22,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1;
  const lit=f===0?"":`<path d="M0 ${-R0} A${R0} ${R0} 0 0 1 0 ${R0} A${rx} ${R0} 0 0 ${sweep} 0 ${-R0}Z" fill="url(#moonG)"/>`;
- const pine=(x,y,h,c)=>`<path d="M${x} ${y-h}l${-h*.16} ${h*.3}h${h*.08}l${-h*.14} ${h*.3}h${h*.08}l${-h*.16} ${h*.4}h${h*.44}l${-h*.16}-${h*.4}h${h*.08}l${-h*.14}-${h*.3}h${h*.08}z" fill="${c}"/>`;
- let far="";for(let i=0;i<16;i++){const x=10+i*33+(i%3)*6,h=26+(i*7)%18;far+=pine(x,150+(i%2)*4,h,"#111933")}
- let road="";for(let x=14;x<=468;x+=13){const y=roadY(x),fin=x>=finX,on=x<=kx;
-  road+=`<ellipse cx="${x}" cy="${(y+2).toFixed(1)}" rx="5.6" ry="3.2" fill="${on?(fin?"#ff8a5a":"#d8b26a"):(fin?"#5a2630":"#363d58")}"/>`}
- const posts=[15,30,45].map(d=>{const x=posX(d),y=roadY(x),left=PATH-d,passed=dist>=d;
-  return `<g transform="translate(${x.toFixed(1)} ${(y-8).toFixed(1)})"><rect x="-2" y="-30" width="4" height="30" fill="#5a4330"/>
-   <rect x="-19" y="-48" width="38" height="20" rx="3" fill="${passed?"#6b5330":"#2b2418"}" stroke="${passed?"#f3d58f":"#8a6a34"}" stroke-width="1.5"/>
-   <text y="-33" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="14" fill="${passed?"#fff1c8":"#e0bd72"}">${left}</text></g>`}).join("");
- const eyes=.25+.75*f,wy=roadY(492);
- $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);$("track").innerHTML=`<defs>
-  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset=".55" stop-color="#1c2650"/><stop offset="1" stop-color="#0a0f20"/></linearGradient>
+ const prop=(n,x,w,h,dy=0)=>`<image href="${M(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`;
+ let stones="";for(let x=14;x<=446;x+=12){const fin=x>=finX,on=x<=kx;
+  stones+=`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1" fill="${on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760")}"/>`}
+ const wf=walk.on?walk.f%4:0,wh=86,ww=wh*202/213,wx=480;
+ $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
+ $("track").innerHTML=`<defs>
   <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
-  <radialGradient id="haloG"><stop offset="0" stop-color="#dfe6ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-  <radialGradient id="dangerG" cx="1" cy=".8" r=".5"><stop offset="0" stop-color="#ff2a2a" stop-opacity="${(.08+.22*f).toFixed(2)}"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
-  <filter id="sil"><feColorMatrix values="0 0 0 0 .02  0 0 0 0 .02  0 0 0 0 .05  0 0 0 1 0"/></filter>
+  <radialGradient id="haloG"><stop offset="0" stop-color="#e8e0ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#e8e0ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fireG"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="#ff2a2a" stop-opacity="${(.1+.3*f).toFixed(2)}"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
  </defs>
- <rect y="-900" width="520" height="900" fill="#0c1430"/>
- ${Array.from({length:30},(_,i)=>`<circle cx="${(i*97)%520}" cy="${-20-(i*53)%860}" r="${i%4?.8:1.3}" fill="#fff" opacity=".6"/>`).join("")}
- <rect width="520" height="240" fill="url(#skyG)"/>
- ${[[40,30],[120,18],[200,44],[300,26],[360,60],[90,70],[250,80],[20,95],[170,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity=".7"/>`).join("")}
- <g transform="translate(330 52)"><circle r="${R0*2.6}" fill="url(#haloG)"/><circle r="${R0}" fill="#1b2346" stroke="#d8b26a55"/>${lit}</g>
- <path d="M0 150 L70 128 L140 142 L210 122 L290 138 L360 120 L430 136 L520 124 V240 H0Z" fill="#141c3a"/>
- ${far}
+ <rect y="-900" width="520" height="910" fill="#120d30"/>
+ ${Array.from({length:30},(_,i)=>`<rect x="${(i*97)%520}" y="${-20-(i*53)%860}" width="${i%4?1:2}" height="${i%4?1:2}" fill="#fff" opacity=".6"/>`).join("")}
+ <image href="${M("sky_mountains")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none"/>
+ <g transform="translate(396 46)"><circle r="${R0*2.8}" fill="url(#haloG)"/><circle r="${R0}" fill="#1e1a40" stroke="#d8b26a55"/>${lit}</g>
  <rect width="520" height="240" fill="url(#dangerG)"/>
- <path d="M0 176 Q260 164 520 178 V240 H0Z" fill="#0c1226"/>
- <path d="M8 ${roadY(8)} ${Array.from({length:26},(_,i)=>{const x=8+i*20;return `L${x} ${roadY(x).toFixed(1)}`}).join(" ")}" stroke="#1b2036" stroke-width="22" fill="none" stroke-linecap="round"/>
- ${road}
- <image href="${BOSS.idle}" x="458" y="${(wy-92).toFixed(1)}" width="80" height="88" filter="url(#sil)" opacity=".92"/>
- <g opacity="${eyes.toFixed(2)}"><circle cx="489" cy="${(wy-74).toFixed(1)}" r="1.8" fill="#ff3b30"/><circle cx="497" cy="${(wy-74).toFixed(1)}" r="1.8" fill="#ff3b30"/><circle cx="493" cy="${(wy-74).toFixed(1)}" r="9" fill="#ff3b30" opacity=".22"/></g>
- <g transform="translate(${kx.toFixed(1)} ${roadY(kx).toFixed(1)})">
-  <circle cy="-26" r="34" fill="url(#lampG)"/><ellipse cy="3" rx="16" ry="3.5" fill="#000" opacity=".5"/>
-  <image href="${S("knight_walk_"+(walk.on?walk.f:0))}" x="-26" y="-64" width="52" height="68"/>
+ ${prop("dead_tree",210,110,110,-6)}${prop("rocks",150,60,41,-4)}${prop("ruin_b",352,44,78,-6)}
+ ${prop("arch",398,170,128,-4)}
+ <circle cx="${wx+ww/2}" cy="${GY-50}" r="${30+20*f}" fill="url(#dangerG)" opacity="${.4+.6*f}"/>
+ <g transform="translate(${wx+ww} ${GY+4-wh}) scale(-1 1)"><image href="${S("werewolf_map_"+wf)}" width="${ww}" height="${wh}"/></g>
+ <image href="${M("ground")}" x="-40" y="${GY-8}" width="600" height="134" preserveAspectRatio="none"/>
+ ${stones}
+ <circle cx="52" cy="${GY-10}" r="30" fill="url(#fireG)"/>
+ ${prop("lantern",2,44,64)}${prop("campfire",36,36,33)}${prop("signpost",86,40,52)}
+ ${prop("tomb_a",300,26,48)}${prop("tomb_b",330,20,33)}${prop("grass_a",186,30,24)}${prop("grass_b",268,26,27)}
+ <g transform="translate(${kx.toFixed(1)} ${GY+4})">
+  <circle cy="-26" r="34" fill="url(#lampG)"/><ellipse cy="0" rx="16" ry="3" fill="#000" opacity=".5"/>
+  <image href="${S("knight_walk_"+(walk.on?walk.f:0))}" x="-26" y="-66" width="52" height="68"/>
  </g>
- <path d="M0 226 q10 -10 20 0 q12 -12 24 0 q9 -8 18 0 V240 H0Z M520 226 q-10 -10 -20 0 q-12 -12 -24 0 V240 H520Z" fill="#070b17"/>`}
+ <image href="${M("bush_a")}" x="-14" y="${240-46}" width="48" height="60"/><image href="${M("bush_b")}" x="482" y="${240-42}" width="52" height="50"/>`}
 // a plain-reading progress strip: "to go" first, one segment per 5, a knight riding the fill,
 // the Werewolf at the end, the final stretch in red, and a preview of the move you're about to make
 let preview=0;
@@ -518,7 +516,8 @@ for(const b of $("moves").querySelectorAll("[data-m]")){const v=MOVES[b.dataset.
  b.addEventListener("touchstart",on,{passive:true});b.addEventListener("touchcancel",off);b.addEventListener("keyup",e=>{if(e.key==="Tab")on()});b.addEventListener("blur",off)}
 $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
-for(let i=0;i<4;i++)new Image().src=S("knight_walk_"+i);
+for(let i=0;i<4;i++){new Image().src=S("knight_walk_"+i);new Image().src=S("werewolf_map_"+i)}
+["sky_mountains","ground","arch","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].forEach(n=>new Image().src=M(n));
 newPlayer();reset();
 }
 </script>
