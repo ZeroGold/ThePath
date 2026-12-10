@@ -254,7 +254,7 @@ function refresh(){
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
  $("stats").innerHTML=`<div class="stat frame"><b>${P.gold}g</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><div class="stat frame"><b>${P.xp}</b><span>XP</span></div>`;
 }
-$("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n} <span style="color:var(--gold)">+${v[0]}</span><small>${v[4]}</small></button>`).join("");
+$("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n}<small>${v[4]}</small></button>`).join("");
 
 // sheets
 function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="card frame">${html}</div>`;$("layer").append(d);return d}
