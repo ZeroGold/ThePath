@@ -376,12 +376,17 @@ function makeFX(card,stage,wrap,spr,name){
    await tween(200,k=>setW(from+(1-from)*ease.out(k),0,0));wrap.style.transform=""},
   // ---- you attack the enemy
   async slash(dir,big,miss){arc(dir,big);sfx("slash",{pan:dir*.4});await wait(70);if(miss){sfx("whoosh",{vol:.3})}},
-  async orb(){sfx("riser");const {x,y}=center();let f=0,X=x,Y=pc.height*1.05;const trail=[];
-   add({draw(c){f++;const k=Math.min(1,f/26);const cx=x+Math.sin(f*.5)*pc.width*.03,cy=pc.height*1.05+(y-pc.height*1.05)*ease.out(k);trail.push([cx,cy]);if(trail.length>9)trail.shift();
+  async orb(miss){sfx("riser");const {x,y}=center();let f=0;const trail=[];
+   // a miss curves off to one side and sails past the enemy, out of frame
+   const side=Math.random()<.5?-1:1,frames=miss?34:26;
+   add({draw(c){f++;const k=Math.min(1,f/frames);
+    const cx=miss?x+side*pc.width*.7*Math.pow(k,1.8)+Math.sin(f*.5)*pc.width*.02:x+Math.sin(f*.5)*pc.width*.03;
+    const cy=miss?pc.height*1.05-(pc.height*1.25)*ease.out(k):pc.height*1.05+(y-pc.height*1.05)*ease.out(k);trail.push([cx,cy]);if(trail.length>9)trail.shift();
     trail.forEach(([tx,ty],i)=>{c.fillStyle=th.c;c.globalAlpha=i/trail.length*.6;const s=1+i/3;c.fillRect(Math.round(tx-s/2),Math.round(ty-s/2),Math.round(s),Math.round(s))});
     c.globalAlpha=1;const r=4+Math.sin(f*.8),X0=Math.round(cx),Y0=Math.round(cy);
     for(const [rr,col] of [[r+3,"#c2410c"],[r+1.5,"#ff8a1f"],[r,"#ffd27a"],[r*.45,"#fff"]]){c.fillStyle=col;c.beginPath();c.arc(X0,Y0,rr,0,7);c.fill()}return k<1}});
-   await wait(26*16.7)},
+   if(miss)setTimeout(()=>sfx("whoosh",{pan:side*.8,vol:.4}),300);
+   await wait(frames*16.7)},
   async enemyHit(dmg,{kind="sword",weak=false,crit=false,big=false,dir=1}={}){
    const spell=kind==="spell";await wait(spell?0:50);   // hit-stop
    whiteOut(spell?260:90);const {x,y}=center();
@@ -460,7 +465,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    // secret: the Hero Sword sometimes strikes twice (never shown in the shop)
    if(w.double&&ehp>0&&r100()<=w.double){await wait(120);write("The Hero Sword blazes with light… it strikes again!","crit");heroFlash();await fx.slash(-1,true);await hit(BASE_ATK+w.atk,w.el,true,{big:true,dir:-1})}}
   afterPlayer()}
-  if(a==="fire"){if(P.mp<FIRE.mp)return write("Not enough MP!","bad");lock(true);P.mp-=FIRE.mp;write("You cast Fireball!");const landed=r100()<=FIRE.hit;await fx.orb();if(landed)await hit(FIRE.dmg,"fire");else{sfx("whoosh");write("The fireball goes wide!","bad")}afterPlayer()}
+  if(a==="fire"){if(P.mp<FIRE.mp)return write("Not enough MP!","bad");lock(true);P.mp-=FIRE.mp;write("You cast Fireball!");const landed=r100()<=FIRE.hit;await fx.orb(!landed);if(landed)await hit(FIRE.dmg,"fire");else write("The fireball goes wide!","bad");afterPlayer()}
   if(a==="item"){const t=await inventory(true);bars();if(t){lock(true);write(t);afterPlayer()}}
   if(a==="flee"){lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};
  write(isBoss?"The Werewolf blocks the path!":`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
