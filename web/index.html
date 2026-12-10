@@ -6,66 +6,95 @@
 <title>The Path: Origins preview</title>
 <meta name="claude:search" content="A browser version of The Path: Origins, a small turn-based fantasy RPG. Walk, jog or run down a moonlit path, shop with a wandering salesman, fight goblins, slimes, thieves, wild dogs and an Iron Hound, and face a Werewolf that grows stronger as the moon fills. Dark night-forest look with pixel-art sprites and howl sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: eerie storybook night, terse game text.
-   IDEA: a moonlit trail on a woodcut map; the moon dial is the doom clock.
-   PICTURE: the path track with the walker and a drawn moon; in battle the monster sprite on a glowing ground.
-   COLOUR and TYPE: midnight blue ground, moon amber accent, blood red for danger; Cinzel titles, Alegreya Sans body.
-   LAYOUT: one phone-width column; dialogs slide up as sheets. */
-:root{--bg:#0d1424;--panel:#17213a;--line:#2a3a5e;--ink:#ece6d6;--mute:#9aa3b8;--moon:#f2c45a;--hp:#d64545;--mp:#4a8fe0;--good:#5cc47a;--weak:#ff8a1f;color-scheme:dark}
+/* VOICE: dark-fantasy cover art come alive; terse game text.
+   IDEA: a knight's night road under a huge moon; the title's A is the stone path climbing to it.
+   PICTURE: starfield, silver moon and misty pine ridge behind everything; the path track as cobblestones.
+   COLOUR and TYPE: deep night navy, engraved antique gold trim, ember-orange title, cloak red for danger; Cinzel throughout titles.
+   LAYOUT: one phone-width column of gold-framed panels; dialogs rise as framed sheets. */
+:root{--bg:#070b18;--panel:#0f1528;--panel2:#161d36;--line:#3a3222;--gold:#d8b26a;--gold2:#8a6a34;--ink:#ece6d6;--mute:#9aa0b4;--moon:#e8c870;--silver:#eee9dc;--hp:#c8403a;--mp:#3f86d8;--good:#6cc48a;--weak:#ff8a2a;--ember:#f08a2c;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#1d2b4d 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#0b1430 0%,#0a1024 45%,#070b18 100%)}
+.sky .stars{position:absolute;inset:0}
+.sky .orb{position:absolute;top:9vh;right:-8vw;width:min(62vw,340px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 38% 35%,#fbf8ef 0%,#e4dfd0 40%,#c9c3b2 70%,#a9a392 100%);box-shadow:0 0 60px 18px #dfe6ff33,0 0 160px 60px #9fb0e022;opacity:.28}
+.sky .orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 60%,#0002 0 8%,transparent 9%),radial-gradient(circle at 62% 30%,#0002 0 6%,transparent 7%),radial-gradient(circle at 58% 70%,#0001 0 11%,transparent 12%)}
+.sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:32vh}
+.fog{position:absolute;left:-20%;right:-20%;bottom:0;height:30vh;background:radial-gradient(50% 60% at 30% 100%,#9aa6c822,transparent),radial-gradient(50% 50% at 75% 100%,#9aa6c81c,transparent);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(6%)}}
 .app{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
-h1{font:900 40px/1.05 Cinzel,serif;margin:6px 0 0;color:var(--moon);text-align:center;letter-spacing:.02em;text-shadow:0 0 24px #f2c45a55}
-.tag{text-align:center;color:var(--mute);font-style:italic;margin:0}
-.scene{position:relative;background:linear-gradient(#111b31,#0b1120);border:1px solid var(--line);border-radius:16px;padding:16px;overflow:hidden}
+.logo{margin:8px 0 0;text-align:center;font-family:Cinzel,serif;line-height:1;filter:drop-shadow(0 3px 0 #0009) drop-shadow(0 0 18px #f0a84433)}
+.logo .l1{display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:clamp(28px,8.5vw,40px);letter-spacing:.08em}
+.logo .l2{display:block;font-weight:900;font-size:clamp(46px,14vw,68px);letter-spacing:.03em;margin-top:2px}
+.engrave{background:linear-gradient(#fff4cf 0%,#e6c27a 38%,#9c7232 52%,#d9b061 68%,#f6dca0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ember{background:linear-gradient(#ffe2a0 0%,#ffb24a 35%,#e0661c 62%,#ffb050 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo svg{width:.92em;height:1.22em;margin:0 .02em;overflow:visible}
+.tag{text-align:center;color:var(--mute);font-style:italic;margin:-4px 0 0}
+.frame{position:relative;background:linear-gradient(#121a33ee,#0b1022ee);border:1px solid var(--gold2);border-radius:6px;box-shadow:inset 0 0 0 3px #0a0e1c,inset 0 0 0 4px #5a4626,0 10px 30px #0008}
+.frame::before,.frame::after{content:"";position:absolute;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);top:-5px;left:calc(50% - 4.5px);box-shadow:0 0 6px #e8c87088}
+.frame::after{top:auto;bottom:-5px}
+.scene{padding:16px;overflow:visible}
 #track{display:block;width:100%;height:auto}.moonline svg{flex:none}
 .moonline{display:flex;align-items:center;gap:12px;margin-top:10px}
-.moonline b{color:var(--moon)}.moonline.full b{color:var(--hp)}
+.moonline b{font-family:Cinzel,serif;color:var(--gold)}.moonline.full b{color:var(--hp)}
 .small{font-size:14px;color:var(--mute)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.stat{background:var(--panel);border-radius:10px;padding:8px 4px}.stat b{display:block;font-size:19px}.stat span{font-size:13px;color:var(--mute)}
-.bar{position:relative;height:22px;background:#0a0f1c;border-radius:11px;overflow:hidden;border:1px solid var(--line)}
-.bar i{position:absolute;inset:0 auto 0 0;transition:width .35s}
+.stat{padding:8px 4px}.stat::before,.stat::after{display:none}.stat b{display:block;font:700 19px Cinzel,serif;color:var(--gold)}.stat span{font-size:13px;color:var(--mute)}
+.bar{position:relative;height:22px;background:#05070f;border-radius:3px;overflow:hidden;border:1px solid var(--gold2);box-shadow:inset 0 2px 4px #000c}
+.bar i{position:absolute;inset:0 auto 0 0;transition:width .35s;background-image:linear-gradient(#fff3 0 45%,#0000 55%)!important}
+.bar i.hp{background-color:var(--hp)}.bar i.mp{background-color:var(--mp)}
 .bar span{position:relative;display:block;text-align:center;font:700 13px/22px "Alegreya Sans";text-shadow:0 1px 2px #000}
-.status{min-height:48px;text-align:center;margin:0}
+.status{min-height:48px;text-align:center;margin:0;font-style:italic}
 .moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-button{font:700 17px "Alegreya Sans";color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:6px 10px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+button{font:700 16px Cinzel,serif;letter-spacing:.03em;color:var(--ink);background:linear-gradient(#232c48,#121830);border:1px solid var(--gold2);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff1a,inset 0 0 0 2px #0a0e1c,0 3px 0 #000a;min-height:48px;padding:6px 10px;cursor:pointer;transition:transform .08s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 2px #0a0e1c}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.gold{background:var(--moon);color:#1a1405;border-color:var(--moon)}
-.red{background:#7d2328;border-color:var(--hp)}.blue{background:#1f4378;border-color:var(--mp)}
-.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.card{background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:96%;overflow:auto;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:up .22s ease-out}
+button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:var(--mute)}
+.gold{background:linear-gradient(#f3d58f,#c99a48 55%,#9a7030);color:#1d1406;border-color:#f3d58f;text-shadow:0 1px 0 #fff6}
+.red{background:linear-gradient(#9a2c2c,#5e1518);border-color:#d6675a}.blue{background:linear-gradient(#27508e,#13284d);border-color:#6aa2e6}
+.sheet{position:fixed;inset:0;background:#02040bcc;backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.card{width:100%;max-width:560px;max-height:96%;overflow:auto;padding:22px 16px max(18px,env(safe-area-inset-bottom));border-bottom:0;border-radius:10px 10px 0 0;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.card{animation:none}.bob{animation:none!important}}
-.card h2{font:700 24px/1.1 Cinzel,serif;color:var(--moon);text-align:center;margin:0 0 10px}
+@media(prefers-reduced-motion:reduce){.card,.fog{animation:none}.bob{animation:none!important}}
+.card h2{font:900 26px/1.1 Cinzel,serif;text-align:center;margin:0 0 4px}
+.card h2+*{margin-top:8px}
+.rule{height:1px;margin:0 auto 12px;width:70%;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .card p{text-align:center;white-space:pre-line;margin:0 0 14px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.row button{flex:1}
-.item{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:8px 10px;margin:6px 0}
+.item{display:flex;align-items:center;gap:10px;background:#0b1022;border:1px solid #3a3222;border-radius:4px;padding:8px 10px;margin:6px 0}
 .item div{flex:1}.item b{display:block}.item button{min-width:76px}
 .ok{color:var(--good);font-weight:700}
-.stage{position:relative;overflow:hidden;height:clamp(160px,30vh,260px);display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(60% 30% at 50% 100%,#2a3a5e 0%,transparent 70%)}
-.stage img{max-height:100%;max-width:100%;object-fit:contain}
+.stage{position:relative;overflow:hidden;height:clamp(160px,30vh,260px);display:flex;align-items:flex-end;justify-content:center;border-radius:4px;
+ background:radial-gradient(55% 22% at 50% 100%,#6c7aa640 0%,transparent 70%),radial-gradient(70% 80% at 50% 0%,#1d2a52 0%,transparent 70%),#080c1a;border:1px solid #2a2418}
+.stage img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #000a)}
 .bob{animation:bob 1.3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
 .ph{width:150px;height:170px;border:2px dashed var(--mute);border-radius:50%;display:grid;place-items:center;color:var(--mute);font:700 48px Cinzel;margin-bottom:6px}
-.weakfx{position:absolute;top:30%;left:0;right:0;text-align:center;font:900 44px Cinzel;color:var(--weak);text-shadow:0 0 20px var(--weak);pointer-events:none}
+.weakfx{position:absolute;top:30%;left:0;right:0;text-align:center;font:900 46px Cinzel;color:var(--weak);text-shadow:0 0 20px var(--weak),0 3px 0 #000;pointer-events:none}
 .shake{animation:shake .42s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.log{height:140px;overflow:auto;background:#080d18;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;margin:10px 0}
-.log div{margin:2px 0}.bad{color:#ff8080}.crit{color:var(--moon)}.weak{color:var(--weak);font-weight:700}
+.log{height:140px;overflow:auto;background:#05070f;border:1px solid #3a3222;border-radius:4px;padding:8px 10px;font-size:15px;margin:10px 0;box-shadow:inset 0 2px 6px #000}
+.log div{margin:2px 0}.bad{color:#ff8a80}.crit{color:var(--moon)}.weak{color:var(--weak);font-weight:700}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
 .port{width:84px;flex:none}
-.sound{position:absolute;top:10px;right:10px;min-height:36px;font-size:13px;padding:4px 10px}
+.sound{position:absolute;top:10px;right:10px;min-height:36px;font-size:12px;padding:4px 10px;z-index:1}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><div class="stars" id="stars"></div><div class="orb"></div>
+ <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 L40 40 L70 62 L110 30 L150 58 L190 36 L230 60 L270 28 L310 55 L350 34 L400 58 V120 H0Z" fill="#0b1226"/>
+ <path d="M0 95 l8-22 8 22 6-16 6 16 9-28 9 28 7-18 7 18 10-24 10 24 6-14 6 14 8-26 8 26 7-17 7 17 9-22 9 22 6-15 6 15 10-27 10 27 7-18 7 18 8-21 8 21 6-14 6 14 9-25 9 25 7-17 7 17 8-23 8 23 6-15 6 15 9-26 9 26 7-18 7 18 8-20 8 20V120H0Z" fill="#060a16"/></svg>
+ <div class="fog"></div></div>
 <div class="app">
-  <h1>The Path</h1>
+  <h1 class="logo" aria-label="The Path: Origins"><span class="l1 engrave">THE&nbsp;P<svg viewBox="0 0 46 60" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".45" stop-color="#d9b061"/><stop offset=".55" stop-color="#9c7232"/><stop offset="1" stop-color="#f0d08e"/></linearGradient></defs>
+   <circle cx="23" cy="5" r="5" fill="#f4efe0"/><circle cx="23" cy="5" r="8" fill="#f4efe0" opacity=".18"/>
+   <path d="M23 12 L2 60 H10 L23 26 L36 60 H44Z" fill="url(#gA)"/>
+   <g fill="#c99a48"><ellipse cx="23" cy="56" rx="7" ry="2.2"/><ellipse cx="22" cy="49" rx="5.6" ry="1.9"/><ellipse cx="24" cy="42.5" rx="4.4" ry="1.6"/><ellipse cx="23" cy="36.5" rx="3.4" ry="1.3"/><ellipse cx="23" cy="31.5" rx="2.4" ry="1"/></g></svg>TH:</span><span class="l2 ember">ORIGINS</span></h1>
   <p class="tag">Something waits at the end of the path…</p>
-  <div class="scene">
+  <div class="scene frame">
     <button class="sound" id="snd">Sound on</button>
     <svg id="track" viewBox="0 0 520 150" aria-label="Path progress"></svg>
     <div class="moonline" id="moon"></div>
@@ -121,42 +150,43 @@ const bossFor=ph=>({...BOSS,hp:BOSS.hp+PH_HP*ph,atk:BOSS.atk+PH_ATK*ph});
 function bar(el,v,max,label,col){el.innerHTML=`<i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${col}"></i><span>${label} ${Math.max(0,v)}/${max}</span>`}
 function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
  const f=ph/4,R=size/2,rx=Math.abs(1-2*f)*R,sweep=f<.5?0:1;
- const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#f2c45a"/>`;
- return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${R-1}" fill="#26324f" stroke="#f2c45a55"/>${lit}</svg>`}
+ const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#eee9dc"/>`;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${R-1}" fill="#1a2140" stroke="#d8b26a88"/>${lit}</svg>`}
 function refresh(){
  const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
  const x=30+420*Math.min(1,dist/PATH);
- const trees=[60,130,210,300,380].map((tx,i)=>`<path d="M${tx} ${40+i%2*8}l-16 40h32z" fill="#16233f"/>`).join("");
- $("track").innerHTML=`${trees}<path d="M30 110 C150 80 300 140 450 100" stroke="#24314f" stroke-width="12" fill="none" stroke-linecap="round"/>
-  <path d="M30 110 C150 80 300 140 450 100" stroke="#f2c45a" stroke-width="12" fill="none" stroke-linecap="round" pathLength="420" stroke-dasharray="${x-30} 999"/>
+ const trees=[50,90,140,200,260,330,390].map((tx,i)=>{const y=70+i%3*6,h=34+i%2*10;return `<path d="M${tx} ${y-h}l-7 ${h*.35}h4l-9 ${h*.35}h5l-11 ${h*.3}h36l-11-${h*.3}h5l-9-${h*.35}h4z" fill="#141c36"/>`}).join("");
+ $("track").innerHTML=`${trees}<path d="M30 110 C150 80 300 140 450 100" stroke="#1a2038" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M30 110 C150 80 300 140 450 100" stroke="#3a4160" stroke-width="10" fill="none" stroke-linecap="round" pathLength="420" stroke-dasharray="9 5"/>
+  <path d="M30 110 C150 80 300 140 450 100" stroke="#d8b26a" stroke-width="10" fill="none" pathLength="420" stroke-dasharray="${Array(Math.max(1,Math.floor((x-30)/14))).fill("9 5").join(" ")} 0 999" filter="drop-shadow(0 0 4px #e8c870)"/>
   <g transform="translate(470 70)">${moonSvg(ph,40).replace(/<svg[^>]*>|<\/svg>/g,"")}</g>
-  <circle cx="${x}" cy="${110-((x-30)/420)*10}" r="10" fill="#ece6d6" stroke="#f2c45a" stroke-width="3"/>
+  <circle cx="${x}" cy="${110-((x-30)/420)*10}" r="10" fill="#eee9dc" stroke="#d8b26a" stroke-width="3"/>
   <text x="30" y="140" fill="#9aa3b8" font-size="13">Start</text><text x="450" y="140" fill="#9aa3b8" font-size="13" text-anchor="middle">${dist>=PATH?"The end":Math.max(0,PATH-dist)+" to go"}</text>`;
  const m=$("moon");m.className="moonline"+(full?" full":"");
  m.innerHTML=moonSvg(ph,34)+`<div><b>${PHASES[ph]}</b> · Werewolf HP ${b.hp}, ATK ${b.atk}<br><span class="small">${full?"The moon is full!":`Waxes in ${left} move${left>1?"s":""}`}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
- $("stats").innerHTML=`<div class="stat"><b>${P.gold}g</b><span>Gold</span></div><div class="stat"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><div class="stat"><b>${P.xp}</b><span>XP</span></div>`;
+ $("stats").innerHTML=`<div class="stat frame"><b>${P.gold}g</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><div class="stat frame"><b>${P.xp}</b><span>XP</span></div>`;
 }
 $("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n}<small>${v[4]}</small></button>`).join("");
 
 // sheets
-function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="card">${html}</div>`;$("layer").append(d);return d}
-function message(title,text,btn="Continue",img){return new Promise(res=>{const d=sheet(`<h2>${esc(title)}</h2>${img?`<div class="stage" style="height:160px"><img src="${img}" alt=""></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold">${esc(btn)}</button></div>`);d.querySelector("button").onclick=()=>{d.remove();res()}})}
-function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2>${esc(title)}</h2>${walk?`<div class="stage" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
+function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="card frame">${html}</div>`;$("layer").append(d);return d}
+function message(title,text,btn="Continue",img){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${img?`<div class="stage" style="height:160px"><img src="${img}" alt=""></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold">${esc(btn)}</button></div>`);d.querySelector("button").onclick=()=>{d.remove();res()}})}
+function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${walk?`<div class="stage" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
  let f=0;const t=walk&&setInterval(()=>{const w=d.querySelector("#walk");if(w)w.src=S("salesman_walk_"+(++f%4))},200);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{clearInterval(t);d.remove();res(!!b.dataset.v)})})}
 function shop(){return new Promise(res=>{const d=sheet("");let note="";
  const draw=()=>{const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
-  d.firstChild.innerHTML=`<h2>Wandering Salesman</h2><div class="item" style="background:none"><img class="port" src="${S("salesman_portrait_0")}" alt=""><div><i>"Finest wares on the path, traveler!"</i><br><b style="color:var(--moon)">Your gold: ${P.gold}g</b></div></div>`+
+  d.firstChild.innerHTML=`<h2 class="engrave">Wandering Salesman</h2><div class="rule"></div><div class="item" style="background:none"><img class="port" src="${S("salesman_portrait_0")}" alt=""><div><i>"Finest wares on the path, traveler!"</i><br><b style="font-family:Cinzel,serif;color:var(--gold)">Your gold: ${P.gold}g</b></div></div>`+
   stock.map(([n,x,k])=>{const own=k==="w"&&P.weapons.includes(n);return `<div class="item"><div><b>${n}</b><span class="small">${k==="w"?`ATK +${x.atk}${x.el==="silver"?" · silver":""} · ${x.desc}`:x.desc}</span></div>${own?'<span class="ok">Owned</span>':`<button data-b="${n}" data-k="${k}" ${P.gold<x.price?"disabled":""}>${x.price}g</button>`}</div>`}).join("")+
   `<p class="small" style="margin-top:8px">${esc(note)}</p><div class="row"><button id="leave">Leave</button></div>`;
   d.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const n=b.dataset.b,w=b.dataset.k==="w",x=(w?WEAPONS:POTIONS)[n];if(P.gold<x.price)return;P.gold-=x.price;
    if(w){P.weapons.push(n);note=`Bought ${n}! Equip it from your Inventory.`}else{P.items[n]++;note=`Bought a ${n}.`}draw();refresh()});
   d.querySelector("#leave").onclick=()=>{d.remove();res()}};draw()})}
 function inventory(inBattle){return new Promise(res=>{const d=sheet("");
- const draw=()=>{d.firstChild.innerHTML=`<h2>Inventory</h2><p>HP ${P.hp}/${P.maxhp} · MP ${P.mp}/${P.maxmp} · Gold ${P.gold}g</p><b style="color:var(--moon)">Weapons</b>`+
+ const draw=()=>{d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div><p>HP ${P.hp}/${P.maxhp} · MP ${P.mp}/${P.maxmp} · Gold ${P.gold}g</p><b style="font-family:Cinzel,serif;color:var(--gold)">Weapons</b>`+
   P.weapons.map(n=>{const w=WEAPONS[n];return `<div class="item"><div><b>${n}</b><span class="small">ATK +${w.atk}${w.el?" · "+w.el:""}</span></div>${n===P.eq?'<span class="ok">Equipped</span>':inBattle?"":`<button data-e="${n}">Equip</button>`}</div>`}).join("")+
-  `<b style="color:var(--moon)">Items</b>`+Object.entries(P.items).map(([n,c])=>`<div class="item"><div><b>${n} ×${c}</b><span class="small">${POTIONS[n].desc}</span></div><button data-u="${n}" ${c?"":"disabled"}>Use</button></div>`).join("")+
+  `<b style="font-family:Cinzel,serif;color:var(--gold)">Items</b>`+Object.entries(P.items).map(([n,c])=>`<div class="item"><div><b>${n} ×${c}</b><span class="small">${POTIONS[n].desc}</span></div><button data-u="${n}" ${c?"":"disabled"}>Use</button></div>`).join("")+
   `<div class="row" style="margin-top:12px"><button id="close">Close</button></div>`;
   d.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{P.eq=b.dataset.e;draw();refresh()});
   d.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const n=b.dataset.u,x=POTIONS[n];P.items[n]--;P.hp=Math.min(P.maxhp,P.hp+(x.hp||0));P.mp=Math.min(P.maxmp,P.mp+(x.mp||0));refresh();
@@ -167,7 +197,7 @@ function inventory(inBattle){return new Promise(res=>{const d=sheet("");
 function battle(name,E,isBoss){return new Promise(done=>{
  const d=sheet(""),c=d.firstChild;let ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,charged=false,over=false,pose=null;
  const flee=!isBoss&&!E.elite;
- c.innerHTML=`<h2>${isBoss?"Werewolf":esc(name)}</h2><div class="stage" id="st">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div>
+ c.innerHTML=`<h2 class="engrave">${isBoss?"Werewolf":esc(name)}</h2><div class="rule"></div><div class="stage" id="st">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div>
   <div class="bar" id="eb"></div><div class="log" id="log"></div><div class="bar" id="pb"></div><div class="bar" id="mb" style="margin:6px 0 12px"></div>
   <p class="small" style="margin:0 0 8px">Weapon: ${P.eq}</p><div class="acts"><button class="red" data-a="atk">Attack</button><button class="blue" data-a="fire">Fireball</button><button data-a="item">Item</button>${flee?'<button data-a="flee">Flee</button>':""}</div>`;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
@@ -237,6 +267,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
  }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
+$("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
 newPlayer();reset();
 }
 </script>
