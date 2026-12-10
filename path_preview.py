@@ -59,7 +59,8 @@ MONSTERS = {
                  "weak_text": "The wild dog yelps and flees the flames!!!!"},
     # Elite beast: rarer, tougher, pays more. Can't be fled from.
     "Iron Hound": {"hp": 110, "atk": 16, "weak": [], "gold": 60, "xp": 20, "sprite": "hound_sheet",
-                   "elite": True, "rarity": 1, "howl": True, "trait": "furnace", "armor": 6,
+                   "elite": True, "rarity": 1, "howl": True,
+                   "poses": {"intro": [1], "attack": [1, 2], "charge": [3, 4, 5], "lunge": [1, 2]}, "trait": "furnace", "armor": 6,
                    "weak_text": ""},
 }
 BOSS = {"name": "Werewolf", "hp": 250, "atk": 15, "weak": ["silver", "fire"], "gold": 0, "xp": 50,
@@ -159,9 +160,10 @@ def sprites(prefix):
 class SpriteView(tk.Canvas):
     """Shows an animated sprite standing on the bottom edge of the canvas."""
 
-    def __init__(self, parent, frames, width, height, delay=180, bob=False):
+    def __init__(self, parent, frames, width, height, delay=180, bob=False, loop=True):
+        """loop=False: stand idle on the first frame (breathing) and only move when play() is called."""
         super().__init__(parent, width=width, height=height, bg=BG, highlightthickness=0)
-        self.frames, self.delay, self.bob = frames, delay, bob
+        self.frames, self.delay, self.bob, self.loop = frames, delay, bob or not loop, loop
         self.pose = None  # a single image that overrides the animation for a moment
         self.hidden = False
         self.i = 0
@@ -178,7 +180,11 @@ class SpriteView(tk.Canvas):
     def tick(self):
         if not self.winfo_exists():
             return
-        img = self.pose or (self.frames[self.i % len(self.frames)] if self.frames else "")
+        if self.frames:
+            idle = self.frames[self.i % len(self.frames)] if self.loop else self.frames[0]
+        else:
+            idle = ""
+        img = self.pose or idle
         self.itemconfig(self.item, image="" if self.hidden else img)
         if self.bob:  # single-frame sprites "breathe"
             self.coords(self.item, int(self["width"]) // 2, self.ground - (2 if self.i % 4 < 2 else 0))
@@ -187,7 +193,12 @@ class SpriteView(tk.Canvas):
 
     def show_pose(self, img, ms):
         self.pose = img
-        self.after(ms, lambda: setattr(self, "pose", None))
+        self.after(ms, lambda: self.pose is img and setattr(self, "pose", None))
+
+    def play(self, imgs, ms_each):
+        """Play a short sequence of poses once, then fall back to idle."""
+        for n, img in enumerate(imgs):
+            self.after(ms_each * n, lambda img=img: self.show_pose(img, ms_each))
 
     def blink(self, n=6):
         self.hidden = n % 2 == 1
@@ -408,7 +419,8 @@ class BattleWindow(Popup):
         self.result = None  # "win", "lose", "flee"
 
         frames = sprites(enemy.get("sprite", ""))
-        self.sprite = SpriteView(self, frames, 500, 320, delay=160, bob=len(frames) == 1)
+        # Monsters stand idle and only animate when they act (see enemy_pose).
+        self.sprite = SpriteView(self, frames, 500, 320, delay=160, loop=False)
         self.sprite.pack()
 
         self.ebar = Bar(self, HP_C, 360, 22)
@@ -452,6 +464,8 @@ class BattleWindow(Popup):
         intro = sprites(enemy.get("intro_sprite", ""))
         if intro:
             self.sprite.show_pose(intro[0], 2600 if is_boss else 1200)
+        else:
+            self.enemy_pose("intro", 1200)
         self.update_bars()
 
     # -- ui helpers
@@ -605,13 +619,14 @@ class BattleWindow(Popup):
         elif trait == "furnace":
             if self.charged:
                 self.charged = False
-                self.resolve_attack(12, None, "FURNACE LUNGE! The hound slams into you for {dmg}!",
+                self.resolve_attack(12, "lunge", "FURNACE LUNGE! The hound slams into you for {dmg}!",
                                     miss=10)
                 return
             if self.eturns % 3 == 0:
                 self.charged = True
                 self.write("The hound's furnace core glows white-hot... it's about to lunge!",
                            "weak")
+                self.enemy_pose("charge", 1200)
                 self.lock(False)
                 return
         bomb = self.enemy.get("bomb")
@@ -627,12 +642,24 @@ class BattleWindow(Popup):
         else:
             self.resolve_attack(0, self.enemy.get("attack_sprite"))
 
+    def enemy_pose(self, name, total_ms=700):
+        """Play a pose listed in the enemy's 'poses' (frame numbers of its sprite sheet)."""
+        idx = self.enemy.get("poses", {}).get(name)
+        frames = self.sprite.frames
+        if not idx or not frames:
+            return False
+        imgs = [frames[i] for i in idx if i < len(frames)]
+        self.sprite.play(imgs, max(1, total_ms // len(imgs)))
+        return True
+
     def resolve_attack(self, bonus, pose=None, hit_text=None, miss=25, final=True):
         if not self.winfo_exists():
             return
         imgs = sprites(pose) if pose else []
         if imgs:
             self.sprite.show_pose(imgs[0], 700)
+        elif pose is None or pose == "lunge":
+            self.enemy_pose(pose or "attack")
         if random.randint(1, 100) <= miss:
             self.write(f"The {self.name} attacks... and misses!")
         else:
