@@ -216,7 +216,7 @@ function drawTrack(ph){
   stones+=`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1" fill="${on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760")}"/>`}
  const wf=walk.on?walk.f%4:0,wh=86,ww=wh*202/213,wx=480;
  $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
- $("track").innerHTML=`<defs>
+ $("track").innerHTML=`<defs><filter id="shadowW" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .03  0 0 0 0 .02  0 0 0 0 .07  0 0 0 1 0" result="sil"/><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="d"/><feGaussianBlur in="d" stdDeviation="1.2" result="b"/><feFlood flood-color="#c04a6a" flood-opacity=".75"/><feComposite in2="b" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="sil"/></feMerge></filter>
   <radialGradient id="moonG" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
   <radialGradient id="haloG"><stop offset="0" stop-color="#e8e0ff" stop-opacity="${.12+.3*f}"/><stop offset="1" stop-color="#e8e0ff" stop-opacity="0"/></radialGradient>
   <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
@@ -231,7 +231,7 @@ function drawTrack(ph){
  ${prop("dead_tree",210,110,110,-6)}${prop("rocks",150,60,41,-4)}${prop("ruin_b",352,44,78,-6)}
  ${prop("arch",398,170,128,-4)}
  <circle cx="${wx+ww/2}" cy="${GY-50}" r="${30+20*f}" fill="url(#dangerG)" opacity="${.4+.6*f}"/>
- <g transform="translate(${wx+ww} ${GY+4-wh}) scale(-1 1)"><image href="${S("werewolf_map_"+wf)}" width="${ww}" height="${wh}"/></g>
+ <g transform="translate(${wx+ww} ${GY+4-wh}) scale(-1 1)"><image filter="url(#shadowW)" href="${S("werewolf_map_"+wf)}" width="${ww}" height="${wh}"/></g>
  <image href="${M("ground")}" x="-40" y="${GY-8}" width="600" height="134" preserveAspectRatio="none"/>
  ${stones}
  <circle cx="52" cy="${GY-10}" r="30" fill="url(#fireG)"/>
