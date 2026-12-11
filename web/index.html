@@ -250,8 +250,29 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .tut h3{margin:0 0 4px;font:700 18px Cinzel,serif;color:#f0d08e}.tut p{margin:0 0 12px;font-size:16px;line-height:1.4;color:#dcd8ee}
 .trow{display:flex;align-items:center;gap:8px}.tn{flex:1;font:700 12px "Alegreya Sans";letter-spacing:.15em;color:#ffffff70}
 .tskip{min-height:40px;padding:0 12px;background:none;border-color:transparent;box-shadow:none;color:#b8b2d0;font-size:14px}.tnext{min-height:40px;min-width:96px;padding:0 14px}
-.sound.help{right:auto;left:10px;min-width:36px;padding:4px 0;font-size:16px}
-@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}}
+.sound.help{right:auto;left:10px;min-width:36px;padding:4px 0;display:grid;place-items:center}.sound.help svg{width:18px;height:18px}
+.opts{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px}
+.opts button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;text-align:left}
+.opts span{flex:1;display:flex;flex-direction:column;gap:2px}.opts b{font:700 17px Cinzel,serif}.opts small{font:400 14px/1.3 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#0009;box-shadow:inset 0 0 0 1px var(--gold2);transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#8a86a8;transition:transform .2s,background .2s}
+[aria-checked=true] .sw{background:#7a5a1c}[aria-checked=true] .sw::after{transform:translateX(20px);background:#ffd98a;box-shadow:0 0 8px #ffd27a}
+/* cinematic mode: a full-screen cut of each move, built from the title screen's scene */
+.cine{animation:cfade .3s ease-out}@keyframes cfade{from{opacity:0}}.cine.cout{opacity:0;transition:opacity .3s}
+.cprops,.ccut{inset:0}.cprops>*{position:absolute}.ccut{background:#000;opacity:0;transition:opacity .3s}.ccut.on{opacity:1}
+.cbang{position:absolute;left:0;bottom:calc(var(--kh)*1.02);width:calc(var(--kh)*.34);aspect-ratio:1;translate:-50% 0;display:grid;place-items:center;border-radius:50%;
+ background:radial-gradient(#fff,#ffe1dc);border:3px solid #2a0b0b;box-shadow:0 0 0 3px #ff4a3a,0 0 26px 8px #ff3a2a88;font:900 calc(var(--kh)*.26)/1 Cinzel,serif;color:#d01818;opacity:0;scale:0}
+.cbang.on,.cbub.on{opacity:1;scale:1;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{scale:0;opacity:0}60%{scale:1.25;opacity:1}100%{scale:1}}
+.csl{left:50%;bottom:calc(100% - var(--g) - var(--kh)*.04);width:0;height:calc(var(--kh)*.86)}
+.csl img{position:absolute;left:0;bottom:0;height:100%;max-width:none;translate:-50% 0;scale:-1 1;visibility:hidden}
+.csl[data-f="0"] .s0,.csl[data-f="1"] .s1,.csl[data-f="2"] .s2,.csl[data-f="3"] .s3{visibility:visible}
+.cbub{position:absolute;left:0;bottom:calc(100% + 10px);translate:-50% 0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 7px;border-radius:14px;white-space:nowrap;
+ background:#fff8e6;border:2px solid #3a2608;box-shadow:0 4px 0 #0007;font:900 16px Cinzel,serif;color:#3a2608;opacity:0;scale:0}
+.cbub::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;translate:-50% -6px;rotate:45deg;background:#fff8e6;border:2px solid #3a2608;border-width:0 2px 2px 0}
+.coin{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0c040 45%,#a87410);border:1.5px solid #6a4808;font:900 12px Cinzel,serif;font-style:normal;color:#6a4808}
+/* figurine mode: the pieces stand on round bases and hop along the map */
+#track .fbase{display:none}#track.fig .fbase{display:inline}
+@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}.cbang.on,.cbub.on{animation:none}}
 .load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .lbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(64vw,300px)}
 .lmoon{width:44px;height:44px;margin-bottom:10px;border-radius:50%;rotate:-18deg;box-shadow:inset -11px 6px 0 #f3e9cb;filter:drop-shadow(0 0 8px #f3e9cb88);animation:lpulse 2.4s ease-in-out infinite}
@@ -341,7 +362,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
   <h1 class="logo" id="logo"><span class="sr">The Path: Origins (demo)</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span><span class="l3"><span class="tx"><span class="o">DEMO</span><span class="h">DEMO</span><span class="f">DEMO</span></span></span></span></h1>
   <p class="tagline">Something waits at the end of the path…</p>
   <div class="scene frame">
-    <button class="sound" id="snd">Sound on</button><button class="sound help" id="help" aria-label="How to play" title="How to play">?</button>
+    <button class="sound" id="snd">Sound on</button><button class="sound help" id="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <svg id="track" viewBox="0 0 520 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Path progress"></svg>
     <div class="moonline" id="moon"></div>
   </div>
@@ -411,7 +432,13 @@ function fitTrack(){const t=$("track"),b=t.getBoundingClientRect();if(!b.width||
 new ResizeObserver(fitTrack).observe($("track"));
 // the knight walks to his new spot: walk cycle frames 1-3 while moving, frame 0 standing
 const walk={on:false,p:0,f:0};
-function walkTo(from,to){return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
+// figurine mode: the knight is a game piece; it hops from stone to stone with a clack on each landing
+function hopTo(from,to){return new Promise(res=>{const n=Math.max(1,Math.round((to-from)*PXW/24)),hd=RM?0:300;walk.on=true;walk.f=0;let i=0;
+ const one=()=>{const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n,t0=performance.now();
+  const tick=now=>{const k=hd?Math.min(1,(now-t0)/hd):1;walk.p=a+(b-a)*k;walk.y=-Math.sin(Math.PI*k)*14;walk.f=0;drawTrack(phase());
+   if(k<1)requestAnimationFrame(tick);else{sfx("clack",{vol:.35});if(++i<n)setTimeout(one,RM?0:70);else{walk.on=false;walk.y=0;drawTrack(phase());res()}}};requestAnimationFrame(tick)};one()})}
+function hopWolf(){if(RM)return Promise.resolve();const g=$("wolfHop");return (async()=>{for(let h=0;h<2;h++){await tween(320,k=>g.setAttribute("transform",`translate(0 ${(-Math.sin(Math.PI*k)*12).toFixed(1)})`));sfx("clack",{vol:.35});await wait(60)}g.removeAttribute("transform")})()}
+function walkTo(from,to){if(OPT.fig)return to>from?hopTo(from,to):Promise.resolve();return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
  const tick=now=>{const k=Math.min(1,(now-t0)/dur);walk.p=from+(to-from)*(1-Math.pow(1-k,2));walk.f=1+Math.floor((now-t0)/140)%3;drawTrack(phase());
   if(k<1)requestAnimationFrame(tick);else{walk.on=false;drawTrack(phase());res()}};requestAnimationFrame(tick)})}
 // The path, side-on, built from the map art: mountains and treeline behind, the knight's
@@ -434,6 +461,7 @@ function buildTrack(){
   <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="#ff2a2a" stop-opacity="1"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
   <linearGradient id="seamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b2d" stop-opacity="0"/><stop offset=".45" stop-color="#0f0b2d"/><stop offset="1" stop-color="#0f0b2d" stop-opacity="0"/></linearGradient>
+  <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
   <clipPath id="litClip"><path id="litPath2"/></clipPath>
  </defs>
  <rect y="-900" width="520" height="910" fill="#0f0b2d"/>${stars}
@@ -446,19 +474,19 @@ function buildTrack(){
  ${prop("dead_tree",186,110,110,-6)}${prop("rocks",132,60,41,-4)}${prop("ruin_b",316,44,78,-6)}
  ${prop("arch",350,170,128,-4)}
  <circle id="dangerW" cx="${WOLF.x+WOLF.w/2}" cy="${GY-44}" r="40" fill="url(#dangerC)"/>
- <g transform="translate(${(WOLF.x+WOLF.w).toFixed(1)} ${GY+4-WOLF.h}) scale(-1 1)"><image id="wolfImg" filter="url(#shadowW)" href="${S("werewolf_map_0")}" width="${WOLF.w.toFixed(1)}" height="${WOLF.h}"/></g>
+ <g id="wolfHop"><g transform="translate(${(WOLF.x+WOLF.w).toFixed(1)} ${GY+4-WOLF.h}) scale(-1 1)"><g class="fbase"><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="wolfImg" filter="url(#shadowW)" href="${S("werewolf_map_0")}" width="${WOLF.w.toFixed(1)}" height="${WOLF.h}"/></g></g>
  <image href="${M("ground_strip")}" x="-40" y="${GY-8}" width="820" height="132"/>
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle cx="52" cy="${GY-10}" r="30" fill="url(#fireG)" class="flick"/>
  ${prop("lantern",2,44,64)}${prop("campfire",36,36,33)}${prop("signpost",100,40,52)}
  ${prop("tomb_a",268,26,48)}${prop("tomb_b",296,20,33)}${prop("grass_a",168,30,24)}${prop("grass_b",246,26,27)}
- <g id="kn"><circle cy="-26" r="34" fill="url(#lampG)"/><ellipse cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g>
+ <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>
  <image href="${M("bush_a")}" x="-14" y="${240-46}" width="48" height="60"/><image href="${M("bush_b")}" x="482" y="${240-42}" width="52" height="50"/>`;
  fitTrack()}
 let shownPhase=-1;
 function drawTrack(ph){
  const prog=walk.on?walk.p:Math.min(1,dist/PATH),kx=PX0+PXW*prog,finX=posX(PATH-10),f=ph/4;
- $("kn").setAttribute("transform",`translate(${kx.toFixed(1)} ${GY+4})`);
+ $("kn").setAttribute("transform",`translate(${kx.toFixed(1)} ${GY+4})`);$("knBody").setAttribute("transform",`translate(0 ${(walk.y||0).toFixed(1)})`);$("knSh").setAttribute("rx",(16*(1+(walk.y||0)/40)).toFixed(1));
  $("knImg").setAttribute("href",S("knight_walk_"+(walk.on?walk.f:0)));
  [...$("stones").children].forEach((r,i)=>{const x=STONES[i],fin=x>=finX,on=x<=kx;r.setAttribute("fill",on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760"))});
  $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
@@ -562,6 +590,8 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
    brass:()=>{[196,247,294].forEach(f=>tone("sawtooth",f,f*1.01,.03,.35,.18))},
    rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
    ping:()=>tone("triangle",1400,1100,.004,.25,.4),
+   alert:()=>{note("square",988,0,.07,.14);note("square",1480,.08,.24,.14)},
+   clack:()=>{noise("bandpass",2600,1800,.002,.05,3,.6);tone("triangle",900,620,.002,.06,.25)},
    start:()=>{note("sine",98,0,1.8,.32);note("triangle",392,.02,1.2,.12);note("triangle",587,.12,1.3,.1);note("sine",784,.22,1.6,.07);noise("lowpass",900,120,.02,1.2,.7,.3)}})[kind]?.()}
 
 // the score: a small synth band, one looping theme per place, crossfaded. Everything is
@@ -881,10 +911,14 @@ async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh(
 function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
 let busy=false;
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
- try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();await walkTo(was,Math.min(1,dist/PATH));
-  if(phase()>old){if(phase()===4)howl("power");await message("A New Phase","A howl echoes down the path.\nThe Werewolf grows stronger…","Continue",phaseArt(phase()))}
-  if(r100()<=sh&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
-  if(r100()<=enc){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
+ try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();
+  // roll the stretch ahead first, so cinematic mode can show what's coming (same odds as before)
+  const now=Math.min(1,dist/PATH),meetShop=r100()<=sh,meetMon=r100()<=enc,newPhase=phase()>old;
+  const phaseMsg=async()=>{if(!newPhase)return;if(OPT.fig)await hopWolf();if(phase()===4)howl("power");await message("A New Phase","A howl echoes down the path.\nThe Werewolf grows stronger…","Continue",phaseArt(phase()))};
+  if(OPT.cine){await phaseMsg();await cinematic(n,was,now,meetShop?"shop":meetMon||dist>=PATH?"monster":"none");walk.on=false;drawTrack(phase())}
+  else{await walkTo(was,now);await phaseMsg()}
+  if(meetShop&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
+  if(meetMon){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
    // running away sends you back to where this move started: no ground gained
    if(await fight(names[i],{...MONSTERS[names[i]]})==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",`<div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div>`);
@@ -908,7 +942,8 @@ const TUT=[["#track","The path","Lead your knight from the camp to the ruined ar
  ["#moon","The moon","Every 3 moves the moon grows fuller, and the Werewolf grows stronger with it. Don't dawdle."],
  ["#moves","Moving","Walk is safe but slow. Jog and Run cover more ground, but you'll meet more monsters. Run from a fight and you lose the ground that move gained."],
  ["#hpbar,#stats","Your knight","Watch your HP. Winning fights earns gold and XP, and MP powers your Fireball."],
- ["#inv","Inventory","Drink potions here, and equip the weapons you buy from the wandering salesman."]];
+ ["#inv","Inventory","Drink potions here, and equip the weapons you buy from the wandering salesman."],
+ ["#menu","The menu","Turn on Cinematic mode or Figurine mode here, or see this guide again."]];
 const tutSeen=()=>{try{return localStorage.getItem("thepath.tutorial")==="done"}catch(e){return false}};
 let tutOpen=false;
 function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
@@ -926,7 +961,44 @@ function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new 
  const key=e=>{if(e.key==="Escape")done()};
  next.onclick=()=>{if(++k>=TUT.length)done();else show()};d.querySelector(".tskip").onclick=done;
  addEventListener("resize",place);document.addEventListener("keydown",key);show()})}
-$("help").onclick=()=>tutorial();
+// options, saved on this device
+const OPT={cine:false,fig:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem("thepath.options")||"{}"))}catch(e){}
+const applyOpts=()=>{$("track").classList.toggle("fig",!!OPT.fig);try{localStorage.setItem("thepath.options",JSON.stringify(OPT))}catch(e){}};applyOpts();
+function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k]}" data-o="${k}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`;
+ const d=sheet(`<h2 class="engrave">Menu</h2><div class="rule"></div><div class="opts">${sw("cine","Cinematic mode","Every move plays out as a short scene: your knight heads off and you see what he runs into.")}${sw("fig","Figurine mode","The knight and the Werewolf are game pieces that hop along the map.")}
+  <button data-o="help"><span><b>How to play</b><small>Show the guide again.</small></span></button></div><div class="row"><button class="gold" data-o="close">Done</button></div>`);
+ d.onclick=e=>{const b=e.target.closest("[data-o]");if(!b){if(e.target===d)d.remove();return}const o=b.dataset.o;
+  if(o==="close")d.remove();else if(o==="help"){d.remove();tutorial()}else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
+ d.querySelector("[data-o=close]").focus({preventScroll:true})}
+$("menu").onclick=()=>{if(!busy)menu()};
+// cinematic mode: the knight walks (or runs) off the right edge, then runs on to the next stretch of path:
+// a red "!" for a monster, the salesman walking up for the shop, and for an empty stretch he just keeps going
+const PROPSETS=[[["dead_tree",-1.35,.95],["rocks",.8,.3],["grass_a",-.3,.2],["grass_b",1.15,.22]],
+ [["tomb_a",-1.05,.45],["tomb_b",.85,.32],["rocks",-.6,.22],["grass_b",.3,.2]],
+ [["ruin_b",-1.3,1.05],["ruin_a",.72,.85],["grass_a",-.35,.2]]];
+const propsAt=p=>PROPSETS[p<.34?0:p<.7?1:2].map(([n,x,h])=>`<img class="ip" src="${M(n)}" alt="" style="left:calc(50% + var(--kh)*${x});bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*${h})">`).join("");
+function cinematic(move,from,to,ev){return new Promise(res=>{
+ const d=document.createElement("div"),run=move!=="Walk",kh=Math.min(innerHeight*.21,innerWidth*.4),off=innerWidth/2+kh*.9;let gone=false;
+ d.className="intro cine s1 s2 walk";d.id="cine";d.setAttribute("aria-label","The knight "+move.toLowerCase()+"s on");
+ d.innerHTML=`<div class="ibg"></div>${stars()}<i class="iglow"></i><i class="icm"></i><i class="imt"></i><i class="ifr"></i><i class="imi"></i><i class="ignd"></i><div class="cprops">${propsAt(from)}</div>
+  <div class="csl" data-f="0" hidden>${[0,1,2,3].map(f=>`<img class="s${f}" src="${S("salesman_walk_"+f)}" alt="">`).join("")}<div class="cbub"><i class="coin">G</i>Wares!</div></div>
+  <div class="ikn" data-f="0">${[0,1,2,3].map(f=>`<img class="k${f}" src="${S("knight_walk_"+f)}" alt="">`).join("")}<i class="cbang">!</i></div><i class="ivig"></i><i class="ccut"></i><p class="iskip">Tap to skip</p>`;
+ document.body.append(d);
+ const kn=d.querySelector(".ikn"),sl=d.querySelector(".csl"),cut=d.querySelector(".ccut");
+ const cyc=(el,ms,fs)=>{clearInterval(el._t);let i=0;el.dataset.f=fs[0];if(!RM)el._t=setInterval(()=>el.dataset.f=fs[++i%fs.length],ms)};
+ const still=el=>{clearInterval(el._t);el.dataset.f=0};
+ const mv=(el,a,b,ms,easing="linear")=>el.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:RM?0:ms,easing,fill:"forwards"}).finished.catch(()=>{});
+ const finish=()=>{if(gone)return;gone=true;still(kn);still(sl);document.removeEventListener("keydown",key);d.classList.add("cout");setTimeout(()=>d.remove(),300);res()};
+ const key=e=>{e.preventDefault();finish()};d.addEventListener("pointerdown",finish);document.addEventListener("keydown",key);
+ (async()=>{
+  if(!RM){cyc(kn,run?85:140,[1,2,3]);await mv(kn,0,off,run?750:1100,"ease-in");if(gone)return;  // 1. off the right edge
+   cut.classList.add("on");await wait(320);if(gone)return}
+  d.querySelector(".cprops").innerHTML=propsAt(to);cut.classList.remove("on");
+  if(ev==="none"){cyc(kn,85,[1,2,3]);await mv(kn,-off,off,1500);if(RM)await wait(500);return finish()}  // 2. nothing here: straight through
+  cyc(kn,85,[1,2,3]);await mv(kn,-off,ev==="shop"?-kh*.45:-kh*.1,900,"ease-out");still(kn);if(gone)return;
+  if(ev==="monster"){d.querySelector(".cbang").classList.add("on");sfx("alert");if(!RM)kn.animate([{translate:"0 0"},{translate:"0 -12px"},{translate:"0 0"}],{duration:260,easing:"ease-out"});await wait(900)}
+  else{sl.hidden=false;cyc(sl,200,[0,1,2,3]);await mv(sl,off,kh*.72,1100,"ease-out");still(sl);if(gone)return;d.querySelector(".cbub").classList.add("on");sfx("coin");await wait(1000)}
+  finish()})()})}
 async function boot(){const el=$("load"),t0=performance.now();document.querySelector(".app").inert=true;await preload();
  intro().then(()=>{if(!tutSeen())tutorial()});if(performance.now()-t0>300){await wait(250);el.classList.add("gone");await wait(650)}el.remove()}
 // title screen: the knight walks onto the forest path, then the title and Play. A tap skips ahead;
