@@ -239,7 +239,15 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bintro em{font:italic 500 20px/1.4 "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s;text-align:center;max-width:86%}
 .bintro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bintro .fg{z-index:3}.bintro .banner{z-index:4}
 .bintro img{z-index:2;position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
-.bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:scale(2.4);opacity:0;transition:transform .22s cubic-bezier(.5,0,.75,0),opacity .12s}
+.bintro .banner.in{transform:none;opacity:1}
+.bintro.roar{animation:bpulse .32s ease-in-out infinite alternate}@keyframes bpulse{to{background:#1d0a26}}
+.bring{position:absolute;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #d9c2ff;box-shadow:0 0 14px #b070ff,inset 0 0 10px #b070ff;pointer-events:none;animation:bring .9s ease-out forwards}
+@keyframes bring{from{transform:scale(.3);opacity:1}to{transform:scale(14);opacity:0;border-width:1px}}
+.bdeb{position:absolute;z-index:3;top:-12px;background:#4a4266;box-shadow:inset -1px -1px 0 #1c1830;pointer-events:none;animation:bfall linear forwards}
+@keyframes bfall{to{transform:translateY(calc(100vh + 30px)) rotate(var(--r))}}
+.bdust{position:absolute;z-index:3;bottom:20%;width:60%;height:9%;border-radius:50%;background:radial-gradient(#8a7fb066,#8a7fb000 70%);pointer-events:none;animation:bdust 1.4s ease-out forwards}
+@keyframes bdust{from{transform:scale(.4,.6);opacity:1}to{transform:scale(1.7,1.3);opacity:0}}
 .bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
 .bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
 /* title screen. Until it is built, a dark cover hides the page (it lifts by itself if the script ever fails) */
@@ -272,7 +280,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .coin{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0c040 45%,#a87410);border:1.5px solid #6a4808;font:900 12px Cinzel,serif;font-style:normal;color:#6a4808}
 /* figurine mode: the pieces stand on round bases and hop along the map */
 #track .fbase{display:none}#track.fig .fbase{display:inline}
-@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}.cbang.on,.cbub.on{animation:none}}
+@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}.cbang.on,.cbub.on,.bintro.roar{animation:none}.bintro .banner{transition:opacity .3s}}
 .load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .lbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(64vw,300px)}
 .lmoon{width:44px;height:44px;margin-bottom:10px;border-radius:50%;rotate:-18deg;box-shadow:inset -11px 6px 0 #f3e9cb;filter:drop-shadow(0 0 8px #f3e9cb88);animation:lpulse 2.4s ease-in-out infinite}
@@ -587,6 +595,15 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
      g.gain.setValueAtTime(0,t+i*.018);g.gain.linearRampToValueAtTime(.25,t+i*.018+.003);g.gain.exponentialRampToValueAtTime(.001,t+i*.018+.25);os.connect(g);g.connect(out);os.start(t+i*.018);os.stop(t+.4)}
      noise("highpass",4000,7000,.002,.2,.7,.6)},
    boom:()=>{tone("sine",90,30,.005,.7,1);noise("lowpass",1200,60,.005,.6,.7,1)},
+   rumble:()=>{noise("lowpass",200,80,.7,1.9,.8,.9);tone("sine",50,38,.6,2,.5)},
+   quake:()=>{tone("sine",64,26,.008,1.5,1);noise("lowpass",500,45,.008,1.3,.7,1);noise("bandpass",1500,300,.01,.5,.8,.4)},
+   roar:()=>{const a=ctx.createOscillator(),b=ctx.createOscillator(),lfo=ctx.createOscillator(),lg=ctx.createGain();a.type="sawtooth";b.type="square";
+     a.frequency.setValueAtTime(105,t);a.frequency.linearRampToValueAtTime(165,t+.45);a.frequency.linearRampToValueAtTime(85,t+1.9);b.frequency.setValueAtTime(52,t);b.frequency.linearRampToValueAtTime(42,t+1.9);
+     lfo.frequency.value=27;lg.gain.value=22;lfo.connect(lg);lg.connect(a.frequency);
+     const ws=ctx.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++)cv[i]=Math.tanh((i/128-1)*4);ws.curve=cv;
+     const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.setValueAtTime(500,t);fl.frequency.linearRampToValueAtTime(1500,t+.4);fl.frequency.linearRampToValueAtTime(380,t+1.9);
+     const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.12);g.gain.setValueAtTime(.45,t+1.1);g.gain.exponentialRampToValueAtTime(.001,t+2);
+     a.connect(ws);b.connect(ws);ws.connect(fl);fl.connect(g);g.connect(out);[a,b,lfo].forEach(x=>{x.start(t);x.stop(t+2.05)});noise("bandpass",900,450,.1,1.7,1.2,.3)},
    brass:()=>{[196,247,294].forEach(f=>tone("sawtooth",f,f*1.01,.03,.35,.18))},
    rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
    ping:()=>tone("triangle",1400,1100,.004,.25,.4),
@@ -901,10 +918,24 @@ function battle(name,E,isBoss){return new Promise(done=>{
  lock(true);const bi=document.createElement("div");bi.className="bintro";
  bi.innerHTML=`<canvas class="bg"></canvas><em>Under the ${PHASES[phase()].replace(" Moon","").toLowerCase()} moon,<br>something stirs at the end of the path…</em><img alt=""><canvas class="fg"></canvas><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div>`;c.append(bi);
  const em=bi.querySelector("em"),im=bi.querySelector("img"),bn=bi.querySelector(".banner");
- (async()=>{im.src=await shadeOf(E.intro,[[125,20,2.5]]);await wait(80);em.style.opacity=1;await wait(1800);im.style.opacity=1;await wait(700);
-  em.style.opacity=0;howl("power");storm(bi,im);im.src=E.intro;im.style.filter="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b070ff)";if(!RM)im.style.transform="scale(1.06)";fx.shake?.(0,8,400);
-  await wait(500);bn.style.transform="none";await wait(2600);bi.style.opacity=0;await wait(600);bi.remove();
-  play(E.intro,1600);lock(false);music("boss")})()})}
+ // the shape in the dark, lit by lightning, standing still; it crouches, then rears up and howls:
+ // the screen quakes, shock rings roll out, rocks rain down and the title slams in
+ const flashB=(col,o)=>{const fl=$("flash");fl.style.transition="none";fl.style.background=col;fl.style.opacity=RM?o*.4:o;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .35s ease-out";fl.style.opacity=0}))};
+ const quake=(amp,ms)=>{if(RM)return;bi.style.scale="1.06";tween(ms,k=>{const a=amp*Math.pow(1-k,1.4);bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`;bi.style.rotate=`${((Math.random()-.5)*a*.08).toFixed(2)}deg`}).then(()=>{bi.style.translate=bi.style.rotate=bi.style.scale=""})};
+ const rings=()=>{if(RM)return;const r=im.getBoundingClientRect(),o=bi.getBoundingClientRect();for(let i=0;i<3;i++){const g=document.createElement("i");g.className="bring";g.style.left=(r.left-o.left+r.width*.63)+"px";g.style.top=(r.top-o.top+r.height*.1)+"px";g.style.animationDelay=i*.16+"s";bi.append(g);setTimeout(()=>g.remove(),1400)}};
+ const rocks=()=>{if(RM)return;for(let i=0;i<28;i++){const d=document.createElement("i"),z=2+Math.random()*5|0;d.className="bdeb";d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--r:${Math.random()*720-360}deg;animation-duration:${.9+Math.random()*1.1}s;animation-delay:${Math.random()*1.2}s`;bi.append(d);setTimeout(()=>d.remove(),2600)}
+  const u=document.createElement("i");u.className="bdust";bi.append(u);setTimeout(()=>u.remove(),1500)};
+ const lit="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b070ff)";
+ (async()=>{im.src=await shadeOf(E.idle,EYES0);await wait(80);em.style.opacity=1;sfx("rumble",{vol:.45});await wait(1500);
+  im.style.opacity=1;sfx("growl",{vol:.5});quake(2,900);await wait(1000);
+  em.style.opacity=0;im.src=E.idle;im.style.filter=lit;flashB("#c9a8ff",.6);sfx("boom",{vol:.55});quake(6,380);await wait(750);
+  sfx("growl",{vol:.85});if(!RM)im.style.transform="translateY(3%) scale(1.03,.94)";await wait(480);
+  im.src=E.intro;howl("power");sfx("roar",{vol:.5});sfx("quake",{vol:.85});flashB("#fff",.8);storm(bi,im);rings();rocks();quake(15,2600);bi.classList.add("roar");
+  if(!RM){im.style.transform="scale(1.13)";await wait(260);im.style.transform="scale(1.06)"}
+  await wait(800);rings();await wait(300);
+  bn.classList.add("in");await wait(200);sfx("thud",{vol:1});sfx("boom",{vol:.6});flashB("#ff3a2a",.35);quake(11,450);
+  await wait(1500);bi.classList.remove("roar");im.src=E.idle;im.style.transform="none";await wait(900);
+  bi.style.opacity=0;await wait(600);bi.remove();lock(false);music("boss")})()})}
 
 async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh();
  if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(!(isBoss&&r==="win"))music("path");return r}
