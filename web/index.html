@@ -183,7 +183,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bpanel{padding:10px 12px}
 .bscreen .log{height:69px;line-height:1.3;-webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px);margin:0;background:none;border:0;box-shadow:none;padding:0;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .bscreen .log div{margin:1px 0;opacity:.45}.bscreen .log div:not(:nth-last-child(-n+2)){display:none}.bscreen .log div:last-child{opacity:1}
-.bscreen .acts{grid-template-columns:1fr 1fr;gap:10px}
+.bscreen .acts{grid-template-columns:repeat(6,1fr);gap:8px}.bscreen .acts button{grid-column:span 2}.bscreen .acts button:nth-child(-n+2){grid-column:span 3}
 .bscreen .acts button{text-align:left;padding:10px 16px;min-height:62px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .bscreen .acts button b{font:700 clamp(18px,5vw,22px) Cinzel,serif;letter-spacing:.05em}
 .bscreen .acts button small{font:500 14px "Alegreya Sans";color:var(--mute);letter-spacing:0}
@@ -654,13 +654,13 @@ const sv=k=>P.st[k]-1;
 const worn=()=>Object.values(P.wear).filter(Boolean).map(n=>GEAR[n]);
 const gsum=k=>worn().reduce((a,g)=>a+(g[k]||0),0);
 const has=fx=>worn().some(g=>g.fx===fx);
-function recalc(){P.maxhp=100+sv("con")*10+gsum("hp");P.maxmp=50+sv("int")*5+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
+function recalc(){P.maxhp=100+sv("con")*6+gsum("hp");P.maxmp=50+sv("int")*5+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
 const wDmg=(n=P.eq)=>{const w=WEAPONS[n];return Math.round(BASE_ATK+w.atk+Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0))};
 const spellBonus=()=>sv("int")*4+gsum("spell")+(WEAPONS[P.eq].spell||0);
 const critCh=()=>10+sv("dex")*2+gsum("crit");
 const dodgeCh=()=>sv("dex")*2+gsum("dodge");
 const armorDef=()=>sv("def")+gsum("def");
-const guardPct=()=>Math.min(80,50+sv("def")*3+gsum("guard"));
+const guardPct=()=>Math.min(70,50+sv("def")+gsum("guard"));
 const bestOf=sc=>Object.keys(sc||{}).map(k=>k.toUpperCase()).join(" and ");
 const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
 const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// elites grow with your level; everyday monsters stay as they are
@@ -792,7 +792,7 @@ function forYou(n,k){
   if(g.hp)parts.push(`max HP ${P.maxhp} → ${P.maxhp+g.hp-(c.hp||0)}`);
   if(g.mp)parts.push(`max MP ${P.maxmp} → ${P.maxmp+g.mp-(c.mp||0)}`);
   if(g.def)parts.push(`blows you take −${armorDef()} → −${armorDef()+g.def-(c.def||0)}`);
-  if(g.guard)parts.push(`guard blocks ${guardPct()}% → ${Math.min(80,guardPct()+g.guard-(c.guard||0))}%`);
+  if(g.guard)parts.push(`guard blocks ${guardPct()}% → ${Math.min(70,guardPct()+g.guard-(c.guard||0))}%`);
   if(g.dodge)parts.push(g.dodge>0?"dodge more":"dodge less");if(g.crit)parts.push("crit more");if(g.spell)parts.push("spells hit harder");
   const t=parts.join(", ");return (t?t[0].toUpperCase()+t.slice(1)+". ":"")+g.desc+(cur?` (Replaces your ${cur}.)`:"")}
  if(k==="s"){const x=SKILLS[n];return `Best with ${STATN[x.st]}. ${x.desc} ${x.mp?`Costs ${x.mp} MP.`:x.once?"Once a fight.":`Rest ${x.cd} turns after.`}`}
@@ -1173,7 +1173,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   <div class="bplate frame"><div class="nm"><b class="engrave">${(isBoss?here().boss:esc(name)).toUpperCase()}</b>${E.lv?`<small class="blv">LV ${E.lv}</small>`:""}${tag}</div><div class="bar" id="eb"></div></div>
   <div class="stage" id="st">${scenery(th)}<div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
   <div class="bmid"><div class="mrow"><div class="bpanel frame"><div class="log" id="log"></div></div>${flee?RUN:""}</div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
-  <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small id="atks">${esc(P.eq)}</small></button><button data-a="skill"><b class="engrave">SKILL</b><small id="skls"></small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm"></small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Block ${guardPct()}%</small></button></div>`;
+  <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small id="atks">${esc(P.eq)}</small></button><button data-a="skill"><b class="engrave">SKILL</b><small id="skls"></small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm"></small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Block ${guardPct()}%</small></button><button data-a="clash"><b class="engrave">CLASH</b><small id="clsh">Meet a heavy</small></button></div>`;
  let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,over=false,pose=null;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
  const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name);
@@ -1182,7 +1182,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
   const sk=c.querySelector("#skls"),eq=P.slots.filter(Boolean);if(sk)sk.textContent=eq.length?`${eq.filter(usable).length} of ${eq.length} ready`:"None equipped";
-  const at=c.querySelector("#atks");const tip=B.heavy&&!B.quiet;if(at)at.textContent=tip?"Clash with it!":P.eq;c.querySelector('[data-a="atk"]').classList.toggle("clash",tip);
+  const tip=B.heavy&&!B.quiet,cl=c.querySelector('[data-a="clash"]');cl.classList.toggle("clash",!!tip);c.querySelector("#clsh").textContent=tip?"Now!":"Meet a heavy";
   bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
  const lock=l=>btns.forEach(b=>b.disabled=l);
  // idle unless acting: play a short pose sequence, then back to the idle frame
@@ -1285,6 +1285,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    if(B.turn<B.statUntil){B.charge+=8;write("Static builds up.")}}
   else{let dmg=Math.round((E.atk+bonus+rint(-2,3))*B.weak);if(B.weak<1)write("The blow comes in weakened.","crit");B.weak=1;
    if(B.clash&&heavy){dmg=Math.round(dmg*.6);write("Your clash softens the blow.","crit")}
+   if(B.reck){dmg=Math.round(dmg*1.25);write("You're caught off balance!","bad")}
    const raw=dmg;
    if(guarding){const pct=B.rock?85:guardPct(),bl=Math.round(dmg*pct/100);dmg-=bl;write(`You block ${bl} of it.`,"crit");
     if(heavy){B.open=true;write(`You turn the heavy blow aside. The ${name} is left open!`,"crit");if(has("thorn"))back+=Math.round(raw*.5)}
@@ -1300,7 +1301,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    dmg=Math.max(1,Math.round(dmg*B.stance*(B.turn<B.skinUntil?.6:1)*B.draught));
    P.hp-=dmg;write((text||"The {n} hits you for {d}!").replace("{n}",name).replace("{d}",dmg),"bad");bars();await fx.contact(dmg,bonus>0);
    if(B.turn<B.fshieldUntil&&P.hp>0){B.burn=Math.max(B.burn,2);write(`Your Fire Shield burns the ${name}!`,"crit")}}
-  B.clash=false;
+  B.clash=false;B.reck=false;
   await fx.recoil();
   bars();refresh();
   if(P.hp<=0){write("You collapse…","bad");return finish("lose",1600)}
@@ -1349,7 +1350,8 @@ function battle(name,E,isBoss){return new Promise(done=>{
   strike(0,enraged?E.slash:E.attack)}
  c.onclick=async ev=>{const btn=ev.target.closest("[data-a]"),a=btn?.dataset.a;if(!a||over||btn.disabled)return;
   if(a==="guard"){act();lock(true);guarding=true;write(B.heavy?"You raise your shield against the heavy blow.":"You raise your shield and brace.");await wait(500);return enemyTurn()}
-  if(a==="atk"){act();lock(true);write(`You swing your ${P.eq}…`);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing(1.5,{big:1})}else await swing(1);afterPlayer()}
+  if(a==="atk"){act();lock(true);write(`You swing your ${P.eq}…`);await swing(1);afterPlayer()}
+  if(a==="clash"){act();lock(true);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing(1.5,{big:1})}else{B.reck=true;write("You lunge in hard… and leave yourself open.","weak");await swing(1.15)}afterPlayer()}
   if(a==="skill"){const n=await pickSkill();if(!n||over||!usable(n))return;act();lock(true);await useSkill(n);bars();refresh();afterPlayer()}
   if(a==="item"){const r=await inventory({flasks:B.flasks,buff:(k,n)=>{B[k]=k==="tonic"?1.3:k==="draught"?.7:15;sfx("heal");return BUFF_MSG[k]}});bars();
    if(r&&!over){act();lock(true);B.flasks--;write(r.text,"crit");bars();if(WEAPONS[P.eq].sip&&ehp>0){await wait(300);write(`Your ${P.eq} swings as you drink!`,"crit");await swing(.8)}afterPlayer()}}
