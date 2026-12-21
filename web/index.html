@@ -413,9 +413,9 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 {
 // weapons: sc = what each stat point adds to its hits (shown in plain words, never as numbers)
 const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,sc:{str:1,dex:1},desc:"Better than nothing."},
- Sword:{atk:10,price:20,el:"iron",sc:{str:2},desc:"Sturdy and reliable."},
- Longsword:{atk:15,price:40,el:"iron",sc:{str:2},desc:"Longer reach, harder hits."},
- "Silver Sword":{atk:12,price:50,el:"silver",sc:{str:2},desc:"Weaker steel… but some beasts fear silver."},
+ Sword:{atk:15,price:20,el:"iron",sc:{str:2},desc:"Sturdy and reliable."},
+ Longsword:{atk:22,price:40,el:"iron",sc:{str:2},desc:"Longer reach, harder hits."},
+ "Silver Sword":{atk:17,price:50,el:"silver",sc:{str:2},desc:"Weaker steel… but some beasts fear silver."},
  "Hero Sword":{atk:12,price:100,el:"iron",sc:{str:4},desc:"Forged for legends.",double:20},
  "Thief's Pair":{atk:4,price:45,el:"iron",sc:{dex:2},hits:2,desc:"Two quick hits, and each can crit."},
  "Yew Bow":{atk:10,price:55,el:null,sc:{str:1.5,dex:1.5},desc:"Rewards strength and speed together."},
@@ -448,6 +448,8 @@ const POTIONS={Potion:{hp:40,price:15,desc:"Restores 40 HP."},Ether:{mp:30,price
  "Iron Draught":{buff:"draught",price:20,desc:"Take less damage for the rest of a fight."},
  "Swift Brew":{buff:"brew",price:20,desc:"Dodge more for the rest of a fight."}};
 const FLASKS=3;
+let preBuffs=[];
+const BUFF_MSG={tonic:"Strength surges through you. You hit harder for the rest of the fight.",draught:"Your skin feels like iron. Blows hurt less for the rest of the fight.",brew:"Your feet feel light. You'll dodge more for the rest of the fight."};
 // skills: st = the stat each is best with. Spells cost MP and grow with INT; skills and techniques have a cooldown.
 const SKILLS={
  Fireball:{st:"int",k:"spell",mp:10,el:"fire",price:0,desc:"A burst of fire that leaves them burning."},
@@ -689,22 +691,23 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return n
   d.querySelector("#buy").onclick=()=>{draw.top=wl.scrollTop;buy()};
   d.querySelector("#leave").onclick=()=>{music(o.after||"path");d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
 // inventory: gear to wear, and potions. In a fight (b = the fight's flask count and buffs) drinking takes your turn.
-function inventory(b){const inBattle=!!b;return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
+function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
  const slotOf=n=>Object.keys(P.wear).find(k=>P.wear[k]===n);
  const draw=()=>{const sec=(t,list)=>list.length?`<h3 class="sec">${t}</h3>`+list.join(""):"";
   d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div>
-  <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span>${inBattle?`<span>Flasks ${b.flasks}/${FLASKS}</span>`:""}</div>`+
+  <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span>${inBattle?`<span>Flasks ${b.flasks}/${FLASKS}</span>`:""}${prep?`<span>Ready ${preBuffs.length}/${FLASKS}</span>`:""}</div>`+
   sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">Hits ${wDmg(n)}${w.hits?" twice":""} · grows with ${bestOf(w.sc)}${w.el==="silver"?" · silver":""}</span></div>${on?'<span class="pill">Equipped</span>':inBattle?"":`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
   ["armor","shield","acc"].map(sl=>sec({armor:"ARMOR",shield:"SHIELDS",acc:"ACCESSORIES"}[sl],P.gear.filter(n=>GEAR[n].slot===sl).map(n=>{const on=!!slotOf(n);
    return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${esc((gearText(GEAR[n])||GEAR[n].desc))}${gearText(GEAR[n])&&GEAR[n].fx?" · "+esc(GEAR[n].desc):""}</span></div>${inBattle?(on?'<span class="pill">Worn</span>':""):`<button data-g="${esc(n)}">${on?"Take off":"Wear"}</button>`}</div>`}))).join("")+
-  `<h3 class="sec">ITEMS</h3>`+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],can=c&&(inBattle?b.flasks>0:!x.buff);
-   return `<div class="item${c?"":" none"}"><div><b>${esc(n)} <em class="cnt">×${c}</em></b><span class="small">${esc(x.desc)}${x.buff&&!inBattle?" (in a fight)":""}</span></div><button data-u="${esc(n)}" ${can?"":"disabled"}>${inBattle&&!b.flasks&&c?"No flasks":"Use"}</button></div>`}).join("")+
+  `<h3 class="sec">ITEMS</h3>`+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],can=c&&(inBattle?b.flasks>0:!x.buff||(prep&&preBuffs.length<FLASKS));
+   return `<div class="item${c?"":" none"}"><div><b>${esc(n)} <em class="cnt">×${c}</em></b><span class="small">${esc(x.desc)}${x.buff&&!inBattle&&!prep?" (in a fight)":""}</span></div><button data-u="${esc(n)}" ${can?"":"disabled"}>${inBattle&&!b.flasks&&c?"No flasks":"Use"}</button></div>`}).join("")+
   `<div class="row" style="margin-top:14px"><button id="close">Close</button></div>`;
   d.querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>{P.eq=x.dataset.e;sfx("ping",{vol:.25});draw();refresh()});
   d.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{const n=x.dataset.g,g=GEAR[n],on=slotOf(n);
    if(on)P.wear[on]=null;else if(g.slot==="acc"){P.wear[!P.wear.acc1?"acc1":!P.wear.acc2?"acc2":"acc2"]=n}else P.wear[g.slot]=n;
    recalc();sfx("ping",{vol:.25});draw();refresh()});
   d.querySelectorAll("[data-u]").forEach(x=>x.onclick=()=>{const n=x.dataset.u,p=POTIONS[n];P.items[n]--;
+   if(p.buff&&prep){preBuffs.push(n);sfx("heal");draw();return}
    if(p.buff){d.remove();return res({text:b.buff(p.buff,n),drink:1})}
    P.hp=Math.min(P.maxhp,P.hp+(p.hp||0));P.mp=Math.min(P.maxmp,P.mp+(p.mp||0));sfx("heal");refresh();
    const t=`You drink a ${n}.`+(p.hp?` HP ${P.hp}/${P.maxhp}.`:"")+(p.mp?` MP ${P.mp}/${P.maxmp}.`:"");if(inBattle){d.remove();res({text:t,drink:1})}else draw()});
@@ -1182,11 +1185,11 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(a==="guard"){act();lock(true);guarding=true;write(B.heavy?"You raise your shield against the heavy blow.":"You raise your shield and brace.");await wait(500);return enemyTurn()}
   if(a==="atk"){act();lock(true);write(`You swing your ${P.eq}…`);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing(1.5,{big:1})}else await swing(1);afterPlayer()}
   if(a==="skill"){const n=await pickSkill();if(!n||over||!usable(n))return;act();lock(true);await useSkill(n);bars();refresh();afterPlayer()}
-  if(a==="item"){const r=await inventory({flasks:B.flasks,buff:(k,n)=>{B[k]=k==="tonic"?1.3:k==="draught"?.7:15;sfx("heal");return {tonic:"Strength surges through you. You hit harder for the rest of the fight.",draught:"Your skin feels like iron. Blows hurt less for the rest of the fight.",brew:"Your feet feel light. You'll dodge more for the rest of the fight."}[k]}});bars();
+  if(a==="item"){const r=await inventory({flasks:B.flasks,buff:(k,n)=>{B[k]=k==="tonic"?1.3:k==="draught"?.7:15;sfx("heal");return BUFF_MSG[k]}});bars();
    if(r&&!over){act();lock(true);B.flasks--;write(r.text,"crit");bars();if(WEAPONS[P.eq].sip&&ehp>0){await wait(300);write(`Your ${P.eq} swings as you drink!`,"crit");await swing(.8)}afterPlayer()}}
   if(a==="flee"){act();lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};
  write(isBoss?"The Werewolf blocks the path!":`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
- bars();
+ if(preBuffs.length)sfx("heal");for(const n of preBuffs){const k=POTIONS[n].buff;B[k]=k==="tonic"?1.3:k==="draught"?.7:15;B.flasks--;write(BUFF_MSG[k])}preBuffs=[];bars();
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
  // boss intro: a line in the dark, the silhouette, the howl, then the title card
  lock(true);const bi=document.createElement("div");bi.className="bintro";
@@ -1305,6 +1308,10 @@ async function bossRewards(ph){
   else P.pity++}
  P.wins++;refresh()}
 let busy=false;
+async function endOfPath(shade){const text=`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`;
+ while(true){const pick=await new Promise(res=>{const d=sheet(`<h2 class="engrave">The End of the Path</h2><div class="rule"></div><div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div><p>${esc(text)}\n\nOld tales say it fears silver and fire.</p><div class="row"><button id="prep">Prepare</button><button class="gold" id="fight">Fight!</button></div>`);
+  d.querySelector("#prep").onclick=()=>{d.remove();res("prep")};d.querySelector("#fight").onclick=()=>{d.remove();res("fight")}});
+  if(pick==="fight")return;await inventory(null,{prepare:true})}}
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
  try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();
   // roll the stretch ahead first, so cinematic mode can show what's coming (same odds as before)
@@ -1316,7 +1323,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(meetMon){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
    // running away sends you back to where this move started: no ground gained
    if(await fight(names[i],{...MONSTERS[names[i]]})==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
-  if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",`<div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div>`);
+  if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await endOfPath(shade);
    if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);const ph=phase();
     await message("Victory!",`The Werewolf falls.\nDown the path, the lights of a village glow through the trees.\n\n${P.gold} G · Level ${P.lv}`,"Continue",knightArt("win"),"wincard");
     await bossRewards(ph);await village()}}
