@@ -387,9 +387,10 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .vmap .vb img,.vmap .vd{width:100%;display:block;filter:drop-shadow(0 4px 3px #0007) brightness(.93)}
 .vmap .vb img{pointer-events:auto;transition:transform .15s}
 .vmap .vb:active img,.vmap .vb.hot img{transform:scale(1.06) translateY(-2%);filter:drop-shadow(0 0 8px #ffd27a) brightness(1.05)}
-.vmap .vl{position:absolute;z-index:200;translate:-50% -55%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
+.vmap .vl{position:absolute;z-index:200;translate:-50% -40%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
 .vmap .vl b{display:block;font:700 max(11px,3.6cqw) Cinzel,serif;letter-spacing:.06em;color:#f3dfa6}
-.vmap .vl small{display:block;font:500 max(10px,2.9cqw) "Alegreya Sans";color:#cfc6e6;margin:0}
+.vmap .vl small{display:block;font:500 max(10px,2.8cqw) "Alegreya Sans";color:#cfc6e6;margin:0}
+.bplate .nm .blv{font:700 12px Cinzel,serif;color:var(--gold);letter-spacing:.05em}
 .vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:#2a1d0ae6}
 .vdusk{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(#10123a59,#10123a1f 40%,#0000 70%),radial-gradient(60% 40% at 50% 58%,#ffb35a1f,#0000)}
 .vrow button small{display:block}
@@ -507,7 +508,7 @@ const MONSTERS={
  "Iron Hound":{hp:110,atk:16,weak:["ice"],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""}};
 const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:60,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
 const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
-const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3;
+const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3,LV_HP=35,LV_ATK=2;
 const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
 const r100=()=>Math.floor(Math.random()*100)+1,rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -548,7 +549,10 @@ const armorDef=()=>sv("def")+gsum("def");
 const guardPct=()=>Math.min(80,50+sv("def")*3+gsum("guard"));
 const bestOf=sc=>Object.keys(sc||{}).map(k=>k.toUpperCase()).join(" and ");
 const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
-const bossFor=ph=>({...BOSS,hp:BOSS.hp+PH_HP*ph,atk:BOSS.atk+PH_ATK*ph,gold:BOSS.gold+20*ph});
+const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// elites grow with your level; everyday monsters stay as they are
+ if(m.elite)Object.assign(m,{lv:P.lv,hp:m.hp+16*l,atk:m.atk+Math.round(1.5*l),gold:m.gold+5*l,xp:m.xp+4*l});return m},
+bossFor=ph=>{const l=Math.max(0,P.lv-1);// bosses grow with the moon and with your level
+ return {...BOSS,lv:P.lv,hp:BOSS.hp+PH_HP*ph+LV_HP*l,atk:BOSS.atk+PH_ATK*ph+LV_ATK*l,gold:BOSS.gold+20*ph+10*l,xp:BOSS.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
  if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
  el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`}
@@ -633,7 +637,7 @@ function refresh(){
  const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
  drawTrack(ph);
  const m=$("moon");m.className="moonline"+(full?" full":"");
- m.innerHTML=moonSvg(ph,34)+`<div class="mp"><b>${PHASES[ph]}</b><span class="small">${full?"The moon is full!":`New phase in ${left} move${left>1?"s":""}`}</span></div><div class="ws"><small>WEREWOLF</small><span>HP ${b.hp} · ATK ${b.atk}</span></div>`;
+ m.innerHTML=moonSvg(ph,34)+`<div class="mp"><b>${PHASES[ph]}</b><span class="small">${full?"The moon is full!":`New phase in ${left} move${left>1?"s":""}`}</span></div><div class="ws"><small>WEREWOLF · LV ${b.lv}</small><span>HP ${b.hp} · ATK ${b.atk}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
  $("stats").innerHTML=`<div class="stat frame"><b>${P.gold} G</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><button class="stat frame lvt${P.pts?" pts":""}" id="lvt" aria-label="Your knight: level ${P.lv}${P.pts?`, ${P.pts} points to spend`:""}"><b>LV ${P.lv}</b><span>XP ${P.xp}/${XP_NEED(P.lv)}</span></button>`;
  save();
@@ -656,7 +660,7 @@ function sheet(html){const d=document.createElement("div");d.className="sheet";d
 function message(title,text,btn="Continue",art,cls=""){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${art?(art[0]==="<"?art:`<div class="stage" style="height:160px"><img src="${art}" alt=""></div>`):""}<p>${esc(text)}</p><div class="row"><button class="gold">${esc(btn)}</button></div>`);
  if(cls)d.firstChild.classList.add(cls);d.querySelector("button").onclick=()=>{d.remove();res()}})}
 // art for the sheets
-const phaseArt=ph=>{const b=bossFor(ph);return `<div class="art moonart${ph===4?" full":""}"><div class="bigmoon">${moonSvg(ph,104)}</div><b>${PHASES[ph]}</b><span>Werewolf · HP ${b.hp} · ATK ${b.atk}</span></div>`};
+const phaseArt=ph=>{const b=bossFor(ph);return `<div class="art moonart${ph===4?" full":""}"><div class="bigmoon">${moonSvg(ph,104)}</div><b>${PHASES[ph]}</b><span>Werewolf · LV ${b.lv} · HP ${b.hp} · ATK ${b.atk}</span></div>`};
 const knightArt=(cls="")=>`<div class="art knart ${cls}"><img src="${S("knight_walk_0")}" alt="The knight"></div>`;
 const EYES0=[[129,56,2.6],[148,57,2.2]];
 function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${walk?`<div class="stage warm" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
@@ -1030,10 +1034,10 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
  const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;music(isBoss?null:"battle");
  // B: this fight's state. open = the enemy is left open (your next hit lands harder); heavy = a big move it has warned you about
- const B={open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
+ const B={quiet:!!(isBoss||E.elite),open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
   meteor:0,burn:0,chill:0,frozen:false,weak:1,blind:false,statUntil:0,charge:0,blade:null,bladeUntil:0,cd:{},once:{},boost:0,flasks:FLASKS,tonic:1,draught:1,brew:0,turn:0,clash:false,heavy:null};
  c.innerHTML=`<div class="bsky">${th==="elite"?'<div class="rays"></div>':stars()}</div>
-  <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${tag}</div><div class="bar" id="eb"></div></div>
+  <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${E.lv?`<small class="blv">LV ${E.lv}</small>`:""}${tag}</div><div class="bar" id="eb"></div></div>
   <div class="stage" id="st">${scenery(th)}<div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
   <div class="bmid"><div class="mrow"><div class="bpanel frame"><div class="log" id="log"></div></div>${flee?RUN:""}</div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
   <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small id="atks">${esc(P.eq)}</small></button><button data-a="skill"><b class="engrave">SKILL</b><small id="skls"></small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm"></small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Block ${guardPct()}%</small></button></div>`;
@@ -1045,7 +1049,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
   const sk=c.querySelector("#skls"),eq=P.slots.filter(Boolean);if(sk)sk.textContent=eq.length?`${eq.filter(usable).length} of ${eq.length} ready`:"None equipped";
-  const at=c.querySelector("#atks");if(at)at.textContent=B.heavy?"Clash with it!":P.eq;c.querySelector('[data-a="atk"]').classList.toggle("clash",!!B.heavy);
+  const at=c.querySelector("#atks");const tip=B.heavy&&!B.quiet;if(at)at.textContent=tip?"Clash with it!":P.eq;c.querySelector('[data-a="atk"]').classList.toggle("clash",tip);
   bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
  const lock=l=>btns.forEach(b=>b.disabled=l);
  // idle unless acting: play a short pose sequence, then back to the idle frame
@@ -1171,7 +1175,8 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(ehp<=0)return win();
   if(final)lock(false)}
  // a big move it warns you about: Guard it, Clash with it, or dodge it, and it's left open
- const warn=(h,t,imgs,ms=1200)=>{B.heavy=h;write(t+" (Guard or Clash!)","weak");if(imgs)play(imgs,ms);bars();lock(false)};
+ // bosses and elites don't spell it out: you read the tell yourself
+ const warn=(h,t,imgs,ms=1200)=>{B.heavy=h;write(B.quiet?t:t+" (Guard or Clash!)","weak");if(imgs)play(imgs,ms);bars();lock(false)};
  async function enemyTurn(){if(over)return;
   if(B.burn>0){B.burn--;const b=6+sv("int");ehp-=b;write(`The ${name} burns (${b}).`,"weak");bars();await wait(500);if(ehp<=0)return win()}
   if(B.meteor>0&&--B.meteor===0){write("The meteor crashes down!","crit");sfx("boom");await fx.orb(false);await hit(spellDmg(45),null,false,{spell:1,big:1});await wait(500);bars();if(ehp<=0)return win()}
@@ -1275,19 +1280,19 @@ const STORES=[
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
 // [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
 const V=n=>"village/"+n+".png",VMAP=[
- ["windmill",13,29,27],["watermill",86,25,32],["gate",50,15,42,'data-v="on"',"ONWARD","The road on"],
- ["hall",50,42,50,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",84,48,33,'data-s="misc"',"POTIONS","Apothecary"],
- ["lamp",30,52,9],["well",50,60,17],["smithy",19,65,38,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",79,65,41,'data-v="rest"',"REST","The inn"],
- ["campfire",52,77,14],["trader",23,86,37,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",77,86,37,'data-s="armor"',"ARMOR","Armor & shields"],
- ["bench",50,90,11],["sign",7,97,10,'data-v="paths"',"‹ PATHS","Other levels",[25,95]]];
+ ["windmill",9,21,15],["watermill",90,18,19],["gate",50,13,34,'data-v="on"',"ONWARD","The road on"],
+ ["hall",27,40,35,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",75,40,31,'data-s="misc"',"POTIONS","Apothecary"],
+ ["well",50,53,12],["smithy",25,63,30,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",75,63,33,'data-v="rest"',"REST","The inn"],
+ ["campfire",50,75,10],["trader",25,86,31,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",75,86,31,'data-s="armor"',"ARMOR","Armor & shields"],
+ ["sign",8,98,9,'data-v="paths"',"‹ PATHS","Other levels",[25,95]]];
 function villageMap(){const AR=362/510;
  const ground=`<svg class="vgnd" viewBox="0 0 362 510" preserveAspectRatio="none" aria-hidden="true"><defs>
   <filter id="vgr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .2  0 0 0 0 .06  0 0 0 -1.4 1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
   <radialGradient id="vpl"><stop offset="0" stop-color="#9c8058"/><stop offset=".8" stop-color="#8a6d47"/><stop offset="1" stop-color="#8a6d4700"/></radialGradient></defs>
-  <rect width="362" height="510" fill="#4a7a38"/><ellipse cx="60" cy="140" rx="90" ry="60" fill="#3f6c30"/><ellipse cx="300" cy="420" rx="90" ry="70" fill="#41702f"/><ellipse cx="200" cy="230" rx="120" ry="50" fill="#538540"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 40V300M181 300C150 380 60 420 20 505M30 336H332M60 445H302"/>
+  <rect width="362" height="510" fill="#4a7a38"/><ellipse cx="60" cy="140" rx="90" ry="60" fill="#3f6c30"/><ellipse cx="300" cy="420" rx="90" ry="70" fill="#41702f"/><ellipse cx="200" cy="270" rx="140" ry="60" fill="#538540"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 50V370C170 430 80 460 20 505M40 214H322M40 333H322M40 450H322"/>
   <use href="#vrd" stroke="#5c4428" stroke-width="27"/><use href="#vrd" stroke="#8d714a" stroke-width="21"/></g>
-  <circle cx="181" cy="300" r="52" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
+  <circle cx="181" cy="290" r="46" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
  const box=([n,cx,by,w])=>`left:${cx-w/2}%;width:${w}%;bottom:${100-by}%`;
  const labels=VMAP.filter(x=>x[4]).map(([n,cx,by,w,a,l,sm,at])=>`<button class="vl" ${a} style="left:${at?at[0]:cx}%;top:${at?at[1]:by}%"><b>${l}</b><small>${sm}</small></button>`).join("");
  const pics=VMAP.map(x=>{const [n,cx,by,w,a]=x;return a?`<button class="vb" ${a} style="${box(x)};z-index:${by|0}" aria-hidden="true" tabindex="-1"><img src="${V(n)}" alt=""></button>`:`<img class="vd" src="${V(n)}" alt="" style="${box(x)};z-index:${by|0}">`}).join("");
@@ -1348,7 +1353,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(meetShop&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
   if(meetMon){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
    // running away sends you back to where this move started: no ground gained
-   if(await fight(names[i],{...MONSTERS[names[i]]})==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
+   if(await fight(names[i],monFor(names[i]))==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await endOfPath(shade);
    if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);const ph=phase();
     await message("Victory!",`The Werewolf falls.\nDown the path, the lights of a village glow through the trees.\n\n${P.gold} G · Level ${P.lv}`,"Continue",knightArt("win"),"wincard");
