@@ -475,6 +475,9 @@ const GEAR={"Leather Vest":{slot:"armor",price:25,def:2,dodge:4,desc:"Light and 
  "Runed Shield":{slot:"shield",price:55,guard:5,fx:"runed",desc:"What you block powers your next spell."},
  "Thornwood Shield":{slot:"shield",price:50,guard:5,fx:"thorn",desc:"Guarding a Heavy blow strikes back."},
  "Ring of Vigor":{slot:"acc",price:35,hp:25,desc:"A warm iron band."},
+ "Spiked Shield":{slot:"shield",price:35,def:1,guard:5,fx:"spike",road:1,st:"def",desc:"Blocking a blow hurts them."},
+ "Grudge Stone":{slot:"acc",price:35,fx:"grudge",road:1,st:"con",desc:"Getting hurt makes you hit harder."},
+ Feather:{slot:"acc",price:30,dodge:3,fx:"feather",road:1,st:"dex",desc:"Dodging a blow leaves them open."},
  "Sage's Pendant":{slot:"acc",price:35,mp:20,spell:4,desc:"It hums when you cast."},
  "Lucky Charm":{slot:"acc",price:40,crit:8,desc:"A rabbit's foot, mostly."},
  "Blood Garnet":{slot:"acc",price:45,fx:"garnet",desc:"Out of mana? Pay with health."},
@@ -540,6 +543,8 @@ const MONSTERS={
  "Lava Hound":{hp:160,atk:20,weak:["ice"],gold:80,xp:28,elite:1,rarity:1,armor:8,lvl:"volcano",trait:"molten",tell:"molten core",idle:"volcano/lava_hound.png",intro:"volcano/lava_hound.png",attack:["volcano/lava_hound.png"],charge:["volcano/lava_hound.png"],hurt:"volcano/lava_hound.png",wt:"The lava hound's core hisses under the frost!!!!"}};
 const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:60,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
 const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
+// balance experiments, all off = the game as it is (the test bot flips these to compare)
+const TUNE={sureShop:0,wideShop:0,bestDagger:0,dodgeCurve:0,angryBoss:0,wolfFire:1};
 const BASE_ATK=10,FIRE={dmg:28,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3,LV_HP=50,LV_ATK=3;
 const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 // ---------------------------------------------------------------- levels (paths)
@@ -673,10 +678,10 @@ const worn=()=>Object.values(P.wear).filter(Boolean).map(n=>GEAR[n]);
 const gsum=k=>worn().reduce((a,g)=>a+(g[k]||0),0);
 const has=fx=>worn().some(g=>g.fx===fx);
 function recalc(){P.maxhp=100+sv("con")*6+gsum("hp");P.maxmp=50+sv("int")*4+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
-const wDmg=(n=P.eq)=>{const w=WEAPONS[n];return Math.round(BASE_ATK+w.atk+Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0))};
+const wDmg=(n=P.eq)=>{const w=WEAPONS[n];if(TUNE.bestDagger&&n==="Rusty Dagger")return Math.round(BASE_ATK+w.atk+1.5*Math.max(...STATS.map(([k])=>sv(k))));return Math.round(BASE_ATK+w.atk+Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0))};
 const spellBonus=()=>Math.round(sv("int")*2.5)+gsum("spell")+(WEAPONS[P.eq].spell||0);
 const critCh=()=>10+sv("dex")*2+gsum("crit");
-const dodgeCh=()=>sv("dex")*2+gsum("dodge");
+const dodgeCh=()=>{const x=sv("dex")*2+gsum("dodge");return TUNE.dodgeCurve?Math.round(40*x/(x+20)):x};
 const armorDef=()=>sv("def")+gsum("def");
 const guardPct=()=>Math.min(70,50+sv("def")+gsum("guard"));
 const bestOf=sc=>Object.keys(sc||{}).map(k=>k.toUpperCase()).join(" and ");
@@ -685,7 +690,7 @@ const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// every monster 
  if(m.elite)Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.25*l)),atk:m.atk+2*l,gold:m.gold+5*l,xp:m.xp+4*l});
  else Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.22*l)),atk:m.atk+Math.round(1.5*l),gold:m.gold+3*l,xp:m.xp+l});return m},
 bossFor=ph=>{const l=Math.max(0,P.lv-1),L=here(),D=L.data();// bosses grow with their clock (the moon, the egg) and with your level
- return {...D,ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
+ return {...D,...(!TUNE.wolfFire&&L.key==="forest"?{weak:D.weak.filter(x=>x!=="fire")}:{}),ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
  if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
  el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`}
@@ -823,6 +828,8 @@ const owns=(n,k)=>k==="w"?P.weapons.includes(n):k==="g"?P.gear.includes(n):k==="
 const price=(n,k)=>(k==="w"?WEAPONS:k==="g"?GEAR:k==="s"?SKILLS:POTIONS)[n].price;
 // a store: the wandering salesman, or one of the Village's five. stock = [name, kind] or ["#Header"]
 const SALESMAN=[["Sword","w"],["Longsword","w"],["Silver Sword","w"],["Hero Sword","w"],["Potion","p"],["Ether","p"]];
+// (experiment) something for every stat
+const SALESMAN_WIDE=[["Sword","w"],["Silver Sword","w"],["Thief's Pair","w"],["Oak Staff","w"],["Spiked Shield","g"],["Grudge Stone","g"],["Feather","g"],["Potion","p"]];
 function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);music("shop");let sel=null,say=o.say||"Rare wares for a brave soul…",paid=false,tab=0,flt="";
  const kind=n=>stock.find(z=>z[0]===n)[1];
  const buy=()=>{const k=kind(sel),pr=price(sel,k);if(owns(sel,k)||P.gold<pr)return;P.gold-=pr;paid=true;sfx("coin");
@@ -833,7 +840,7 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return n
  // "@Name" markers make tabs; the items after a marker belong to that tab. No markers = one plain list.
  const groups=[];stock.forEach(z=>{if(z[0][0]==="@")groups.push({name:z[0].slice(1),items:[]});else{if(!groups.length)groups.push({name:"",items:[]});groups[groups.length-1].items.push(z)}});
  const cur=()=>groups[Math.max(0,Math.min(tab,groups.length-1))];
- const bubs=(n,k)=>k==="s"?[SKILLS[n].st]:k==="w"?Object.keys(WEAPONS[n].sc||{}):[];
+ const bubs=(n,k)=>k==="s"?[SKILLS[n].st]:k==="w"?Object.keys(WEAPONS[n].sc||{}):k==="g"&&GEAR[n].st?[GEAR[n].st]:[];
  // how well a ware suits this knight: a weapon by the damage it would really do, a skill by its stat
  const fit=([n,k])=>k==="w"?wDmg(n)+(WEAPONS[n].spell||0)*(sv("int")>2?1:0):k==="s"?sv(SKILLS[n].st):0;
  const top=Object.keys(STATN).reduce((a,b)=>P.st[b]>P.st[a]?b:a);
@@ -1239,7 +1246,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name);
  const write=(t,cls="")=>{const e=document.createElement("div");e.className=cls;e.textContent=t;log.append(e);log.scrollTop=log.scrollHeight};
  const usable=n=>{const x=SKILLS[n];if(!x||x.once&&B.once[n]||B.cd[n]&&B.turn+1<B.cd[n])return false;return !x.mp||P.mp>=x.mp||has("garnet")&&P.hp>x.mp*2};
- const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");
+ const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");c.dataset.heavy=B.heavy?1:"";c.dataset.weak=(E.weak||[]).join(" ");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
   const sk=c.querySelector("#skls"),eq=P.slots.filter(Boolean);if(sk)sk.textContent=eq.length?`${eq.filter(usable).length} of ${eq.length} ready`:"None equipped";
   
@@ -1276,7 +1283,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   return fx.enemyHit(dmg,{kind:o.spell?"spell":"sword",weak,crit,big:o.big||crit,dir:o.dir||1})}
  // a weapon swing: your weapon's hits (twice for paired weapons), plus whatever is boosting them
  async function swing(mult=1,o={}){const w=WEAPONS[P.eq],n=w.hits||1;B.cloak=false;
-  let base=(wDmg()+(w.wolf?Math.min(20,B.turn*2):0))*B.cry*B.tonic*(B.blade==="dark"?1.4:1)*mult;
+  let base=(wDmg()+(B.grudge||0)+(w.wolf?Math.min(20,B.turn*2):0))*B.cry*B.tonic*(B.blade==="dark"?1.4:1)*mult;
   if(B.charge){base+=B.charge;write(`The stored charge crackles loose (+${B.charge})!`,"crit");B.charge=0}
   for(let i=0;i<n&&ehp>0;i++){if(i)await wait(140);const dir=i%2?-1:1;
    if(!o.sure&&r100()<=8){await fx.slash(dir,false,true);write("You miss!","bad");continue}
@@ -1335,15 +1342,19 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const act=()=>{guarding=false;B.counter=B.rock=B.dguard=B.iguard=B.fguard=false;B.turn++;if(B.blade&&B.turn>=B.bladeUntil){B.blade=null;write("Your weapon's power fades.")}};
  async function afterPlayer(){await wait(700);bars();if(ehp<=0)return win();await wait(400);enemyTurn()}
  async function strike(bonus,imgs,text,miss=25,final=true,heavy=false){if(over)return;
-  const step=B.dodge;B.dodge=false;const mc=miss+dodgeCh()+B.brew+(B.cloak?35:0)+(B.blind?50:0);B.blind=false;
+  const step=B.dodge;B.dodge=false;
+  // a boss fight that drags on: the boss grows angrier (hits harder, harder to dodge)
+  const rage=TUNE.angryBoss&&isBoss?Math.max(0,B.turn-8):0;if(rage===1)write(`The ${name} grows furious. This can't go on much longer!`,"weak");
+  const mc=Math.max(0,miss+Math.round(dodgeCh()*(TUNE.dodgeCurve&&isBoss?2/3:1))+B.brew+(B.cloak?35:0)+(B.blind?50:0)-4*rage);B.blind=false;
   const missed=step||r100()<=mc;let back=0;
   await fx.windup();
   if(imgs)play(imgs,900);
   await fx.lunge();
   if(missed){fx.whiff();write(step?"You vanish in a blur. The blow cuts only air!":`The ${name} attacks… and misses!`);
    if(heavy||step){B.open=true;write(`The ${name} is left open!`,"crit")}
+   else if(has("feather")){B.open=true;write(`Light as a feather. The ${name} is left open!`,"crit")}
    if(B.turn<B.statUntil){B.charge+=8;write("Static builds up.")}}
-  else{let dmg=Math.round((E.atk+bonus+rint(-2,3))*B.weak);if(B.weak<1)write("The blow comes in weakened.","crit");B.weak=1;
+  else{let dmg=Math.round((E.atk+bonus+3*rage+rint(-2,3))*B.weak);if(B.weak<1)write("The blow comes in weakened.","crit");B.weak=1;
    if(B.clash&&heavy){dmg=Math.round(dmg*.6);write("Your clash softens the blow.","crit")}
    if(B.reck){dmg=Math.round(dmg*1.25);write("You're caught off balance!","bad")}
    const raw=dmg;
@@ -1351,6 +1362,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
     if(heavy){B.open=true;write(`You turn the heavy blow aside. The ${name} is left open!`,"crit");if(has("thorn"))back+=Math.round(raw*.5)}
     if(has("runed")&&bl){B.boost+=bl;write("Your Runed Shield glows. Your next spell will hit harder.","crit")}
     if(B.counter)back+=Math.round(raw*.6);
+    if(has("spike"))back+=Math.round(raw*.4);
     if(B.fguard){B.burn=Math.max(B.burn,2);write(`Your guard burns the ${name}!`,"crit")}
     if(B.iguard){B.weak=.6;write("Frost clings to it. Its next blow will be weaker.","crit")}
     if(B.dguard&&bl){const h=Math.max(1,Math.round(bl*.5));P.hp=Math.min(P.maxhp,P.hp+h);write(`The shadows feed you ${h} HP.`,"crit")}
@@ -1360,6 +1372,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    if(B.mshield){B.mshield=false;const ab=Math.round(dmg*.7);dmg-=ab;P.mp=Math.min(P.maxmp,P.mp+ab);B.boost+=ab;write(`Your Magic Shield soaks up ${ab} and turns it into mana.`,"crit")}
    dmg=Math.max(1,Math.round(dmg*B.stance*(B.turn<B.skinUntil?.6:1)*B.draught));
    P.hp-=dmg;write((text||"The {n} hits you for {d}!").replace("{n}",name).replace("{d}",dmg),"bad");bars();await fx.contact(dmg,bonus>0);
+   if(has("grudge")&&P.hp>0&&(B.grudge||0)<40){B.grudge=Math.min(40,(B.grudge||0)+3+Math.round(sv("con")/2));write(`Your Grudge Stone burns. Your hits grow stronger (+${B.grudge}).`,"crit")}
    if(B.turn<B.fshieldUntil&&P.hp>0){B.burn=Math.max(B.burn,2);write(`Your Fire Shield burns the ${name}!`,"crit")}}
   B.clash=false;B.reck=false;
   await fx.recoil();
@@ -1511,7 +1524,8 @@ let lastUp=0;
 async function fight(name,E,isBoss){lastUp=0;const r=await battle(name,E,isBoss);refresh();
  if(r==="win"&&lastUp){sfx("fanfare");await message("Level Up!",`You reached level ${P.lv}.\nYour wounds close, and you have ${P.pts} point${P.pts>1?"s":""} to spend.`,"Spend points",knightArt("win"),"wincard");await character()}
  if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(!(isBoss&&r==="win"))music("path");return r}
-function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
+let shopMet=false;
+function reset(full){if(full)newPlayer();shopMet=false;P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
 // ---------------------------------------------------------------- the Village
 // a rest stop between paths: five stores, a campfire, and your knight's stats and skills
 const CORE=["Crushing Blow","Finisher","War Cry","Shadowstep","Flurry","Vital Strike","Meteor","Magic Shield","Icicle","Blood Strike","Second Wind","Payback","Iron Stance","Counter","Shield Bash"];
@@ -1519,8 +1533,8 @@ const STORES=[
  {id:"misc",name:"MISC",tag:"Potions & buffs",say:"Tonics, draughts, and something for the road.",stock:()=>[["@Potions"],...Object.keys(POTIONS).filter(n=>!POTIONS[n].buff).map(n=>[n,"p"]),["@Buffs"],...Object.keys(POTIONS).filter(n=>POTIONS[n].buff).map(n=>[n,"p"])]},
  {id:"weapons",name:"WEAPONS",tag:"Blades, bows, staffs",say:"Pick one up. See how it sits in your hand.",stock:()=>{const B=["Sword","Longsword","Silver Sword","Hero Sword"];return [["@Basics"],...B.map(n=>[n,"w"]),["@Special"],...Object.keys(WEAPONS).filter(n=>WEAPONS[n].price&&!WEAPONS[n].road&&!B.includes(n)).map(n=>[n,"w"])]}},
  {id:"skills",name:"SKILLS",tag:"Skills & spells",say:"Anyone can learn anything here. Some just come easier.",stock:()=>[["@Basics"],...CORE.map(n=>[n,"s"]),["@Advanced"],...Object.keys(SKILLS).filter(n=>!CORE.includes(n)&&n!=="Fireball").map(n=>[n,"s"])]},
- {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>[["@Armor"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="armor").map(n=>[n,"g"]),["@Shields"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="shield").map(n=>[n,"g"])]},
- {id:"acc",name:"ACCESSORIES",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare).map(n=>[n,"g"])}];
+ {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>[["@Armor"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="armor").map(n=>[n,"g"]),["@Shields"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="shield"&&!GEAR[n].road).map(n=>[n,"g"])]},
+ {id:"acc",name:"ACCESSORIES",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare&&!GEAR[n].road).map(n=>[n,"g"])}];
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
 // [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
 const V=n=>"village/"+n+".png",VMAP=[
@@ -1600,11 +1614,12 @@ async function endOfPath(shade){const L=here(),text=L.endText(phase());
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
  try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();
   // roll the stretch ahead first, so cinematic mode can show what's coming (same odds as before)
-  const now=Math.min(1,dist/PATH),meetShop=r100()<=sh,meetMon=r100()<=enc,newPhase=phase()>old;
+  const now=Math.min(1,dist/PATH),meetShop=r100()<=sh||(TUNE.sureShop&&!shopMet&&now>=.5),meetMon=r100()<=enc,newPhase=phase()>old;
   const L=here(),phaseMsg=async()=>{if(!newPhase)return;if(OPT.fig)await hopWolf();if(phase()===4&&L.key==="forest")howl("power");await message(L.clockTitle,L.clockText,"Continue",phaseArt(phase()))};
   if(OPT.cine){await phaseMsg();await cinematic(n,was,now,meetShop?"shop":meetMon||dist>=PATH?"monster":"none");walk.on=false;drawTrack(phase())}
   else{await walkTo(was,now);await phaseMsg()}
-  if(meetShop&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop(here().salesman?{stock:here().salesman,say:here().salesSay}:{});
+  if(meetShop)shopMet=true;
+  if(meetShop&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop(here().salesman?{stock:here().salesman,say:here().salesSay}:TUNE.wideShop?{stock:SALESMAN_WIDE}:{});
   if(meetMon){const pick=k=>Object.keys(MONSTERS).filter(m=>(MONSTERS[m].lvl||"forest")===k),names=pick(L.key).length?pick(L.key):pick("forest"),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
    // running away sends you back to where this move started: no ground gained
    if(await fight(names[i],monFor(names[i]))==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
