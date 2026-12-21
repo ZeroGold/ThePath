@@ -156,6 +156,15 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .s-boss .fl{background:radial-gradient(46% 34% at 50% 52%,#a070ff28,transparent 75%),linear-gradient(#1d1830,#140f26 30%,#0a0716 90%)}
 .s-boss .mi{--m:#c49aff2a;--m2:#e0c8ff18}
 .s-boss .pr{filter:brightness(.42) saturate(1.2) hue-rotate(12deg)}
+.scn.volc .gl{background:radial-gradient(60% 100% at 50% 100%,#ff6a2a59,transparent 75%)}
+.scn.volc .mt{background:none;filter:brightness(.8) saturate(1.1)}
+.scn.volc .vb{position:absolute;left:-4%;width:108%;height:100%;object-fit:cover;object-position:50% 100%;max-width:none}
+.scn.volc .fr{background:none;filter:brightness(.7) saturate(1.2)}
+.scn.volc .fl{background:radial-gradient(46% 34% at 50% 52%,#ff6a2a30,transparent 75%),linear-gradient(#2a0c08,#1a0604 30%,#0a0202 90%)}
+.scn.volc .mi{--m:#ff7a3a1c;--m2:#ffb08a12}
+.scn.volc .pr{filter:brightness(.55) saturate(1.2)}
+.scn.volc.s-elite .pr{filter:brightness(.42) saturate(1.6)}
+.scn.volc .mn{top:4%}
 .bplate{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-width:420px;width:82%}
 .bplate::before,.bplate::after,.bpanel::before,.bpanel::after{display:none}
 .bplate .nm{display:flex;align-items:center;gap:10px}.bplate .nm b{font:700 clamp(22px,6.5vw,30px) Cinzel,serif;letter-spacing:.04em}
@@ -365,7 +374,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 #track .cl{animation:cloud var(--d) linear infinite;animation-delay:var(--o)}@keyframes cloud{from{transform:translateX(-140px)}to{transform:translateX(660px)}}
 #track .tw{animation:tw 3.2s ease-in-out infinite}@keyframes tw{50%{opacity:.08}}
 #track .flick{animation:flick 1.6s ease-in-out infinite}@keyframes flick{50%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick{animation:none}}
+#track .vem{animation:vrise 6s linear infinite}@keyframes vrise{from{transform:translateY(12px);opacity:0}25%{opacity:.9}to{transform:translateY(-130px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick,#track .vem{animation:none}}
 
 /* DEV: level tile, character sheet, skill list, stores, village */
 .stats button.stat{font:inherit;color:inherit;background:linear-gradient(#121a33ee,#0b1022ee);min-height:0;padding:8px 4px;letter-spacing:0;position:relative}
@@ -516,6 +526,7 @@ const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 const VOL=n=>"volcano/"+n+".png";
 // [volcano: assets] every volcano picture, loaded when you first set out for the volcano
 const VOLC_ASSETS=[];
+VOLC_ASSETS.push(...["volcano_far","volcano_lava","ground_strip","egg","arch","pillar_a","pillar_b","rock_a","rock_b","rock_c","dead_tree","signpost","lantern_post","campfire","tent","grave","skull","grass_a","grass_b"].map(VOL));
 // [dragon: data] the Dragon (placeholder until her fight is written)
 const DRAGON={hp:480,atk:22,weak:["ice"],gold:150,xp:120,kind:"dragon",idle:VOL("dragon_idle"),intro:VOL("dragon_roar"),slash:[VOL("dragon_roar")],enrage:8,
  wt:{ice:"Frost bites into her scales! The Dragon shrieks!!!!"}};
@@ -533,6 +544,57 @@ const LVL={
   fall:"THE DRAGON FALLS",win:"The Dragon falls.\nThe mountain goes quiet, and the road leads back down to the village.",rewards:ph=>dragonRewards(ph),wins:()=>P.dwins||0}};
 const here=()=>(P&&LVL[P.place])||LVL.forest;
 // [volcano: scenery] the volcano's path strip, battle backdrops and egg clock (LVL.volcano.track / scenery / drawClock)
+Object.assign(LVL.volcano,{
+ // the path strip: same ids as the forest strip (kn, knBody, knSh, knImg, stones, wolfHop, danger, dangerW, eggHalo, eggImg)
+ track(){
+  const prop=(n,x,w,h,dy=0)=>`<image href="${VOL(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`;
+  const cloud=(w,o)=>`<g opacity="${o}"><ellipse cx="0" cy="0" rx="${w*.5}" ry="${w*.09}" fill="#3a1410"/><ellipse cx="${-w*.12}" cy="${-w*.06}" rx="${w*.22}" ry="${w*.08}" fill="#4a1c14"/><ellipse cx="${w*.14}" cy="${-w*.04}" rx="${w*.18}" ry="${w*.07}" fill="#55211a"/></g>`;
+  let embers="";for(let i=0;i<18;i++){const x=(i*71+23)%520,y=-170+(i*47)%330,rr=i%4?1.2:1.8;embers+=`<circle class="vem" cx="${x}" cy="${y}" r="${rr}" fill="#ffb347" style="animation-delay:-${(i%7)*.8}s;animation-duration:${4+i%4}s"/>`}
+  const EW=94,EH=74,EX=WOLF.x+(WOLF.w-EW)/2,EC=EX+EW/2;
+  $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fireG"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="#ff2a2a" stop-opacity="1"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="eggG"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
+  <linearGradient id="vskyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0204"/><stop offset=".7" stop-color="#1e0609"/><stop offset="1" stop-color="#5a1a12"/></linearGradient>
+ </defs>
+ <rect y="-900" width="520" height="910" fill="url(#vskyG)"/>
+ <image href="${VOL("volcano_far")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none"/>
+ <g id="moonG"><circle r="22" fill="url(#dangerC)"/></g>
+ <g id="clouds"><g class="cl" style="--d:110s;--o:-30s"><g transform="translate(0 6)">${cloud(150,.55)}</g></g><g class="cl" style="--d:150s;--o:-85s"><g transform="translate(0 44)">${cloud(200,.4)}</g></g></g>
+ <g>${embers}</g>
+ <rect id="danger" width="520" height="240" fill="url(#dangerG)"/>
+ ${prop("rock_c",118,52,32)}${prop("dead_tree",176,56,54,-6)}${prop("pillar_b",262,30,52,-6)}${prop("rock_b",300,36,20,-4)}
+ ${prop("arch",346,174,128,-4)}
+ <circle id="dangerW" cx="${EC}" cy="${GY-30}" r="40" fill="url(#dangerC)"/>
+ <image href="${VOL("volcano_lava")}" x="-20" y="${GY-64}" width="560" height="124" preserveAspectRatio="xMidYMid slice"/>
+ <image href="${VOL("ground_strip")}" x="-20" y="${GY-8}" width="459" height="132"/><image href="${VOL("ground_strip")}" x="439" y="${GY-8}" width="459" height="132"/>
+ <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
+ <circle id="eggHalo" cx="${EC}" cy="${GY-30}" r="30" fill="url(#eggG)" opacity=".25"/>
+ <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-EH})"><g class="fbase"><ellipse cx="${EW/2}" cy="${EH+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${EW/2}" cy="${EH+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="eggImg" filter="url(#shadowW)" href="${VOL("egg")}" width="${EW}" height="${EH}"/></g></g>
+ ${prop("lantern_post",2,40,60)}${prop("campfire",36,36,34)}${prop("signpost",100,30,51)}
+ ${prop("rock_a",136,56,38)}${prop("grass_a",196,24,30)}${prop("pillar_a",214,50,60)}${prop("skull",270,22,23)}${prop("grave",298,24,51)}${prop("grass_b",322,24,29)}
+ <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>
+ ${prop("grass_b",-8,40,48)}${prop("rock_b",472,50,28)}`;
+ },
+ // the egg heats up: ph 0 (Cold) .. 4 (Hatching)
+ drawClock(ph){const f=ph/4;
+  $("eggHalo").setAttribute("r",(30+26*f).toFixed(1));$("eggHalo").setAttribute("opacity",(.25+.75*f).toFixed(2));
+  $("danger").setAttribute("opacity",(.1+.3*f).toFixed(2));$("dangerW").setAttribute("opacity",(.4+.6*f).toFixed(2));$("dangerW").setAttribute("r",30+20*f);
+  $("eggImg").setAttribute("opacity",(.8+.2*f).toFixed(2))},
+ // battle backdrops: volcano pictures only, the egg in the sky
+ scenery(th){const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
+  const pr=(n,st)=>`<img class="pr" src="${VOL(n)}" style="${st}" alt="">`;
+  const motes=(n,k,lo,hi)=>Array.from({length:n},()=>`<i class="mo ${k}" style="left:${r(3,97).toFixed(1)}%;bottom:calc(var(--hz) + ${r(lo,hi)|0}px);animation-duration:${r(5,9).toFixed(1)}s;animation-delay:${(-r(0,9)).toFixed(1)}s"></i>`).join("");
+  const egg=th==="elite"?"":`<div class="mn${ph===4?" full":""}">${eggSvg(ph,60)}</div>`;
+  const props={
+   night:pr("rock_a","left:-8%;bottom:calc(var(--hz) - 14px);height:13%")+pr("pillar_a","right:3%;bottom:calc(var(--hz) - 16px);height:42%")+motes(9,"em",-50,120),
+   elite:pr("pillar_b","left:1%;bottom:calc(var(--hz) - 16px);height:44%")+pr("pillar_a","right:-2%;bottom:calc(var(--hz) - 16px);height:36%")+motes(12,"em",-70,20),
+   boss:pr("pillar_b","left:-5%;bottom:calc(var(--hz) - 16px);height:38%")+pr("arch","right:-16%;bottom:calc(var(--hz) - 18px);height:50%")+motes(12,"em",-70,60),
+   shop:pr("tent","left:6%;bottom:calc(var(--hz) - 8px);height:20%")+pr("campfire","right:10%;bottom:calc(var(--hz) - 6px);height:12%")+motes(7,"em",-20,120)}[th];
+  return `<div class="scn s-${th} volc">${egg}<i class="gl"></i><i class="mt"><img class="vb" src="${VOL("volcano_far")}" alt=""></i>${th==="elite"?"":`<i class="fr"><img class="vb" src="${VOL("volcano_lava")}" alt=""></i>`}<i class="fl"></i><i class="mi"></i>${props}</div>`}});
 // [dragon: rewards] what beating the Dragon gives (placeholder)
 async function dragonRewards(ph){P.dwins=(P.dwins||0)+1;refresh()}
 const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
