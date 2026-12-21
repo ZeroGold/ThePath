@@ -447,7 +447,13 @@ const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,sc:{str:1,dex:1},desc:"Bett
  Moonhowl:{atk:12,el:null,sc:{str:2,dex:2},wolf:1,rare:1,desc:"A Wolf bow."},
  Moonlight:{atk:4,el:null,sc:{int:1.5},spell:14,wolf:1,rare:1,desc:"A Wolf staff."},
  "Full Moon":{atk:12,el:"iron",sc:{def:3},wolf:1,rare:1,desc:"A Wolf hammer."},
- Feral:{atk:8,el:null,sc:{con:3},wolf:1,rare:1,desc:"Wolf claws."}};
+ Feral:{atk:8,el:null,sc:{con:3},wolf:1,rare:1,desc:"Wolf claws."},
+ // Dragon weapons: rare drops from the Dragon. They all burn.
+ Dragonfang:{atk:18,el:"fire",sc:{str:2.5},dragon:1,rare:1,desc:"A fang as long as your arm, still hot."},
+ "Ember Twins":{atk:6,el:"fire",sc:{dex:2.5},hits:2,dragon:1,rare:1,desc:"Twin claws. Each cut leaves a burn."},
+ "Cinder Staff":{atk:4,el:"fire",sc:{int:1.5},spell:14,dragon:1,rare:1,desc:"Charred wood. Spells burn hotter."},
+ "Ashen Maul":{atk:14,el:"fire",sc:{def:3},dragon:1,rare:1,desc:"A hammer forged in the egg's heat."},
+ Emberclaw:{atk:9,el:"fire",sc:{con:3},dragon:1,rare:1,desc:"Dragon claws. They never cool."}};
 // armor, shields and accessories
 const GEAR={"Leather Vest":{slot:"armor",price:25,def:2,dodge:4,desc:"Light and quiet."},
  Chainmail:{slot:"armor",price:50,def:5,dodge:-4,desc:"Heavy rings of steel."},
@@ -459,7 +465,8 @@ const GEAR={"Leather Vest":{slot:"armor",price:25,def:2,dodge:4,desc:"Light and 
  "Sage's Pendant":{slot:"acc",price:35,mp:20,spell:4,desc:"It hums when you cast."},
  "Lucky Charm":{slot:"acc",price:40,crit:8,desc:"A rabbit's foot, mostly."},
  "Blood Garnet":{slot:"acc",price:45,fx:"garnet",desc:"Out of mana? Pay with health."},
- "Werewolf Fang":{slot:"acc",rare:1,fx:"fang",desc:"Crits heal you."}};
+ "Werewolf Fang":{slot:"acc",rare:1,fx:"fang",desc:"Crits heal you."},
+ "Dragon Scale":{slot:"acc",rare:1,hp:30,def:2,desc:"Warm to the touch, and tough as iron."}};
 // potions and buffs. In a fight you get a few flasks, shared between them, and drinking takes your turn.
 const POTIONS={Potion:{hp:40,price:15,desc:"Restores 40 HP."},Ether:{mp:30,price:15,desc:"Restores 30 MP."},
  "Hi-Potion":{hp:90,price:35,desc:"Restores 90 HP."},
@@ -530,12 +537,13 @@ const VOL=n=>"volcano/"+n+".png";
 const VOLC_ASSETS=[];
 VOLC_ASSETS.push(VOL("imp"),VOL("bat"),VOL("magma_slime"),VOL("cultist_0"),VOL("cultist_1"),VOL("cultist_2"),VOL("cultist_3"),VOL("lava_hound"));
 VOLC_ASSETS.push(...["sky_red","volcano_far","volcano_lava","ground_strip","egg","arch","pillar_a","pillar_b","rock_a","rock_b","rock_c","dead_tree","signpost","lantern_post","campfire","tent","grave","skull","grass_a","grass_b"].map(VOL));
-// [dragon: data] the Dragon (placeholder until her fight is written)
-const DRAGON={hp:480,atk:22,weak:["ice"],gold:150,xp:120,kind:"dragon",idle:VOL("dragon_idle"),intro:VOL("dragon_roar"),slash:[VOL("dragon_roar")],enrage:8,
+VOLC_ASSETS.push(VOL("dragon_folded"),VOL("dragon_idle"),VOL("dragon_roar"),VOL("dragon_breath"),VOL("egg"));
+// [dragon: data] the Dragon: ground claws, roars that grow her stronger, flight, fire breath, and the egg's heal
+const DRAGON={hp:480,atk:22,weak:["ice"],gold:150,xp:120,kind:"dragon",folded:VOL("dragon_folded"),idle:VOL("dragon_idle"),intro:VOL("dragon_roar"),breath:VOL("dragon_breath"),attack:[VOL("dragon_idle")],slash:[VOL("dragon_roar")],enrage:8,
  wt:{ice:"Frost bites into her scales! The Dragon shrieks!!!!"}};
 const EGG=["Cold","Warm","Glowing","Cracking","Hatching"];
 // [dragon: egg icon] the egg as the volcano's clock (placeholder)
-function eggSvg(ph,size){const f=ph/4,g=`hsl(${30-10*f} 100% ${45+15*f}%)`;return `<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="2" rx="${10+8*f}" ry="${12+8*f}" fill="${g}" opacity="${(.15+.5*f).toFixed(2)}"/><path d="M0-17C9-17 13-4 13 5 13 13 7 18 0 18-7 18-13 13-13 5-13-4-9-17 0-17Z" fill="#3a2a2a" stroke="${g}" stroke-width="${(1+2*f).toFixed(1)}"/>${ph>=3?`<path d="M-6-4l4 4 2-5 4 6" fill="none" stroke="${g}" stroke-width="1.6"/>`:""}</svg>`}
+function eggSvg(ph,size){const f=ph/4,g=`hsl(${30-10*f} 100% ${45+15*f}%)`;return `<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="2" rx="${10+8*f}" ry="${12+8*f}" fill="${g}" opacity="${(.15+.5*f).toFixed(2)}"/><image href="${VOL("egg")}" x="-13" y="-17" width="26" height="36" style="filter:drop-shadow(0 0 ${(2+4*f).toFixed(1)}px ${g})"/>${ph>=3?`<path d="M-6-4l4 4 2-5 4 6" fill="none" stroke="${g}" stroke-width="1.6"/>`:""}</svg>`}
 const LVL={
  forest:{key:"forest",n:1,name:"The Moonlit Forest",boss:"Werewolf",data:()=>BOSS,phHP:30,phATK:3,eyes:()=>EYES0,
   clock:PHASES,clockSvg:(ph,s)=>moonSvg(ph,s),clockMax:"The moon is full!",clockNext:"New phase in",clockTitle:"A New Phase",clockText:"A howl echoes down the path.\nThe Werewolf grows stronger…",
@@ -602,7 +610,20 @@ Object.assign(LVL.volcano,{
    shop:pr("tent","left:6%;bottom:calc(var(--hz) - 8px);height:20%")+pr("campfire","right:10%;bottom:calc(var(--hz) - 6px);height:12%")+motes(7,"em",-20,120)}[th];
   return `<div class="scn s-${th} volc">${egg}<i class="gl"></i><i class="mt"><img class="vb" src="${VOL("volcano_far")}" alt=""></i>${th==="elite"?"":`<i class="fr"><img class="vb" src="${VOL("volcano_lava")}" alt=""></i>`}<i class="fl"></i><i class="mi"></i>${props}</div>`}});
 // [dragon: rewards] what beating the Dragon gives (placeholder)
-async function dragonRewards(ph){P.dwins=(P.dwins||0)+1;refresh()}
+// the Dragon's rare drops: one per stat, never repeated; the best stat picks which one you get
+const DRAGONDROP={str:"Dragonfang",dex:"Ember Twins",int:"Cinder Staff",def:"Ashen Maul",con:"Emberclaw"};
+async function dragonRewards(ph){
+ if(!P.gear.includes("Dragon Scale")){P.gear.push("Dragon Scale");refresh();
+  await message("A Trophy","You pry a scale from the fallen Dragon. It is still warm.\n\nDragon Scale (accessory): tough as iron, and a little more life.","Take it",`<div class="art knart"><img src="${VOL("dragon_idle")}" alt=""></div>`)}
+ const left=Object.values(DRAGONDROP).filter(n=>!P.weapons.includes(n));
+ if(left.length){if(r100()<=Math.min(90,15+10*ph+15*(P.dpity||0))){
+   const order=STATS.map(([k])=>k).sort((a,b)=>P.st[b]-P.st[a]);
+   let pick=DRAGONDROP[order[0]];
+   if(!left.includes(pick))pick=left[Math.floor(Math.random()*left.length)];
+   P.weapons.push(pick);P.dpity=0;refresh();sfx("fanfare");
+   await message("Rare Drop!",`Something still glows in the ash.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}.`,"Take it",knightArt("win"),"wincard")}
+  else P.dpity=(P.dpity||0)+1}
+ P.dwins=(P.dwins||0)+1;refresh()}
 const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
 const r100=()=>Math.floor(Math.random()*100)+1,rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -645,7 +666,7 @@ const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
 const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// elites grow with your level; everyday monsters stay as they are
  if(m.elite)Object.assign(m,{lv:P.lv,hp:m.hp+16*l,atk:m.atk+Math.round(1.5*l),gold:m.gold+5*l,xp:m.xp+4*l});return m},
 bossFor=ph=>{const l=Math.max(0,P.lv-1),L=here(),D=L.data();// bosses grow with their clock (the moon, the egg) and with your level
- return {...D,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
+ return {...D,ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
  if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
  el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`}
@@ -1294,6 +1315,16 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(B.meteor>0&&--B.meteor===0){write("The meteor crashes down!","crit");sfx("boom");await fx.orb(false);await hit(spellDmg(45),null,false,{spell:1,big:1});await wait(500);bars();if(ehp<=0)return win()}
   if(B.frozen){B.frozen=false;write(`The ${name} is frozen solid and can't move!`,"crit");await wait(600);return lock(false)}
   // [dragon: turn] (her moves go here)
+  if(E.kind==="dragon"){eturns++;
+   if(B.heavy){const h=B.heavy;B.heavy=null;bars();return strike(h.bonus,h.imgs,h.text,h.miss,true,true)}
+   // the egg: once, when she first drops to 30% (only if the egg is cracking or hatching)
+   if(E.ph>=3&&!B.degg&&ehp<=E.hp*.3){B.degg=true;const h=Math.round(E.hp*.15);ehp=Math.min(E.hp,ehp+h);write(`She draws fire from the egg, and her wounds knit closed! (+${h} HP)`,"crit");play([E.idle],1000);bars();await wait(900);return lock(false)}
+   // at half HP she takes to the sky
+   if(!B.dfly&&ehp<=E.hp/2){B.dfly=true;write("The Dragon takes to the sky!","weak");play([E.idle],1100);bars();await wait(800)}
+   if(B.dfly){if(eturns%3===0)return warn({bonus:16,imgs:[E.breath],text:"FIRE BREATH! The flames engulf you for {d}!",miss:10},"She draws in a breath, her chest blazing… a fire breath is coming!",[E.breath],1200);return strike(0,E.attack)}
+   // on the ground: every 4th turn she roars and grows stronger
+   if(eturns%4===0){E={...E,atk:E.atk+3};write("The Dragon roars, and her fury grows!","weak");play([E.intro],1200);bars();await wait(700);return lock(false)}
+   return strike(0,E.attack)}
   if(isBoss&&!E.kind&&!enraged&&ehp<=E.hp/2){enraged=true;E={...E,atk:E.atk+E.enrage};write("The Werewolf's eyes burn red. It transforms into a frenzy!","weak");howl("transform");play(E.intro,1500)}
   eturns++;
   if(B.heavy){const h=B.heavy;B.heavy=null;bars();return strike(h.bonus,h.imgs,h.text,h.miss,true,true)}
@@ -1327,6 +1358,40 @@ function battle(name,E,isBoss){return new Promise(done=>{
  if(preBuffs.length)sfx("heal");for(const n of preBuffs){const k=POTIONS[n].buff;B[k]=k==="tonic"?1.3:k==="draught"?.7:15;B.flasks--;write(BUFF_MSG[k])}preBuffs=[];bars();
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
  // [dragon: intro] (her own intro goes here, before the Werewolf's)
+ // her intro: a ridge in the dark, her wings folded around one glowing eye, the heat gathering, the wings spread, the roar and the eruption
+ if(E.kind==="dragon"){lock(true);const bi=document.createElement("div");bi.className="bintro";
+ bi.innerHTML=`<div class="bbg">${stars()}${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>Deep in the mountain,<br>something stirs…</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">THE DRAGON</b><span>Queen of the Mountain</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
+ const em=bi.querySelector("em"),im=bi.querySelector(":scope>img"),bn=bi.querySelector(".banner"),dark=bi.querySelector(".bdark");
+ const flashD=(col,o)=>{const fl=$("flash");fl.style.transition="none";fl.style.background=col;fl.style.opacity=RM?o*.4:o;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .35s ease-out";fl.style.opacity=0}))};
+ const quake=(amp,ms)=>{if(RM)return;bi.style.scale="1.06";tween(ms,k=>{const a=amp*Math.pow(1-k,1.4);bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`;bi.style.rotate=`${((Math.random()-.5)*a*.08).toFixed(2)}deg`}).then(()=>{bi.style.translate=bi.style.rotate=bi.style.scale=""})};
+ const rings=()=>{if(RM)return;const r=im.getBoundingClientRect(),o=bi.getBoundingClientRect();for(let i=0;i<3;i++){const g=document.createElement("i");g.className="bring";g.style.left=(r.left-o.left+r.width*.63)+"px";g.style.top=(r.top-o.top+r.height*.1)+"px";g.style.animationDelay=i*.16+"s";bi.append(g);setTimeout(()=>g.remove(),1400)}};
+ const rocks=()=>{if(RM)return;for(let i=0;i<28;i++){const d=document.createElement("i"),z=2+Math.random()*5|0;d.className="bdeb";d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--r:${Math.random()*720-360}deg;animation-duration:${.9+Math.random()*1.1}s;animation-delay:${Math.random()*1.2}s`;bi.append(d);setTimeout(()=>d.remove(),2600)}};
+ const HOT="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #ff7a1a)";
+ let skipped=false,skipNow;const skipP=new Promise(r=>skipNow=r);const W8=async ms=>{await Promise.race([wait(ms),skipP]);if(skipped)throw"skip"};
+ const onTap=e=>{e.preventDefault();skipped=true;skipNow()};
+ (async()=>{try{
+  im.src=E.folded;await wait(80);em.style.opacity=1;sfx("rumble",{vol:.45});
+  bi.addEventListener("pointerdown",onTap);await W8(1800);
+  // 1. wings folded around her, one eye glowing
+  em.style.opacity=0;im.style.opacity=1;im.style.filter="brightness(.5) drop-shadow(0 0 6px #ff5a1a)";sfx("growl",{vol:.5});quake(3,900);await W8(1100);
+  // 2. lightning shows her
+  flashD("#ffb070",.7);sfx("thunder",{vol:.6});quake(6,380);im.style.filter=HOT;dark.style.transition="opacity 1.4s";dark.style.opacity=.5;await W8(900);
+  // 3. she gathers heat
+  sfx("charge",{vol:.55});sfx("rumble",{vol:.6,at:.3});im.style.transition="filter 2.4s ease-in,transform 2.4s ease-in";im.style.transform="translateY(3%) scale(1.03,.95)";
+  im.style.filter="brightness(1.3) drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px #ff7a1a) drop-shadow(0 0 40px #ff3a00)";quake(4,2400);await W8(2400);
+  // 4. a pause
+  dark.style.transition="opacity .25s";dark.style.opacity=.93;im.style.transition="filter .25s";im.style.filter="brightness(.35) drop-shadow(0 0 2px #ff5a1a)";await W8(450);sfx("heart",{vol:.7});await W8(650);
+  // 5. her wings spread
+  im.style.transition="";im.src=E.idle;im.style.filter=HOT;dark.style.opacity=.2;sfx("whoosh");flashD("#ff9a40",.5);await W8(700);
+  // 6. the roar; the volcano erupts
+  im.src=E.intro;im.style.filter=HOT;sfx("roar",{vol:.55});sfx("quake",{vol:.9});sfx("boom",{vol:.6});sfx("thunder",{vol:.5});
+  dark.style.transition="none";dark.style.opacity=0;flashD("#ffd0a0",.95);rings();rocks();quake(17,2800);bi.classList.add("roar");
+  if(!RM){im.style.transform="scale(1.16)";await W8(220);im.style.transform="scale(1.06)"}
+  await W8(800);rings();await W8(300);
+  bn.classList.add("in");await W8(200);sfx("thud",{vol:1});flashD("#ff3a10",.35);quake(11,450);
+  await W8(1500);bi.classList.remove("roar");im.src=E.idle;im.style.transform="none";dark.style.transition="opacity 1s";dark.style.opacity=.3;await W8(900);
+ }catch(e){if(e!=="skip")console.error(e)}
+  bi.removeEventListener("pointerdown",onTap);bi.style.opacity=0;await wait(skipped?300:600);bi.remove();lock(false);music("boss")})();return}
  // boss intro: a line in the dark, the silhouette, the howl, then the title card
  lock(true);const bi=document.createElement("div");bi.className="bintro";
  bi.innerHTML=`<div class="bbg">${stars()}${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>Under the ${PHASES[phase()].replace(" Moon","").toLowerCase()} moon,<br>something stirs at the end of the path…</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
