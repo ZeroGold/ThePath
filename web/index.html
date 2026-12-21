@@ -370,7 +370,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 /* DEV: level tile, character sheet, skill list, stores, village */
 .stats button.stat{font:inherit;color:inherit;background:linear-gradient(#121a33ee,#0b1022ee);min-height:0;padding:8px 4px;letter-spacing:0;position:relative}
 .stats button.stat b{display:block;font:700 19px Cinzel,serif;color:var(--gold)}.stats button.stat span{font-size:13px;color:var(--mute)}
-.lvt.pts::after,.vgrid .pts::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:tw 1.6s ease-in-out infinite}
+.lvt.pts::after,.vrow .pts::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:tw 1.6s ease-in-out infinite}
 .chr .lvl{display:flex;align-items:center;gap:12px}.chr .lvl b{font:700 20px Cinzel,serif;color:var(--gold);white-space:nowrap}.chr .xpb{flex:1;position:relative;height:22px}
 .chr .xpb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#b48cff,#6a3cc0);border-radius:3px}.chr .xpb span{position:relative}
 .ptsl{text-align:center;margin:8px 0 2px}.ptsl b{color:var(--gold);font:700 20px Cinzel,serif}
@@ -378,12 +378,23 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .wares .wlist{max-height:34vh;overflow:auto;overscroll-behavior:contain}
 .wares h5{margin:10px 0 2px;font:700 11px "Alegreya Sans";letter-spacing:.2em;color:#8f86b4;text-transform:uppercase}
 .acts button.clash{border-color:#ff7a3a;box-shadow:0 0 0 2px #ff7a3a66,0 0 18px #ff5a1a88}.acts button.clash small{color:#ffb070}
-.vil{gap:10px}.vscene{min-height:120px}.vscene .scn{inset:0;z-index:0;border-radius:6px}.vsc .pr{filter:brightness(.8) saturate(.95)}
-.vsc .vfire{left:auto;right:calc(26% - 30px);width:110px;height:110px;bottom:calc(var(--hz) - 50px);border-radius:50%;background:radial-gradient(closest-side,#ffb04a66,#ff7a1a22 60%,transparent);animation:tw 1.2s ease-in-out infinite}
+.vil{gap:8px}
+.vmapw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.vmap{position:relative;height:100%;max-width:100%;aspect-ratio:362/510;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9a24a55,0 6px 20px #0008;container-type:inline-size}
+.vgnd{position:absolute;inset:0;width:100%;height:100%}
+.vmap .vd,.vmap .vb{position:absolute;display:block;height:auto}
+.vmap .vb{padding:0;border:0;background:none;box-shadow:none;min-height:0;pointer-events:none}
+.vmap .vb img,.vmap .vd{width:100%;display:block;filter:drop-shadow(0 4px 3px #0007) brightness(.93)}
+.vmap .vb img{pointer-events:auto;transition:transform .15s}
+.vmap .vb:active img,.vmap .vb.hot img{transform:scale(1.06) translateY(-2%);filter:drop-shadow(0 0 8px #ffd27a) brightness(1.05)}
+.vmap .vl{position:absolute;z-index:200;translate:-50% -55%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
+.vmap .vl b{display:block;font:700 max(11px,3.6cqw) Cinzel,serif;letter-spacing:.06em;color:#f3dfa6}
+.vmap .vl small{display:block;font:500 max(10px,2.9cqw) "Alegreya Sans";color:#cfc6e6;margin:0}
+.vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:#2a1d0ae6}
+.vdusk{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(#10123a59,#10123a1f 40%,#0000 70%),radial-gradient(60% 40% at 50% 58%,#ffb35a1f,#0000)}
+.vrow button small{display:block}
 .vsay{margin:0;text-align:center;font:italic 500 16px/1.3 "Alegreya Sans";color:#cfc6e6}
-.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vgrid button{text-align:left;padding:8px 12px;min-height:54px;display:flex;flex-direction:column;justify-content:center;position:relative}
-.vgrid button b{font:700 16px Cinzel,serif;letter-spacing:.05em}.vrow button{flex:1;min-height:48px}
+.vrow button{flex:1;min-height:48px;position:relative;padding:6px 4px}.vrow button b{font:700 15px Cinzel,serif;letter-spacing:.05em}
 .devt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.devt button{min-height:44px;font-size:14px}
 </style>
 </head>
@@ -1261,11 +1272,26 @@ const STORES=[
   ["#Techniques"],...Object.keys(SKILLS).filter(n=>SKILLS[n].k==="tech").map(n=>[n,"s"])]},
  {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>Object.keys(GEAR).filter(n=>GEAR[n].slot!=="acc").map(n=>[n,"g"])},
  {id:"acc",name:"ACCESSORIES",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare).map(n=>[n,"g"])}];
-function villageScene(){const pr=(n,st)=>`<img class="pr" src="${M(n)}" style="${st}" alt="">`;
- return `<div class="scn s-shop vsc"><div class="mn">${moonSvg(2,60)}</div><i class="gl"></i><i class="mt"></i><i class="fr"></i><i class="fl"></i><i class="mi"></i>`+
-  pr("tent","left:-2%;bottom:calc(var(--hz) - 14px);height:42%")+pr("tent","right:-3%;bottom:calc(var(--hz) - 14px);height:36%;transform:scaleX(-1)")+
-  pr("shop_stall","left:50%;translate:-50% 0;bottom:calc(var(--hz) - 20px);height:52%")+pr("lantern","left:24%;bottom:calc(var(--hz) - 10px);height:30%")+
-  pr("campfire","right:26%;bottom:calc(var(--hz) - 12px);height:15%")+pr("signpost","left:15%;bottom:calc(var(--hz) - 12px);height:20%")+'<i class="vfire"></i></div>'}
+// the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
+// [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
+const V=n=>"village/"+n+".png",VMAP=[
+ ["windmill",13,29,27],["watermill",86,25,32],["gate",50,15,42,'data-v="on"',"ONWARD","The road on"],
+ ["hall",50,42,50,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",84,48,33,'data-s="misc"',"POTIONS","Apothecary"],
+ ["lamp",30,52,9],["well",50,60,17],["smithy",19,65,38,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",79,65,41,'data-v="rest"',"REST","The inn"],
+ ["campfire",52,77,14],["trader",23,86,37,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",77,86,37,'data-s="armor"',"ARMOR","Armor & shields"],
+ ["bench",50,90,11],["sign",7,97,10,'data-v="paths"',"‹ PATHS","Other levels",[25,95]]];
+function villageMap(){const AR=362/510;
+ const ground=`<svg class="vgnd" viewBox="0 0 362 510" preserveAspectRatio="none" aria-hidden="true"><defs>
+  <filter id="vgr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .2  0 0 0 0 .06  0 0 0 -1.4 1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <radialGradient id="vpl"><stop offset="0" stop-color="#9c8058"/><stop offset=".8" stop-color="#8a6d47"/><stop offset="1" stop-color="#8a6d4700"/></radialGradient></defs>
+  <rect width="362" height="510" fill="#4a7a38"/><ellipse cx="60" cy="140" rx="90" ry="60" fill="#3f6c30"/><ellipse cx="300" cy="420" rx="90" ry="70" fill="#41702f"/><ellipse cx="200" cy="230" rx="120" ry="50" fill="#538540"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 40V300M181 300C150 380 60 420 20 505M30 336H332M60 445H302"/>
+  <use href="#vrd" stroke="#5c4428" stroke-width="27"/><use href="#vrd" stroke="#8d714a" stroke-width="21"/></g>
+  <circle cx="181" cy="300" r="52" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
+ const box=([n,cx,by,w])=>`left:${cx-w/2}%;width:${w}%;bottom:${100-by}%`;
+ const labels=VMAP.filter(x=>x[4]).map(([n,cx,by,w,a,l,sm,at])=>`<button class="vl" ${a} style="left:${at?at[0]:cx}%;top:${at?at[1]:by}%"><b>${l}</b><small>${sm}</small></button>`).join("");
+ const pics=VMAP.map(x=>{const [n,cx,by,w,a]=x;return a?`<button class="vb" ${a} style="${box(x)};z-index:${by|0}" aria-hidden="true" tabindex="-1"><img src="${V(n)}" alt=""></button>`:`<img class="vd" src="${V(n)}" alt="" style="${box(x)};z-index:${by|0}">`}).join("");
+ return `<div class="vmapw"><div class="vmap">${ground}${labels}${pics}<i class="vdusk"></i></div></div>`}
 const LEVELS=[{n:1,name:"The Moonlit Forest",boss:"the Werewolf",place:"forest"},{n:2,name:"The Volcano",boss:"the Dragon",locked:true}];
 // the Paths sheet: resolves with the chosen level, or null for Stay
 function pathsSheet(){return new Promise(res=>{const d=sheet(`<h2 class="engrave">Paths</h2><div class="rule"></div><div class="opts">${LEVELS.map(l=>`<button data-l="${l.n}"${l.locked?" disabled":""}><span><b>Level ${l.n} · ${l.name}</b><small>${l.locked?"Coming in a later build":`Boss: ${l.boss}${l.n===1&&P.wins>0?` · Cleared ×${P.wins}`:""}`}</small></span></button>`).join("")}</div><div class="row"><button data-v="stay">Stay</button></div>`);
@@ -1274,26 +1300,22 @@ function village(){return new Promise(res=>{P.place="village";refresh();music("t
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
  const draw=say=>{d.innerHTML=`<div class="bsky">${stars()}</div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
-  <div class="stall vscene">${villageScene()}</div>
   <div class="vit"><div class="bar" id="vhp"></div><div class="bar" id="vmp"></div></div>
-  <p class="vsay">${esc(say||"Lanterns, woodsmoke, and five merchants still open for business.")}</p>
-  <div class="vgrid">${STORES.map(x=>`<button data-s="${x.id}"><b class="engrave">${x.name}</b><small>${x.tag}</small></button>`).join("")}
-   <button data-v="me" class="${P.pts?"pts":""}"><b class="engrave">YOUR KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} point${P.pts>1?"s":""} to spend`:" · stats & skills"}</small></button>
-   <button data-v="bag"><b class="engrave">INVENTORY</b><small>Gear & potions</small></button>
-   <button data-v="rest"><b class="engrave">REST</b><small>By the campfire</small></button>
-   <button data-v="menu"><b class="engrave">MENU</b><small>Options & dev tools</small></button></div>
-  <div class="row vrow"><button data-v="paths">‹ Paths</button><button class="gold" data-v="on">Onward ›</button></div>`;
+  <p class="vsay">${esc(say||"Tap a building to go in.")}</p>
+  ${villageMap()}
+  <div class="row vrow"><button data-v="me" class="${P.pts?"pts":""}"><b class="engrave">KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} pt${P.pts>1?"s":""}`:""}</small></button><button data-v="bag"><b class="engrave">BAG</b><small>Gear & items</small></button><button data-v="menu"><b class="engrave">MENU</b><small>Options</small></button></div>`;
   bar(d.querySelector("#vhp"),P.hp,P.maxhp,"HP","var(--hp)");bar(d.querySelector("#vmp"),P.mp,P.maxmp,"MP","var(--mp)")};
  d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;try{const v=b.dataset.v;
+  if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");if(v!=="rest")await wait(RM?0:180)}}
   if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title"});draw()}
   else if(v==="me"){await character();draw()}
   else if(v==="bag"){await inventory();draw()}
   else if(v==="menu"){menu();}
-  else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");refresh();draw("You rest by the fire. Your wounds close and your mind clears.")}
+  else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");refresh();draw("You rest at the inn. Your wounds close and your mind clears.");d.querySelector('.vb[data-v="rest"]')?.classList.add("hot");setTimeout(()=>d.querySelector(".vb.hot")?.classList.remove("hot"),250)}
   else if(v==="on"){await message("The Road On","Past the village, the path climbs toward a smoking volcano.\n\nThat road isn't open yet. It comes in a later build.","Back");draw()}
   else if(v==="paths"){const L=await pathsSheet();if(L&&L.place){
    P.place=L.place;reset();music("path");d.classList.add("out");await wait(300);d.remove();return res()}}
- }finally{delete d.dataset.busy}};
+ }finally{delete d.dataset.busy;d.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot"))}};
  draw()})}
 // beating a boss: always gold, a trophy the first time, and a lucky chance at a rare Wolf weapon.
 // The rare drop is likelier the stronger he was (the moon) and after every win without one, matches
