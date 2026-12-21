@@ -529,7 +529,7 @@ const VOL=n=>"volcano/"+n+".png";
 // [volcano: assets] every volcano picture, loaded when you first set out for the volcano
 const VOLC_ASSETS=[];
 VOLC_ASSETS.push(VOL("imp"),VOL("bat"),VOL("magma_slime"),VOL("cultist_0"),VOL("cultist_1"),VOL("cultist_2"),VOL("cultist_3"),VOL("lava_hound"));
-VOLC_ASSETS.push(...["volcano_far","volcano_lava","ground_strip","egg","arch","pillar_a","pillar_b","rock_a","rock_b","rock_c","dead_tree","signpost","lantern_post","campfire","tent","grave","skull","grass_a","grass_b"].map(VOL));
+VOLC_ASSETS.push(...["sky_red","volcano_far","volcano_lava","ground_strip","egg","arch","pillar_a","pillar_b","rock_a","rock_b","rock_c","dead_tree","signpost","lantern_post","campfire","tent","grave","skull","grass_a","grass_b"].map(VOL));
 // [dragon: data] the Dragon (placeholder until her fight is written)
 const DRAGON={hp:480,atk:22,weak:["ice"],gold:150,xp:120,kind:"dragon",idle:VOL("dragon_idle"),intro:VOL("dragon_roar"),slash:[VOL("dragon_roar")],enrage:8,
  wt:{ice:"Frost bites into her scales! The Dragon shrieks!!!!"}};
@@ -561,11 +561,14 @@ Object.assign(LVL.volcano,{
   <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
   <radialGradient id="eggG"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>
   <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
+  <linearGradient id="vskyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset=".85" stop-color="#000"/></linearGradient>
   <linearGradient id="vskyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0204"/><stop offset=".7" stop-color="#1e0609"/><stop offset="1" stop-color="#5a1a12"/></linearGradient>
  </defs>
  <rect y="-900" width="520" height="910" fill="url(#vskyG)"/>
  <image href="${VOL("volcano_far")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none"/>
- <g id="moonG"><circle r="22" fill="url(#dangerC)"/></g>
+ <mask id="vskyM"><rect x="-20" y="-60" width="560" height="200" fill="url(#vskyF)"/></mask>
+ <image href="${VOL("sky_red")}" x="-20" y="-60" width="560" height="200" preserveAspectRatio="xMidYMid slice" mask="url(#vskyM)"/>
+ <g id="moonG"></g>
  <g id="clouds"><g class="cl" style="--d:110s;--o:-30s"><g transform="translate(0 6)">${cloud(150,.55)}</g></g><g class="cl" style="--d:150s;--o:-85s"><g transform="translate(0 44)">${cloud(200,.4)}</g></g></g>
  <g>${embers}</g>
  <rect id="danger" width="520" height="240" fill="url(#dangerG)"/>
