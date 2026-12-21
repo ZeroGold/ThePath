@@ -384,7 +384,7 @@ html.tall .tagline{display:block}
 .chr .stl .item button{min-width:44px;padding:4px;font-size:22px}
 .wares .wlist{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:2px}
 .wares h5{margin:10px 0 2px;font:700 11px "Alegreya Sans";letter-spacing:.2em;color:#8f86b4;text-transform:uppercase}
-.acts button.clash{border-color:#ff7a3a;box-shadow:0 0 0 2px #ff7a3a66,0 0 18px #ff5a1a88}.acts button.clash small{color:#ffb070}
+
 .vil{gap:8px}
 .vmapw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
 .vmap{position:relative;width:100%;height:100%;--k:1;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9a24a55,0 6px 20px #0008;container-type:inline-size}
@@ -540,7 +540,7 @@ const MONSTERS={
  "Lava Hound":{hp:160,atk:20,weak:["ice"],gold:80,xp:28,elite:1,rarity:1,armor:8,lvl:"volcano",trait:"molten",tell:"molten core",idle:"volcano/lava_hound.png",intro:"volcano/lava_hound.png",attack:["volcano/lava_hound.png"],charge:["volcano/lava_hound.png"],hurt:"volcano/lava_hound.png",wt:"The lava hound's core hisses under the frost!!!!"}};
 const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:60,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
 const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
-const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3,LV_HP=35,LV_ATK=2;
+const BASE_ATK=10,FIRE={dmg:28,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3,LV_HP=50,LV_ATK=3;
 const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 // ---------------------------------------------------------------- levels (paths)
 // each path has its own monsters, boss, clock (the moon, the egg…), scenery and rewards.
@@ -564,7 +564,7 @@ const LVL={
   fall:"THE WEREWOLF FALLS",win:"The Werewolf falls.\nDown the path, the lights of a village glow through the trees.",rewards:ph=>bossRewards(ph),wins:()=>P.wins},
  volcano:{key:"volcano",n:2,name:"The Volcano",boss:"Dragon",
   // the wandering salesman's wares up here: stronger draughts, and cold things for a creature of fire
-  salesman:[["@Supplies"],["Hi-Potion","p"],["Potion","p"],["Ether","p"],["Iron Draught","p"],["@Frost"],["Frostbrand","w"],["Icicle","s"],["Ice Wall","s"],["Ice Blade","s"],["Ice Guard","s"],["@Gear"],["Thornwood Shield","g"],["Ring of Vigor","g"],["Hero Sword","w"]],
+  salesman:[["Frostbrand","w"],["Icicle","s"],["Thornwood Shield","g"],["Ring of Vigor","g"],["Hi-Potion","p"],["Potion","p"],["Ether","p"],["Iron Draught","p"]],
   salesSay:"Ice, friend. Up here, ice is worth more than gold.",data:()=>DRAGON,phHP:40,phATK:3,eyes:()=>[],assets:VOLC_ASSETS,
   clock:EGG,clockSvg:(ph,s)=>eggSvg(ph,s),clockMax:"The egg is hatching!",clockNext:"Warmer in",clockTitle:"The Egg Stirs",clockText:"Somewhere above, her egg grows hotter.\nThe Dragon grows fiercer…",
   endText:ph=>`The ground shakes. A ridge of black rock opens one burning eye…\n\nIT'S THE DRAGON!\nHer egg is ${EGG[ph].toLowerCase()}.`,hint:"Old tales say she fears the cold.",
@@ -585,29 +585,31 @@ Object.assign(LVL.volcano,{
   <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
   <radialGradient id="eggG"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>
   <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
-  <linearGradient id="vskyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset=".95" stop-color="#000"/></linearGradient>
+  <linearGradient id="vskyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".87" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient>
+  <linearGradient id="vfarF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".3" stop-color="#fff"/></linearGradient>
+  <linearGradient id="vlavF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".4" stop-color="#fff"/></linearGradient>
   <linearGradient id="vskyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0204"/><stop offset=".7" stop-color="#1e0609"/><stop offset="1" stop-color="#5a1a12"/></linearGradient>
  </defs>
  <rect y="-900" width="520" height="910" fill="url(#vskyG)"/>
- <image href="${VOL("volcano_far")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none"/>
- <mask id="vskyM"><rect x="-20" y="-300" width="560" height="440" fill="url(#vskyF)"/></mask>
- <image href="${VOL("sky_red")}" x="-20" y="-300" width="560" height="440" preserveAspectRatio="xMidYMax slice" mask="url(#vskyM)"/>
+ <mask id="vfarM"><rect x="-20" y="0" width="560" height="242" fill="url(#vfarF)"/></mask><image href="${VOL("volcano_far")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none" mask="url(#vfarM)"/>
+ <mask id="vskyM"><rect x="-20" y="-560" width="560" height="700" fill="url(#vskyF)"/></mask>
+ <image href="${VOL("sky_red")}" x="-20" y="-560" width="560" height="700" preserveAspectRatio="xMidYMax slice" mask="url(#vskyM)"/>
  <g id="moonG"></g>
  <g id="clouds"><g class="cl" style="--d:110s;--o:-30s"><g transform="translate(0 6)">${cloud(150,.55)}</g></g><g class="cl" style="--d:150s;--o:-85s"><g transform="translate(0 44)">${cloud(200,.4)}</g></g></g>
  <g>${embers}</g>
  <rect id="danger" width="520" height="240" fill="url(#dangerG)"/>
  ${prop("rock_c",118,52,32)}${prop("dead_tree",176,56,54,-6)}${prop("pillar_b",262,30,52,-6)}${prop("rock_b",300,36,20,-4)}
- ${prop("arch",346,174,128,-4)}
+ ${prop("arch",370,136,100,-4)}
  <circle id="dangerW" cx="${EC}" cy="${GY-30}" r="40" fill="url(#dangerC)"/>
- <image href="${VOL("volcano_lava")}" x="-20" y="${GY-64}" width="560" height="124" preserveAspectRatio="xMidYMid slice"/>
- <image href="${VOL("ground_strip")}" x="-20" y="${GY-8}" width="459" height="132"/><image href="${VOL("ground_strip")}" x="439" y="${GY-8}" width="459" height="132"/>
+ <mask id="vlavM"><rect x="-20" y="${GY-64}" width="560" height="124" fill="url(#vlavF)"/></mask><image href="${VOL("volcano_lava")}" x="-20" y="${GY-64}" width="560" height="124" preserveAspectRatio="xMidYMid slice" mask="url(#vlavM)"/>
+ <image href="${VOL("ground_strip")}" x="-20" y="${GY-8}" width="560" height="132" preserveAspectRatio="none"/>
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle id="eggHalo" cx="${EC}" cy="${GY-30}" r="30" fill="url(#eggG)" opacity=".25"/>
  <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-EH})"><g class="fbase"><ellipse cx="${EW/2}" cy="${EH+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${EW/2}" cy="${EH+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="eggImg" filter="url(#shadowW)" href="${VOL("egg")}" width="${EW}" height="${EH}"/></g></g>
  ${prop("lantern_post",2,40,60)}${prop("campfire",36,36,34)}${prop("signpost",100,30,51)}
  ${prop("rock_a",136,56,38)}${prop("grass_a",196,24,30)}${prop("pillar_a",214,50,60)}${prop("skull",270,22,23)}${prop("grave",298,24,51)}${prop("grass_b",322,24,29)}
  <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>
- ${prop("grass_b",-8,40,48)}${prop("rock_b",472,50,28)}`;
+ ${prop("grass_b",-8,40,48)}${prop("rock_b",462,46,26)}`;
  },
  // the egg heats up: ph 0 (Cold) .. 4 (Hatching)
  drawClock(ph){const f=ph/4;
@@ -670,17 +672,18 @@ const sv=k=>P.st[k]-1;
 const worn=()=>Object.values(P.wear).filter(Boolean).map(n=>GEAR[n]);
 const gsum=k=>worn().reduce((a,g)=>a+(g[k]||0),0);
 const has=fx=>worn().some(g=>g.fx===fx);
-function recalc(){P.maxhp=100+sv("con")*6+gsum("hp");P.maxmp=50+sv("int")*5+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
+function recalc(){P.maxhp=100+sv("con")*6+gsum("hp");P.maxmp=50+sv("int")*4+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
 const wDmg=(n=P.eq)=>{const w=WEAPONS[n];return Math.round(BASE_ATK+w.atk+Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0))};
-const spellBonus=()=>sv("int")*4+gsum("spell")+(WEAPONS[P.eq].spell||0);
+const spellBonus=()=>Math.round(sv("int")*2.5)+gsum("spell")+(WEAPONS[P.eq].spell||0);
 const critCh=()=>10+sv("dex")*2+gsum("crit");
 const dodgeCh=()=>sv("dex")*2+gsum("dodge");
 const armorDef=()=>sv("def")+gsum("def");
 const guardPct=()=>Math.min(70,50+sv("def")+gsum("guard"));
 const bestOf=sc=>Object.keys(sc||{}).map(k=>k.toUpperCase()).join(" and ");
 const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
-const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// elites grow with your level; everyday monsters stay as they are
- if(m.elite)Object.assign(m,{lv:P.lv,hp:m.hp+16*l,atk:m.atk+Math.round(1.5*l),gold:m.gold+5*l,xp:m.xp+4*l});return m},
+const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// every monster grows with your level; elites grow faster
+ if(m.elite)Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.25*l)),atk:m.atk+2*l,gold:m.gold+5*l,xp:m.xp+4*l});
+ else Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.22*l)),atk:m.atk+Math.round(1.5*l),gold:m.gold+3*l,xp:m.xp+l});return m},
 bossFor=ph=>{const l=Math.max(0,P.lv-1),L=here(),D=L.data();// bosses grow with their clock (the moon, the egg) and with your level
  return {...D,ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
@@ -839,7 +842,7 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return n
   it.sort((a,b)=>a.o-b.o||b.f-a.f||a.i-b.i);const best=it.find(x=>!x.o&&x.f>0);return it.map(x=>[x.z,x===best&&it.some(y=>y!==x&&y.f<x.f)])};
  const card=([[n,k],best])=>{const own=owns(n,k),pr=price(n,k),poor=!own&&P.gold<pr;return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}${best?" best":""}" data-w="${esc(n)}"><b>${best?"<i>★</i>":""}${esc(n)}</b><span class="wt"><span class="bubs">${bubs(n,k).map(x=>`<span class="bub${x===top?" me":""}">${STATN[x]}</span>`).join("")}</span><em>${own?"Owned":pr+" G"}</em></span></button>`};
  const stats=()=>Object.keys(STATN).filter(x=>cur().items.some(z=>bubs(...z).includes(x)));
- const body=()=>{const st=stats();if(!st.includes(flt))flt="";return (st.length>1?`<div class="wflt"><button data-f=""${flt?"":' class="on"'}>All</button>${st.map(x=>`<button data-f="${x}"${x===flt?' class="on"':""}>${STATN[x]}</button>`).join("")}</div>`:"")+`<div class="wlist">${shown().map(card).join("")}</div>`};
+ const body=()=>{const st=stats();if(!st.includes(flt))flt="";return (st.length>1&&o.title?`<div class="wflt"><button data-f=""${flt?"":' class="on"'}>All</button>${st.map(x=>`<button data-f="${x}"${x===flt?' class="on"':""}>${STATN[x]}</button>`).join("")}</div>`:"")+`<div class="wlist">${shown().map(card).join("")}</div>`};
  const bindWares=()=>{d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const n=b.dataset.w,k=kind(n),pr=price(n,k);draw.top=d.querySelector(".wlist").scrollTop;
    if(sel===n&&!owns(n,k)&&P.gold>=pr)return buy();   // a second tap buys, too
    sel=n;say=owns(n,k)?"You already have that one, friend.":forYou(n,k)+(P.gold<pr?" Come back with more coin.":"");draw()})};
@@ -912,6 +915,9 @@ const ease={in:x=>x*x*x,out:x=>1-Math.pow(1-x,3)};
 
 // synthesized sound effects, on the same AudioContext as the howls
 let noiseBuf=null;
+let cath=null;function cathedral(){if(cath&&cath.context===ctx)return cath;const len=ctx.sampleRate*4.6|0,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4)*(i<ctx.sampleRate*.03?i/(ctx.sampleRate*.03):1)}
+ const cv=ctx.createConvolver(),lp=ctx.createBiquadFilter(),g=ctx.createGain();cv.buffer=ir;lp.type="lowpass";lp.frequency.value=3200;g.gain.value=.7;cv.connect(lp);lp.connect(g);g.connect(ctx.destination);return cath=cv}
 function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.resume();const t=ctx.currentTime+(o.at||0);
  if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const out=ctx.createGain();out.gain.value=o.vol??.5;let dest=ctx.destination;
@@ -952,6 +958,41 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
      const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.setValueAtTime(500,t);fl.frequency.linearRampToValueAtTime(1500,t+.4);fl.frequency.linearRampToValueAtTime(380,t+1.9);
      const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.12);g.gain.setValueAtTime(.45,t+1.1);g.gain.exponentialRampToValueAtTime(.001,t+2);
      a.connect(ws);b.connect(ws);ws.connect(fl);fl.connect(g);g.connect(out);[a,b,lfo].forEach(x=>{x.start(t);x.stop(t+2.05)});noise("bandpass",900,450,.1,1.7,1.2,.3)},
+   // the Dragon's roar: five layers, each with its own pitch (two bellowing voices ~118/112 Hz panned left and right,
+   // two beast roars at 74/52 Hz, a growl at 38 Hz). Each bends over ~3 s; a rasp of distortion and jitter adds overtones.
+   // It echoes back and forth, into a long cathedral reverb.
+   droar:()=>{const D=3,live=[];
+     // everything goes through a compressor so the stacked layers never clip
+     const bus=ctx.createGain(),comp=ctx.createDynamicsCompressor();bus.gain.value=.5;comp.threshold.value=-20;comp.knee.value=8;comp.ratio.value=8;comp.attack.value=.004;comp.release.value=.25;bus.connect(comp);
+     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;comp.connect(lim);lim.connect(out);
+     const wet=ctx.createGain();wet.gain.value=.45;comp.connect(wet);wet.connect(cathedral());
+     const dl=ctx.createDelay(1),dr=ctx.createDelay(1),f1=ctx.createGain(),f2=ctx.createGain(),pl=ctx.createStereoPanner(),pr=ctx.createStereoPanner(),dk=ctx.createBiquadFilter();
+     dl.delayTime.value=.27;dr.delayTime.value=.39;f1.gain.value=.36;f2.gain.value=.36;pl.pan.value=-.8;pr.pan.value=.8;dk.type="lowpass";dk.frequency.value=1600;
+     comp.connect(dk);dk.connect(dl);dk.connect(dr);dl.connect(pl);pl.connect(lim);dl.connect(f1);f1.connect(dr);dr.connect(pr);pr.connect(lim);dr.connect(f2);f2.connect(dl);
+     const shaper=k=>{const w=ctx.createWaveShaper(),c=new Float32Array(512);for(let i=0;i<512;i++)c[i]=Math.tanh((i/256-1)*k);w.curve=c;return w};
+     const layer=(f,pan,kind,peak)=>{const os=ctx.createOscillator();os.type=kind==="growl"?"square":"sawtooth";
+       const fq=os.frequency;fq.setValueAtTime(f*.82,t);fq.linearRampToValueAtTime(f*1.16,t+.35);fq.linearRampToValueAtTime(f*1.04,t+1.5);fq.linearRampToValueAtTime(f*.7,t+D);
+       // rasp: a fast wobble plus slow random drift on the pitch
+       const lf=ctx.createOscillator(),lg=ctx.createGain();lf.type="triangle";lf.frequency.value=28+Math.random()*14;lg.gain.value=f*.13;lf.connect(lg);lg.connect(fq);
+       const jn=ctx.createBufferSource();jn.buffer=noiseBuf;jn.loop=true;const jf=ctx.createBiquadFilter();jf.type="lowpass";jf.frequency.value=40;const jg=ctx.createGain();jg.gain.value=f*.5;jn.connect(jf);jf.connect(jg);jg.connect(fq);
+       const ws=shaper(kind==="voice"?6:kind==="beast"?4:3);os.connect(ws);let node=ws;
+       if(kind==="voice"){const m=ctx.createGain();[[320,1.5,.9],[650,2.5,1],[1150,3,.8],[2400,4,.35]].forEach(([fr,q,v])=>{const b=ctx.createBiquadFilter(),g=ctx.createGain();b.type="bandpass";b.frequency.setValueAtTime(fr*.8,t);b.frequency.linearRampToValueAtTime(fr,t+.4);b.frequency.linearRampToValueAtTime(fr*.75,t+D);b.Q.value=q;g.gain.value=v*3;ws.connect(b);b.connect(g);g.connect(m)});node=m}
+       else{const lp=ctx.createBiquadFilter();lp.type="lowpass";const top=kind==="beast"?2200:420;lp.frequency.setValueAtTime(top*.5,t);lp.frequency.linearRampToValueAtTime(top,t+.3);lp.frequency.linearRampToValueAtTime(top*.35,t+D);lp.Q.value=2;ws.connect(lp);node=lp}
+       const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.16);g.gain.setValueAtTime(peak,t+1.7);g.gain.exponentialRampToValueAtTime(.001,t+D);
+       if(kind==="growl"){const tr=ctx.createOscillator(),tg=ctx.createGain(),am=ctx.createGain();tr.frequency.value=17;tg.gain.value=.45;am.gain.value=.55;tr.connect(tg);tg.connect(am.gain);node.connect(am);node=am;live.push(tr)}
+       node.connect(g);if(pan){const pn=ctx.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(bus)}else g.connect(bus);live.push(os,lf,jn)};
+     layer(118,-.6,"voice",.5);layer(112,.6,"voice",.5);layer(74,0,"beast",.22);layer(52,0,"beast",.14);layer(38,0,"growl",.16);
+     live.forEach(x=>{x.start(t);x.stop(t+D+.05)});
+     noise("bandpass",1400,600,.12,D-.2,.8,.2);noise("highpass",3200,1800,.08,1.4,.7,.08);   // breath and rasp
+     setTimeout(()=>{[bus,comp,lim,out,wet,dl,dr,f1,f2,pl,pr,dk].forEach(n=>n.disconnect())},(o.at||0)*1000+D*1000+4500)},
+   // a sharp breath in, then a reversed swell sucking the air inward (it ends right as the roar lands)
+   inhale:()=>{noise("bandpass",300,1900,.5,.14,1.3,.8);tone("sine",80,130,.5,.12,.2)},
+   swell:()=>{const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(7000,t+.8);
+     const g=ctx.createGain();g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(.9,t+.8);g.gain.setValueAtTime(0,t+.805);n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+.82);
+     const os=ctx.createOscillator(),og=ctx.createGain();os.frequency.setValueAtTime(40,t);os.frequency.exponentialRampToValueAtTime(90,t+.8);og.gain.setValueAtTime(.0005,t);og.gain.exponentialRampToValueAtTime(.6,t+.8);og.gain.setValueAtTime(0,t+.805);os.connect(og);og.connect(out);os.start(t);os.stop(t+.82)},
+   // the volcano answers: a boom, thunder and the long hiss and rumble of the eruption
+   erupt:()=>{tone("sine",70,24,.01,1.6,1);noise("lowpass",900,50,.01,1.4,.7,.9);noise("lowpass",3500,180,.005,1.8,.6,.6);
+     noise("highpass",2600,900,.4,2.6,.6,.3);noise("lowpass",160,60,.6,3.2,.8,.8)},
    brass:()=>{[196,247,294].forEach(f=>tone("sawtooth",f,f*1.01,.03,.35,.18))},
    rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
    ping:()=>tone("triangle",1400,1100,.004,.25,.4),
@@ -1186,7 +1227,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
  const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;music(isBoss?null:"battle");
  // B: this fight's state. open = the enemy is left open (your next hit lands harder); heavy = a big move it has warned you about
- const B={quiet:!!(isBoss||E.elite),open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
+ const B={open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
   meteor:0,burn:0,chill:0,frozen:false,weak:1,blind:false,statUntil:0,charge:0,blade:null,bladeUntil:0,cd:{},once:{},boost:0,flasks:FLASKS,tonic:1,draught:1,brew:0,turn:0,clash:false,heavy:null};
  c.innerHTML=`<div class="bsky">${th==="elite"?'<div class="rays"></div>':stars()}</div>
   <div class="bplate frame"><div class="nm"><b class="engrave">${(isBoss?here().boss:esc(name)).toUpperCase()}</b>${E.lv?`<small class="blv">LV ${E.lv}</small>`:""}${tag}</div><div class="bar" id="eb"></div></div>
@@ -1201,7 +1242,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
   const sk=c.querySelector("#skls"),eq=P.slots.filter(Boolean);if(sk)sk.textContent=eq.length?`${eq.filter(usable).length} of ${eq.length} ready`:"None equipped";
-  const tip=B.heavy&&!B.quiet,cl=c.querySelector('[data-a="clash"]');cl.classList.toggle("clash",!!tip);c.querySelector("#clsh").textContent=tip?"Now!":"Meet a heavy";
+  
   bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
  const lock=l=>btns.forEach(b=>b.disabled=l);
  // idle unless acting: play a short pose sequence, then back to the idle frame
@@ -1223,7 +1264,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(B.open&&!o.noOpen){dmg=Math.round(dmg*1.5);B.open=false;write("It's open! The blow lands hard.","crit")}
   if(weapon&&E.armor&&!o.pierce){dmg=Math.max(1,dmg-E.armor);write(`Its armor plating blunts the blow (-${E.armor}).`)}
   if(o.pierce&&E.armor){dmg=Math.round(dmg*1.5);write("It cracks right through the armor!","crit")}
-  if(el&&E.weak.includes(el)){dmg*=2;weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[el]:E.wt;if(wt)write(wt,"weak")}
+  if(el&&E.weak.includes(el)){dmg=Math.round(dmg*1.6);weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[el]:E.wt;if(wt)write(wt,"weak")}
   else if(o.crit||r100()<=critCh()+(o.critUp||0)){dmg=Math.floor(dmg*1.5);crit=true;write(`Critical hit! ${dmg} damage!`,"crit")}
   else write(`You deal ${dmg} damage.`);
   ehp-=dmg;
@@ -1327,9 +1368,9 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(back&&ehp>0){await wait(250);write("You send part of the blow back!","crit");await fx.slash(-1);await hit(back,null,false,{dir:-1,noOpen:1});await wait(400);bars()}
   if(ehp<=0)return win();
   if(final)lock(false)}
- // a big move it warns you about: Guard it, Clash with it, or dodge it, and it's left open
+ // a big move it warns you about (no hint: reading the tell is up to you). Guard it, Clash with it, or dodge it, and it's left open
  // bosses and elites don't spell it out: you read the tell yourself
- const warn=(h,t,imgs,ms=1200)=>{B.heavy=h;write(B.quiet?t:t+" (Guard or Clash!)","weak");if(imgs)play(imgs,ms);bars();lock(false)};
+ const warn=(h,t,imgs,ms=1200)=>{B.heavy=h;write(t,"weak");if(imgs)play(imgs,ms);bars();lock(false)};
  async function enemyTurn(){if(over)return;
   if(B.burn>0){B.burn--;const b=6+sv("int");ehp-=b;write(`The ${name} burns (${b}).`,"weak");bars();await wait(500);if(ehp<=0)return win()}
   if(B.meteor>0&&--B.meteor===0){write("The meteor crashes down!","crit");sfx("boom");await fx.orb(false);await hit(spellDmg(45),null,false,{spell:1,big:1});await wait(500);bars();if(ehp<=0)return win()}
@@ -1343,7 +1384,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    if(!B.dfly&&ehp<=E.hp/2){B.dfly=true;write("The Dragon takes to the sky!","weak");play([E.idle],1100);bars();await wait(800)}
    if(B.dfly){if(eturns%3===0)return warn({bonus:16,imgs:[E.breath],text:"FIRE BREATH! The flames engulf you for {d}!",miss:10},"She draws in a breath, her chest blazing… a fire breath is coming!",[E.breath],1200);return strike(0,E.attack)}
    // on the ground: every 4th turn she roars and grows stronger
-   if(eturns%4===0){E={...E,atk:E.atk+3};write("The Dragon roars, and her fury grows!","weak");play([E.intro],1200);bars();await wait(700);return lock(false)}
+   if(eturns%4===0){E={...E,atk:E.atk+3};write("The Dragon roars, and her fury grows!","weak");sfx("droar",{vol:.5});play([E.intro],1200);bars();await wait(700);return lock(false)}
    return strike(0,E.attack)}
   if(isBoss&&!E.kind&&!enraged&&ehp<=E.hp/2){enraged=true;E={...E,atk:E.atk+E.enrage};write("The Werewolf's eyes burn red. It transforms into a frenzy!","weak");howl("transform");play(E.intro,1500)}
   eturns++;
@@ -1401,11 +1442,11 @@ function battle(name,E,isBoss){return new Promise(done=>{
   sfx("charge",{vol:.55});sfx("rumble",{vol:.6,at:.3});im.style.transition="filter 2.4s ease-in,transform 2.4s ease-in";im.style.transform="translateY(3%) scale(1.03,.95)";
   im.style.filter="brightness(1.3) drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px #ff7a1a) drop-shadow(0 0 40px #ff3a00)";quake(4,2400);await W8(2400);
   // 4. a pause
-  dark.style.transition="opacity .25s";dark.style.opacity=.93;im.style.transition="filter .25s";im.style.filter="brightness(.35) drop-shadow(0 0 2px #ff5a1a)";await W8(450);sfx("heart",{vol:.7});await W8(650);
-  // 5. her wings spread
-  im.style.transition="";im.src=E.idle;im.style.filter=HOT;dark.style.opacity=.2;sfx("whoosh");flashD("#ff9a40",.5);await W8(700);
-  // 6. the roar; the volcano erupts
-  im.src=E.intro;im.style.filter=HOT;sfx("roar",{vol:.55});sfx("quake",{vol:.9});sfx("boom",{vol:.6});sfx("thunder",{vol:.5});
+  dark.style.transition="opacity .25s";dark.style.opacity=.93;im.style.transition="filter .25s";im.style.filter="brightness(.35) drop-shadow(0 0 2px #ff5a1a)";await W8(450);sfx("heart",{vol:.7});await W8(550);
+  // silence, a sharp breath in, the air sucked inward
+  sfx("inhale",{vol:.55});sfx("swell",{vol:.4,at:.15});await W8(950);
+  // 5. the roar, straight out of the dark; a beat later the volcano answers
+  im.style.transition="";im.src=E.intro;im.style.filter=HOT;sfx("droar",{vol:.85});sfx("thud",{vol:.4});sfx("boom",{vol:.35});sfx("whoosh",{vol:.35});sfx("erupt",{vol:.45,at:.55});
   dark.style.transition="none";dark.style.opacity=0;flashD("#ffd0a0",.95);rings();rocks();quake(17,2800);bi.classList.add("roar");
   if(!RM){im.style.transform="scale(1.16)";await W8(220);im.style.transform="scale(1.06)"}
   await W8(800);rings();await W8(300);
