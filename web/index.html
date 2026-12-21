@@ -380,7 +380,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .acts button.clash{border-color:#ff7a3a;box-shadow:0 0 0 2px #ff7a3a66,0 0 18px #ff5a1a88}.acts button.clash small{color:#ffb070}
 .vil{gap:8px}
 .vmapw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
-.vmap{position:relative;height:100%;max-width:100%;aspect-ratio:362/510;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9a24a55,0 6px 20px #0008;container-type:inline-size}
+.vmap{position:relative;width:100%;height:100%;--k:1;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9a24a55,0 6px 20px #0008;container-type:inline-size}
+.bscreen.vil{max-width:min(820px,100%)}
 .vgnd{position:absolute;inset:0;width:100%;height:100%}
 .vmap .vd,.vmap .vb{position:absolute;display:block;height:auto}
 .vmap .vb{padding:0;border:0;background:none;box-shadow:none;min-height:0;pointer-events:none}
@@ -388,8 +389,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .vmap .vb img{pointer-events:auto;transition:transform .15s}
 .vmap .vb:active img,.vmap .vb.hot img{transform:scale(1.06) translateY(-2%);filter:drop-shadow(0 0 8px #ffd27a) brightness(1.05)}
 .vmap .vl{position:absolute;z-index:200;translate:-50% -40%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
-.vmap .vl b{display:block;font:700 max(11px,3.6cqw) Cinzel,serif;letter-spacing:.06em;color:#f3dfa6}
-.vmap .vl small{display:block;font:500 max(10px,2.8cqw) "Alegreya Sans";color:#cfc6e6;margin:0}
+.vmap .vl b{display:block;font:700 clamp(11px,3.6cqw,17px) Cinzel,serif;letter-spacing:.06em;color:#f3dfa6}
+.vmap .vl small{display:block;font:500 clamp(10px,2.8cqw,13px) "Alegreya Sans";color:#cfc6e6;margin:0}
 .bplate .nm .blv{font:700 12px Cinzel,serif;color:var(--gold);letter-spacing:.05em}
 .vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:#2a1d0ae6}
 .vdusk{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(#10123a59,#10123a1f 40%,#0000 70%),radial-gradient(60% 40% at 50% 58%,#ffb35a1f,#0000)}
@@ -505,7 +506,12 @@ const MONSTERS={
  Slime:{hp:40,atk:8,weak:["fire"],gold:12,xp:5,trait:"regen",idle:S("slime_idle"),intro:S("slime_slither"),attack:[S("slime_slither"),S("slime_spit")],hurt:S("slime_split"),regen:["split","merging","healed"].map(n=>S("slime_"+n)),wt:"The slime boils away!!!!"},
  Thief:{hp:55,atk:12,weak:[],gold:25,xp:8,trait:"steal",idle:S("thief_idle"),intro:S("thief_sneak"),attack:[S("thief_stab")],hurt:S("thief_hurt"),steal:[S("thief_steal"),S("thief_escape")],wt:""},
  "Wild Dog":{hp:50,atk:10,weak:["fire"],gold:15,xp:6,howl:1,trait:"double_bite",idle:S("dog_idle"),intro:S("dog_snarl"),attack:[S("dog_leap"),S("dog_bite1")],bite:[S("dog_bite1"),S("dog_bite2")],hurt:S("dog_hurt"),wt:"The wild dog yelps and flees the flames!!!!"},
- "Iron Hound":{hp:110,atk:16,weak:["ice"],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""}};
+ "Iron Hound":{hp:110,atk:16,weak:["ice"],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""},
+ "Fire Imp":{hp:70,atk:14,weak:["ice"],gold:24,xp:9,lvl:"volcano",trait:"imp",tell:"cups a fireball",idle:"volcano/imp.png",intro:"volcano/imp.png",attack:["volcano/imp.png"],hurt:"volcano/imp.png",wt:"The imp hisses as frost bites it!!!!"},
+ "Ember Bat":{hp:60,atk:12,weak:["ice"],gold:20,xp:8,rarity:3,lvl:"volcano",trait:"drain",tell:"drinks your blood",idle:"volcano/bat.png",intro:"volcano/bat.png",attack:["volcano/bat.png"],hurt:"volcano/bat.png",wt:"The ember bat shrieks and tumbles in the frost!!!!"},
+ "Magma Slime":{hp:85,atk:13,weak:["ice"],gold:22,xp:9,lvl:"volcano",trait:"magma",tell:"molten body knits",idle:"volcano/magma_slime.png",intro:"volcano/magma_slime.png",attack:["volcano/magma_slime.png"],hurt:"volcano/magma_slime.png",wt:"The magma slime hardens into black rock!!!!"},
+ "Ash Cultist":{hp:75,atk:15,weak:["ice"],gold:30,xp:11,lvl:"volcano",trait:"chant",tell:"begins to chant",idle:"volcano/cultist_0.png",intro:"volcano/cultist_0.png",attack:["volcano/cultist_2.png"],frames:["volcano/cultist_0.png","volcano/cultist_1.png","volcano/cultist_2.png","volcano/cultist_3.png"],hurt:"volcano/cultist_0.png",wt:"The cultist's flame gutters out in the frost!!!!"},
+ "Lava Hound":{hp:160,atk:20,weak:["ice"],gold:80,xp:28,elite:1,rarity:1,armor:8,lvl:"volcano",trait:"molten",tell:"molten core",idle:"volcano/lava_hound.png",intro:"volcano/lava_hound.png",attack:["volcano/lava_hound.png"],charge:["volcano/lava_hound.png"],hurt:"volcano/lava_hound.png",wt:"The lava hound's core hisses under the frost!!!!"}};
 const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:60,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
 const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
 const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3,LV_HP=35,LV_ATK=2;
@@ -516,6 +522,7 @@ const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
 const VOL=n=>"volcano/"+n+".png";
 // [volcano: assets] every volcano picture, loaded when you first set out for the volcano
 const VOLC_ASSETS=[];
+VOLC_ASSETS.push(VOL("imp"),VOL("bat"),VOL("magma_slime"),VOL("cultist_0"),VOL("cultist_1"),VOL("cultist_2"),VOL("cultist_3"),VOL("lava_hound"));
 // [dragon: data] the Dragon (placeholder until her fight is written)
 const DRAGON={hp:480,atk:22,weak:["ice"],gold:150,xp:120,kind:"dragon",idle:VOL("dragon_idle"),intro:VOL("dragon_roar"),slash:[VOL("dragon_roar")],enrage:8,
  wt:{ice:"Frost bites into her scales! The Dragon shrieks!!!!"}};
@@ -1224,6 +1231,11 @@ function battle(name,E,isBoss){return new Promise(done=>{
    return lock(false)}
   else if(E.trait==="double_bite"&&r100()<=25){write("The Wild Dog lunges twice!","weak");await strike(0,E.bite,null,25,false);if(P.hp>0&&!over){await wait(800);strike(0,E.bite)}return}
   else if(E.trait==="furnace"&&eturns%3===0)return warn({bonus:12,imgs:E.attack,text:"FURNACE LUNGE! The hound slams into you for {d}!",miss:10},"The hound's furnace core glows white-hot… it's about to lunge!",E.charge);
+  else if(E.trait==="imp"&&r100()<=35)return warn({bonus:9,imgs:E.attack,text:"The fire imp hurls its fireball for {d}!",miss:10},"The fire imp cups a fireball in its palms!",E.attack,900);
+  else if(E.trait==="drain"&&r100()<=30){await strike(0,E.attack,null,25,false);if(!over&&P.hp>0){write("The ember bat drinks your blood!","weak");const h=Math.min(8,E.hp-ehp);if(h>0){ehp+=h;write(`The ember bat heals itself (+${h} HP).`,"weak")}bars();await wait(500)}if(!over)lock(false);return}
+  else if(E.trait==="magma"&&r100()<=30){const h=Math.min(8,E.hp-ehp);ehp+=h;play(E.intro,900);write(h>0?`The magma slime's molten body knits (+${h} HP).`:"The magma slime's molten body knits itself tight.","crit");bars();await wait(1000);return strike(0,E.attack)}
+  else if(E.trait==="chant"&&eturns%3===0)return warn({bonus:14,imgs:E.attack,text:"The cultist's fire bolt hits you for {d}!",miss:10},"The ash cultist begins to chant… the orb in its hand grows!",E.frames,1400);
+  else if(E.trait==="molten"&&eturns%3===0)return warn({bonus:14,imgs:E.attack,text:"MOLTEN CHARGE! The hound crashes into you for {d}!",miss:10},"The lava hound's molten core flares… it's about to charge!",E.charge);
   if(E.bomb&&r100()<=E.bomb.chance)return warn({bonus:E.bomb.bonus,imgs:S("goblin_throw"),text:"BOOM! The bomb explodes for {d}!",miss:10},`The ${name} lights a bomb! It's about to throw it.`,S("goblin_bombprep"),900);
   if(isBoss&&!E.kind&&enraged&&eturns%3===0)return warn({bonus:10,imgs:E.slash,text:"The Werewolf's claws tear into you for {d}!",miss:10},"The Werewolf rears back, claws gleaming… a heavy blow is coming!",E.intro,900);
   strike(0,enraged?E.slash:E.attack)}
@@ -1311,20 +1323,20 @@ const STORES=[
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
 // [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
 const V=n=>"village/"+n+".png",VMAP=[
- ["windmill",9,21,15],["watermill",90,18,19],["gate",50,13,34,'data-v="on"',"ONWARD","The road on"],
- ["hall",27,40,35,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",75,40,31,'data-s="misc"',"POTIONS","Apothecary"],
- ["well",50,53,12],["smithy",25,63,30,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",75,63,33,'data-v="rest"',"REST","The inn"],
- ["campfire",50,75,10],["trader",25,86,31,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",75,86,31,'data-s="armor"',"ARMOR","Armor & shields"],
- ["sign",8,98,9,'data-v="paths"',"‹ PATHS","Other levels",[25,95]]];
+ ["windmill",9,25,14],["watermill",91,21,17],["gate",50,14,30,'data-v="on"',"ONWARD","The road on"],
+ ["hall",33,40,30,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",68,41,26,'data-s="misc"',"POTIONS","Apothecary"],
+ ["well",50,55,10],["smithy",27,63,27,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",73,63,28,'data-v="rest"',"REST","The inn"],
+ ["campfire",50,71,9],["trader",33,85,27,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",67,85,27,'data-s="armor"',"ARMOR","Armor & shields"],
+ ["sign",8,97,9,'data-v="paths"',"‹ PATHS","Other levels",[23,95]]];
 function villageMap(){const AR=362/510;
  const ground=`<svg class="vgnd" viewBox="0 0 362 510" preserveAspectRatio="none" aria-hidden="true"><defs>
   <filter id="vgr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .2  0 0 0 0 .06  0 0 0 -1.4 1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
   <radialGradient id="vpl"><stop offset="0" stop-color="#9c8058"/><stop offset=".8" stop-color="#8a6d47"/><stop offset="1" stop-color="#8a6d4700"/></radialGradient></defs>
   <rect width="362" height="510" fill="#4a7a38"/><ellipse cx="60" cy="140" rx="90" ry="60" fill="#3f6c30"/><ellipse cx="300" cy="420" rx="90" ry="70" fill="#41702f"/><ellipse cx="200" cy="270" rx="140" ry="60" fill="#538540"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 50V370C170 430 80 460 20 505M40 214H322M40 333H322M40 450H322"/>
-  <use href="#vrd" stroke="#5c4428" stroke-width="27"/><use href="#vrd" stroke="#8d714a" stroke-width="21"/></g>
-  <circle cx="181" cy="290" r="46" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
- const box=([n,cx,by,w])=>`left:${cx-w/2}%;width:${w}%;bottom:${100-by}%`;
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 60V150M181 440C150 470 70 480 20 505"/><ellipse id="vring" cx="181" cy="295" rx="118" ry="150"/>
+  <use href="#vrd" stroke="#5c4428" stroke-width="27"/><use href="#vring" stroke="#5c4428" stroke-width="27"/><use href="#vrd" stroke="#8d714a" stroke-width="21"/><use href="#vring" stroke="#8d714a" stroke-width="21"/></g>
+  <ellipse cx="181" cy="300" rx="62" ry="78" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
+ const box=([n,cx,by,w])=>`left:calc(${cx}% - ${w/2}% * var(--k));width:calc(${w}% * var(--k));bottom:${100-by}%`;
  const labels=VMAP.filter(x=>x[4]).map(([n,cx,by,w,a,l,sm,at])=>`<button class="vl" ${a} style="left:${at?at[0]:cx}%;top:${at?at[1]:by}%"><b>${l}</b><small>${sm}</small></button>`).join("");
  const pics=VMAP.map(x=>{const [n,cx,by,w,a]=x;return a?`<button class="vb" ${a} style="${box(x)};z-index:${by|0}" aria-hidden="true" tabindex="-1"><img src="${V(n)}" alt=""></button>`:`<img class="vd" src="${V(n)}" alt="" style="${box(x)};z-index:${by|0}">`}).join("");
  return `<div class="vmapw"><div class="vmap">${ground}${labels}${pics}<i class="vdusk"></i></div></div>`}
@@ -1339,7 +1351,7 @@ function pathsSheet(){return new Promise(res=>{const d=sheet(`<h2 class="engrave
  d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(b.dataset.l?LEVELS.find(l=>l.n==b.dataset.l):null)}})}
 function village(){return new Promise(res=>{P.place="village";refresh();music("title");
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
- const draw=say=>{d.innerHTML=`<div class="bsky">${stars()}</div>
+ let draw=say=>{d.innerHTML=`<div class="bsky">${stars()}</div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
   <div class="vit"><div class="bar" id="vhp"></div><div class="bar" id="vmp"></div></div>
   <p class="vsay">${esc(say||"Tap a building to go in.")}</p>
@@ -1358,6 +1370,10 @@ function village(){return new Promise(res=>{P.place="village";refresh();music("t
   else if(v==="paths"){const L=await pathsSheet();if(L&&L.place){
    await goPath(L.place);d.classList.add("out");await wait(300);d.remove();return res()}}
  }finally{delete d.dataset.busy;d.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot"))}};
+ const fit=()=>{const w=d.querySelector(".vmapw"),m=d.querySelector(".vmap");if(!w||!m)return;const W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;
+  let mw=W,mh=H;if(W/H>.92)mw=H*.92;else if(W/H<.5)mh=W/.5;m.style.width=mw+"px";m.style.height=mh+"px";m.style.setProperty("--k",Math.min(1,mh*.71/mw).toFixed(3))};
+ const ro=new ResizeObserver(fit);const watch=()=>{const w=d.querySelector(".vmapw");if(w){ro.disconnect();ro.observe(w);fit()}};
+ const draw0=draw;draw=(...a)=>{draw0(...a);watch()};new MutationObserver(()=>{if(!d.isConnected)ro.disconnect()}).observe($("layer"),{childList:true});
  draw()})}
 // beating a boss: always gold, a trophy the first time, and a lucky chance at a rare Wolf weapon.
 // The rare drop is likelier the stronger he was (the moon) and after every win without one, matches
