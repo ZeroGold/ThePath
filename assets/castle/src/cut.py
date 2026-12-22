@@ -5,7 +5,7 @@ from scipy import ndimage as nd
 PANELS={"idle":(0,80,408,450),"overdrive":(408,72,864,472),"slash":(0,518,434,815),"staff":(440,512,864,812),"bow":(262,800,705,1145)}
 TEXT=[(100,855,345,900),(500,470,770,514),(100,470,330,514)]
 # white that belongs to the drawing: faces, the mirror, the glow on his chest
-KEEP=[(140,130,195,195),(210,120,275,210),(590,120,665,215),(600,205,655,250),(195,540,270,640),(585,545,650,625),(390,845,470,915)]
+KEEP=[(140,130,195,195),(222,150,258,205),(610,148,646,200),(600,205,655,250),(222,575,262,625),(605,575,637,622),(415,868,450,915)]
 def key(path):
     im=np.asarray(Image.open(path).convert("RGB")).astype(float);lo=im.min(2)
     for x0,y0,x1,y1 in TEXT: im[y0:y1,x0:x1]=255;lo[y0:y1,x0:x1]=255
@@ -13,7 +13,7 @@ def key(path):
     # paper seen through a gap (bow string, bent arm): big and flat pure white
     ids=np.arange(1,n+1);size=nd.sum(lo>0,lab,ids);mean=nd.mean(lo,lab,ids);mid=nd.center_of_mass(lo>0,lab,ids)
     for i,s,m,(y,x) in zip(ids,size,mean,mid):
-        if s>=70 and m>=245.5 and not any(a<=x<=c and b<=y<=d for a,b,c,d in KEEP): paper|=lab==i
+        if s>=70 and m>=243 and not any(a<=x<=c and b<=y<=d for a,b,c,d in KEEP): paper|=lab==i
     a=1-lo/255                                   # how much ink sits on the white paper
     d=nd.distance_transform_edt(~paper)
     solid=np.clip((d-3)/12,0,1)                  # deep inside the drawing: opaque
