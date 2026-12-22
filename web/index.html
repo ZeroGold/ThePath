@@ -174,6 +174,14 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .sprw img.mirr{transform:scaleX(-1);animation:none;filter:hue-rotate(165deg) saturate(1.2) drop-shadow(0 0 7px #c9b8ffaa)!important}
 .helmfly{position:absolute!important;left:50%;top:14%;width:52px;z-index:5;animation:helmfly 1.4s cubic-bezier(.3,.2,.7,1) forwards}@keyframes helmfly{30%{transform:translate(60px,-50px) rotate(160deg)}to{transform:translate(130px,230px) rotate(520deg);opacity:0}}
 .bscreen.hollow .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 50% 60%,#8a3cff55,transparent 75%);animation:flick 2s ease-in-out infinite;pointer-events:none}
+.endl img{width:54px;height:48px;object-fit:contain;flex:none;margin-right:12px}.endl button{justify-content:flex-start}
+.swirl{position:absolute;inset:0;z-index:60;overflow:hidden;background:#0a041400;transition:background .8s}.swirl.dim{background:#0a0414b8}
+.swirl i{position:absolute;left:50%;top:45%;width:240%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;transition:opacity 1.5s ease-in}
+.swirl .sw1{background:repeating-conic-gradient(#3a0f5c 0 20deg,#8a1e3c 20deg 40deg,#125a66 40deg 60deg,#0a0414 60deg 90deg);-webkit-mask:radial-gradient(circle,#0000 4%,#000 30%);mask:radial-gradient(circle,#0000 4%,#000 30%);animation:swspin 1.1s linear infinite}
+.swirl .sw2{background:repeating-radial-gradient(circle,#0a0414 0 14px,#b04dff55 22px,#0a0414 34px);mix-blend-mode:screen;animation:swspin 2.3s linear infinite reverse}@keyframes swspin{to{rotate:360deg}}
+.swirl.go i{opacity:.75}.swirl.full i{opacity:1;transition:opacity .4s}.swirl.full{background:#0a0414;transition:none}.swirl.out{background:#0a041400;transition:background .5s}.swirl.out i,.swirl.out b{opacity:0;transition:opacity .9s}
+.swirl b{position:absolute;inset:0}.swirl span{position:absolute;font:900 30px Cinzel,serif;color:#ff9ad0;text-shadow:0 0 14px #b04dff,0 2px 0 #2a0830;animation:pop .3s cubic-bezier(.2,1.5,.4,1),bob .4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.swirl i,.swirl span{animation:none!important}}
 .vem2{animation:bob 4s ease-in-out infinite}
 .cine .cpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;filter:brightness(.75)}
 .bplate{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-width:420px;width:82%}
@@ -685,8 +693,27 @@ const spoils=async(trophy,tt,blade,bt,pic)=>{
  if(!P.gear.includes(trophy)){P.gear.push(trophy);refresh();await message("A Trophy",tt,"Take it",`<div class="art knart"><img src="${pic}" alt=""></div>`)}
  if(!P.weapons.includes(blade)){P.weapons.push(blade);refresh();sfx("fanfare");await message("Rare Drop!",bt,"Take it",knightArt("win"),"wincard");await offerEquip(blade)}};
 async function knightRewards(){await spoils("Broken Horn","One horn of his helmet, still warm.\n\nBroken Horn (accessory): a little more of everything.","Hollow Blade","His sword stays behind, humming.\n\nHollow Blade: it grows with every stat you have.",CAS("helm"));
- const first=!P.kwins;P.kwins=(P.kwins||0)+1;refresh();
- if(first){sfx("glass");if(await ask("A Cracked Mirror","A tall mirror stands where he fell. It wasn't there before.\n\nYou lift your hand. Your reflection doesn't.","Step through","Walk away"))return "theater"}}
+ P.kwins=(P.kwins||0)+1;refresh();return theEnd()}
+// "you beat the game": the three levels you cleared, and an Onward button that has no business being there.
+// Gives back the path to go to (already there, if it was the Jester's), or null for the Village
+function theEnd(){sfx("fanfare");music("title",1.5);return new Promise(res=>{const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm")};
+ const d=sheet(`<h2 class="engrave">You Beat the Game!</h2><div class="rule"></div><p>The Werewolf, the Dragon and the Black Knight are gone.\nThe path is quiet. There is nothing left to fight.</p><div class="opts endl">${LEVELS.filter(l=>pics[l.place]).map(l=>`<button data-l="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>Level ${l.n} · ${l.name}</b><small>${LVL[l.place].boss} beaten${LVL[l.place].wins()>1?` ×${LVL[l.place].wins()}`:""}</small></span></button>`).join("")}</div><div class="row"><button data-v="on">Onward</button><button class="gold" data-v="vil">To the Village</button></div>`);
+ d.firstChild.classList.add("wincard");
+ d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;
+  if(b.dataset.v==="on"){await jesterCall();d.remove();return res("theater")}
+  d.remove();res(b.dataset.l||null)}})}
+// there was nothing left to fight. Somebody laughs, the screen goes down the drain, and you're on his path
+async function jesterCall(){const st=$("stage"),o=document.createElement("div");o.className="swirl";o.innerHTML='<i class="sw1"></i><i class="sw2"></i><b></b>';st.append(o);
+ const things=[document.querySelector(".app"),$("layer")],load=warmLevel("theater");music(null);await wait(900);   // a beat of silence first
+ o.classList.add("dim");sfx("cackle",{vol:.9});const say=o.querySelector("b");
+ for(let i=0;i<9;i++){const h=document.createElement("span");h.textContent=i%3===2?"HA!":"HA";h.style.cssText=`left:${12+Math.random()*68}%;top:${10+Math.random()*74}%;font-size:${22+i*7}px;rotate:${Math.random()*50-25}deg`;say.append(h);await wait(i<3?330:210)}
+ o.classList.add("go");sfx("riser",{vol:.5});sfx("whoosh",{vol:.5,at:.5});
+ if(RM)await wait(700);else await tween(1900,k=>{const e=k*k*k;for(const t of things){t.style.transformOrigin="50% 45%";t.style.transform=`rotate(${(e*1080).toFixed(1)}deg) scale(${Math.max(.01,1-e).toFixed(3)})`}});
+ o.classList.add("full");await Promise.all([load,wait(500)]);
+ $("village")?.remove();document.querySelectorAll("#layer .sheet").forEach(x=>x.remove());P.jfound=1;await goPath("theater");$("status").textContent="Everything is the wrong way round. Somebody giggles.";
+ sfx("boom",{vol:.4});o.classList.add("out");
+ if(!RM)await tween(1100,k=>{const e=Math.pow(1-k,3);for(const t of things)t.style.transform=`rotate(${(-e*540).toFixed(1)}deg) scale(${(1-e*.98).toFixed(3)})`});
+ for(const t of things)t.style.transform=t.style.transformOrigin="";await wait(RM?400:100);o.remove()}
 async function jesterRewards(){await spoils("Jester's Mask","It is lighter than it looks. It might be humming.\n\nJester's Mask (accessory): you crit and dodge more.","Last Laugh","Something jingles in the dark.\n\nLast Laugh: two quick hits, and it grows with every stat you have.",THE("mask_1"));P.jwins=(P.jwins||0)+1;refresh()}
 // ---- copying you. Every move you've ever chosen falls into one of these; "big" ones he always warns you about
 const MOVEKIND={Attack:"hit",Clash:"big",Guard:"guard",Flurry:"hit","Vital Strike":"hit","Shock Strike":"hit","Shield Bash":"hit","Crushing Blow":"big",Finisher:"big","Blood Strike":"big",Payback:"big","Ground Slam":"big",Meteor:"big",
@@ -1077,6 +1104,10 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
   const g=ctx.createGain();env(g,a,d,peak);os.connect(g);g.connect(out);os.start(t);os.stop(t+a+d+.05)};
  const note=(type,f,at,d,peak=.3)=>{const os=ctx.createOscillator(),g=ctx.createGain();os.type=type;os.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(peak,t+at+.01);g.gain.exponentialRampToValueAtTime(.001,t+at+d);os.connect(g);g.connect(out);os.start(t+at);os.stop(t+at+d+.05)};
  ({whoosh:()=>noise("bandpass",400,2200,.12,.12,1.2,.8),
+   // his real laugh: low, slow, in a huge empty room, speeding up as it goes
+   cackle:()=>{const cv=cathedral();out.connect(cv);let at=0;for(let i=0;i<13;i++){const gap=i<4?.33:.2,f=(i<4?150:185)-(i%4)*13+(i>8?40:0);for(const[dt,ty,pk]of[[1,"sawtooth",.5],[1.015,"sawtooth",.4],[.5,"square",.22]]){const os=ctx.createOscillator(),fl=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),g=ctx.createGain(),w=gap*.72;
+     os.type=ty;os.frequency.setValueAtTime(f*dt*1.25,t+at);os.frequency.exponentialRampToValueAtTime(f*dt*.72,t+at+w);fl.type="bandpass";fl.frequency.setValueAtTime(880,t+at);fl.frequency.exponentialRampToValueAtTime(560,t+at+w);fl.Q.value=1.6;f2.type="lowpass";f2.frequency.value=2400;
+     g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(pk,t+at+.025);g.gain.exponentialRampToValueAtTime(.001,t+at+w);os.connect(fl);fl.connect(f2);f2.connect(g);g.connect(out);os.start(t+at);os.stop(t+at+w+.03)}at+=gap}},
    // the Jester: a falling "ha ha ha", two voices slightly apart
    laugh:()=>{for(let i=0;i<7;i++){const at=i*.135+(i>4?.05:0),f=430-i*26+(i%2)*34;for(const dt of[1,1.012]){const os=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();os.type="sawtooth";os.frequency.setValueAtTime(f*dt*1.18,t+at);os.frequency.exponentialRampToValueAtTime(f*dt*.82,t+at+.11);fl.type="bandpass";fl.frequency.value=1050;fl.Q.value=2.2;
      g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(.42,t+at+.018);g.gain.exponentialRampToValueAtTime(.001,t+at+.12);os.connect(fl);fl.connect(g);g.connect(out);os.start(t+at);os.stop(t+at+.14)}}},
@@ -1788,7 +1819,7 @@ function villageMap(){const AR=362/510;
  const labels=VMAP.filter(x=>x[4]).map(([n,cx,by,w,a,l,sm,at])=>`<button class="vl" ${a} style="left:${at?at[0]:cx}%;top:${at?at[1]:by}%"><b>${l}</b><small>${sm}</small></button>`).join("");
  const pics=VMAP.map(x=>{const [n,cx,by,w,a]=x;return a?`<button class="vb" ${a} style="${box(x)};z-index:${by|0}" aria-hidden="true" tabindex="-1"><img src="${V(n)}" alt=""></button>`:`<img class="vd" src="${V(n)}" alt="" style="${box(x)};z-index:${by|0}">`}).join("");
  return `<div class="vmapw"><div class="vmap">${ground}${labels}${pics}<i class="vdusk"></i></div></div>`}
-const LEVELS=[{n:1,place:"forest"},{n:2,place:"volcano",locked:()=>!P.wins},{n:3,place:"castle",locked:()=>!P.dwins},{n:4,place:"theater",secret:()=>!P.kwins}].map(l=>({...l,name:LVL[l.place].name,boss:"the "+LVL[l.place].boss}));
+const LEVELS=[{n:1,place:"forest"},{n:2,place:"volcano",locked:()=>!P.wins},{n:3,place:"castle",locked:()=>!P.dwins},{n:4,place:"theater",secret:()=>!P.jfound&&!P.jwins}].map(l=>({...l,name:LVL[l.place].name,boss:"the "+LVL[l.place].boss}));
 // warm up a path's pictures before you first walk it (at most 10 s)
 const warmed={};function warmLevel(key){const L=LVL[key];if(!L.assets||!L.assets.length||warmed[key])return Promise.resolve();warmed[key]=1;
  return Promise.race([Promise.all(L.assets.map(u=>new Promise(ok=>{const im=new Image();keep.push(im);im.onload=im.onerror=()=>ok();im.src=u}))),wait(10000)])}
@@ -1814,6 +1845,7 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
   else if(v==="bag"){await inventory();draw()}
   else if(v==="menu"){menu();}
   else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");refresh();draw("You rest at the inn. Your wounds close and your mind clears.");d.querySelector('.vb[data-v="rest"]')?.classList.add("hot");setTimeout(()=>d.querySelector(".vb.hot")?.classList.remove("hot"),250)}
+  else if(v==="on"&&P.kwins){const k=await theEnd();if(!k){music("title");return}if(k!=="theater")await goPath(k);d.classList.add("out");await wait(300);d.remove();return res()}
   else if(v==="on"){const nx=P.dwins?"castle":"volcano";if(await ask("The Road On",P.dwins?"Past the mountain, black towers stand against the sky.\nThe road was built for someone who never came home.":"Past the village, the path climbs toward a smoking volcano.\nSomething huge sleeps up there.","Set out","Stay")){
    await goPath(nx);d.classList.add("out");await wait(300);d.remove();return res()}draw()}
   else if(v==="paths"){const L=await pathsSheet();if(L&&L.place){
@@ -1862,7 +1894,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(L.data().idle,L.eyes());await endOfPath(shade);
    if(await fight(L.boss,bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);const ph=phase();
     await message("Victory!",`${L.win}\n\n${P.gold} G · Level ${P.lv}`,"Continue",knightArt("win"),"wincard");
-    const on=await L.rewards(ph);if(on)await goPath(on);else await village()}}
+    const on=await L.rewards(ph);if(on){if(P.place!==on||on!=="theater")await goPath(on)}else await village()}}
  }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
@@ -1911,7 +1943,7 @@ function habitsSheet(){const add=m=>{const t={};for(const f of["small","big"])fo
 function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k]}" data-o="${k}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`;
  const d=sheet(`<h2 class="engrave">Menu</h2><div class="rule"></div><div class="opts">${sw("cine","Cinematic mode","Every move plays out as a short scene: your knight heads off and you see what he runs into.")}${sw("fig","Figurine mode","The knight and the Werewolf are game pieces that hop along the map.")}
   <button data-o="help"><span><b>How to play</b><small>Show the guide again.</small></span></button></div>
-  <h3 class="sec">DEV TOOLS</h3><div class="devt"><button data-o="dgold">+100 G</button><button data-o="dlv">+1 level</button><button data-o="dvil">To the Village</button><button data-o="new">New game</button><button data-o="habits" style="grid-column:1/-1">My habits</button><button data-o="go" data-k="castle">Castle path</button><button data-o="go" data-k="castle" data-b="1">Black Knight</button><button data-o="go" data-k="theater">Theater path</button><button data-o="go" data-k="theater" data-b="1">Jester</button></div>
+  <h3 class="sec">DEV TOOLS</h3><div class="devt"><button data-o="dgold">+100 G</button><button data-o="dlv">+1 level</button><button data-o="dvil">To the Village</button><button data-o="new">New game</button><button data-o="habits" style="grid-column:1/-1">My habits</button><button data-o="end" style="grid-column:1/-1">The ending</button><button data-o="go" data-k="castle">Castle path</button><button data-o="go" data-k="castle" data-b="1">Black Knight</button><button data-o="go" data-k="theater">Theater path</button><button data-o="go" data-k="theater" data-b="1">Jester</button></div>
   <div class="row"><button class="gold" data-o="close">Done</button></div>`);
  d.onclick=e=>{const b=e.target.closest("[data-o]");if(!b){if(e.target===d)d.remove();return}const o=b.dataset.o;
   if(o==="close")d.remove();else if(o==="help"){d.remove();tutorial()}
@@ -1919,6 +1951,7 @@ function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k
   else if(o==="dlv"){gainXP(XP_NEED(P.lv)-P.xp);refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`Now LV ${P.lv}`;sfx("ping",{vol:.3})}
   else if(o==="dvil"){if(busy||$("village"))return;d.remove();village()}
   else if(o==="habits"){d.remove();habitsSheet()}
+  else if(o==="end"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;theEnd().then(k=>k?k==="theater"||goPath(k):village())}
   else if(o==="go"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;goPath(b.dataset.k).then(()=>{if(b.dataset.b){dist=PATH-1;$("status").textContent=`The ${here().boss} is one step away.`;refresh()}})}
   else if(o==="new"){d.remove();ask("New Game","Start over from level 1?\nYour saved progress on this device will be erased.","Start over","Cancel").then(y=>{if(!y)return;try{localStorage.removeItem(SAVE)}catch(e){}$("village")?.remove();leaveVillage?.();leaveVillage=null;preBuffs=[];newPlayer();buildTrack();reset();music("path")})}
   else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
