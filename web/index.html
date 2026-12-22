@@ -16,6 +16,7 @@
 :root{--bg:#070b18;--panel:#0f1528;--panel2:#161d36;--line:#3a3222;--gold:#d8b26a;--gold2:#8a6a34;--ink:#ece6d6;--mute:#9aa0b4;--moon:#e8c870;--silver:#eee9dc;--hp:#c8403a;--mp:#3f86d8;--good:#6cc48a;--weak:#ff8a2a;--ember:#f08a2c;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden}
+body{user-select:none;-webkit-user-select:none}button{touch-action:manipulation}
 #stage{position:fixed;left:0;top:0;width:var(--sw,100vw);height:var(--sh,100vh);transform:scale(var(--zs,1));transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#0b1430 0%,#0a1024 45%,#070b18 100%)}
@@ -26,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya San
 .sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:calc(32*var(--vh))}
 .fog{position:absolute;left:-20%;right:-20%;bottom:0;height:calc(30*var(--vh));background:radial-gradient(50% 60% at 30% 100%,#9aa6c822,transparent),radial-gradient(50% 50% at 75% 100%,#9aa6c81c,transparent);animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translateX(6%)}}
-.app{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.app{width:100%;max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
 /* title: one lockup for the header and the title screen, sized in em so the big one can shrink into the small one.
    Each line is stacked copies of the text: dark outline, a light top edge, the metal face, a passing shine */
 .logo{margin:0;font:400 var(--ls,clamp(38px,calc(11.4*var(--vw)),56px))/1 Cinzel,serif;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -190,8 +191,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bscreen .acts button small{font:500 14px "Alegreya Sans";color:var(--mute);letter-spacing:0}
 .bscreen .acts button:first-child{border-color:#e0943a;background:linear-gradient(#5a3c22,#2a1c12)}
 .shopv{gap:10px}.shtop{display:flex;justify-content:space-between;align-items:flex-start}
-.shopv .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}.shopv .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
-.shopv .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}.shopv .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
+:is(.shopv,.vil) .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}:is(.shopv,.vil) .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
+:is(.shopv,.vil) .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}:is(.shopv,.vil) .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
 .stall{position:relative;flex:1 1 auto;min-height:150px}.shopv .stall{flex:0 0 auto;height:108px;min-height:0}.stall img{position:absolute;image-rendering:pixelated;bottom:6%}
 .stall .st{left:50%;translate:-50% 0;bottom:0;height:100%;max-width:100%;object-fit:contain;image-rendering:auto}
 .wares{padding:10px 10px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.merch h4{margin:0 0 6px;font:700 13px "Alegreya Sans";letter-spacing:.2em;color:var(--gold)}
@@ -225,6 +226,10 @@ html.short .merch img{width:64px;height:72px}
 .invc .item{background:linear-gradient(#121a33,#0b1022);border-color:#3a3222;min-height:58px}
 .invc .item b{font:700 17px Cinzel,serif}.invc .item.eq{border-color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
 .invc .item.none{opacity:.6}.cnt{font:700 15px "Alegreya Sans";font-style:normal;color:var(--gold)}
+/* the way out of a long list stays in reach */
+.invc .row:last-child{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin:14px -16px 0!important;padding:10px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0b102200,#0b1022 14px);z-index:1}
+.bar.low{animation:low 1s ease-in-out infinite alternate}@keyframes low{to{border-color:#ff6b5e;box-shadow:inset 0 2px 4px #000c,0 0 10px #ff4a3acc}}
+@media(prefers-reduced-motion:reduce){.bar.low{animation:none;border-color:#ff6b5e}}
 .pill{font:700 12px "Alegreya Sans";letter-spacing:.12em;text-transform:uppercase;color:#1d1406;background:linear-gradient(#f3d58f,#c99a48);padding:4px 10px;border-radius:999px}
 /* battle: results, boss presence, button states */
 .result{position:absolute;left:50%;top:38%;translate:-50% -50%;z-index:7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 26px 12px;white-space:nowrap;
@@ -375,6 +380,7 @@ html.tall .tagline{display:block}
 @media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick,#track .vem{animation:none}}
 
 /* DEV: level tile, character sheet, skill list, stores, village */
+.stats .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.stats .lvt.pts span{color:var(--gold);font-weight:700}
 .stats button.stat{font:inherit;color:inherit;background:linear-gradient(#121a33ee,#0b1022ee);min-height:0;padding:8px 4px;letter-spacing:0;position:relative}
 .stats button.stat b{display:block;font:700 19px Cinzel,serif;color:var(--gold)}.stats button.stat span{font-size:13px;color:var(--mute)}
 .lvt.pts::after,.vrow .pts::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:tw 1.6s ease-in-out infinite}
@@ -644,7 +650,7 @@ async function dragonRewards(ph){
    let pick=DRAGONDROP[order[0]];
    if(!left.includes(pick))pick=left[Math.floor(Math.random()*left.length)];
    P.weapons.push(pick);P.dpity=0;refresh();sfx("fanfare");
-   await message("Rare Drop!",`Something still glows in the ash.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}.`,"Take it",knightArt("win"),"wincard")}
+   await message("Rare Drop!",`Something still glows in the ash.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}.`,"Take it",knightArt("win"),"wincard");await offerEquip(pick)}
   else P.dpity=(P.dpity||0)+1}
  P.dwins=(P.dwins||0)+1;refresh()}
 const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
@@ -693,7 +699,7 @@ bossFor=ph=>{const l=Math.max(0,P.lv-1),L=here(),D=L.data();// bosses grow with 
  return {...D,...(!TUNE.wolfFire&&L.key==="forest"?{weak:D.weak.filter(x=>x!=="fire")}:{}),ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
  if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
- el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`}
+ el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`;el.classList.toggle("low",label==="HP"&&el.id!=="eb"&&v/max<=.3)}
 function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
  const f=ph/4,R=size/2,rx=Math.abs(1-2*f)*R,sweep=f<.5?0:1;
  const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#eee9dc"/>`;
@@ -780,7 +786,7 @@ function refresh(){
  const m=$("moon");m.className="moonline"+(full?" full":"");
  const L=here();m.innerHTML=L.clockSvg(ph,34)+`<div class="mp"><b>${L.clock[ph]}</b><span class="small">${full?L.clockMax:`${L.clockNext} ${left} move${left>1?"s":""}`}</span></div><div class="ws"><small>${L.boss.toUpperCase()} · LV ${b.lv}</small><span>HP ${b.hp} · ATK ${b.atk}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
- $("stats").innerHTML=`<div class="stat frame"><b>${P.gold} G</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><button class="stat frame lvt${P.pts?" pts":""}" id="lvt" aria-label="Your knight: level ${P.lv}${P.pts?`, ${P.pts} points to spend`:""}"><b>LV ${P.lv}</b><span>XP ${P.xp}/${XP_NEED(P.lv)}</span></button>`;
+ $("stats").innerHTML=`<div class="stat frame"><b>${P.gold} G</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><button class="stat frame lvt${P.pts?" pts":""}" id="lvt" aria-label="Your knight: level ${P.lv}${P.pts?`, ${P.pts} points to spend`:""}"><b>LV ${P.lv}</b><span>${P.pts?`+${P.pts} point${P.pts>1?"s":""}`:`XP ${P.xp}/${XP_NEED(P.lv)}`}</span></button>`;
  save();
 }
 // saving: the whole run is kept on this device, so closing the app loses nothing
@@ -794,6 +800,7 @@ function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||
  dist=z.dist|0;turns=z.turns|0;
  // the game always opens on a path: a save made in the Village picks up at the start of the path you last walked
  if(!LVL[P.place]){P.place=LVL[P.path]?P.path:"forest";dist=0;turns=0}
+ if(!(P.hp>0)){P.hp=1e9;dist=0;turns=0}  // closed the app while falling: back at the start, healed
  recalc();if(LVL[P.place]&&P.place!=="forest"){warmLevel(P.place);buildTrack()}refresh();return true}catch(e){return false}}
 // gaining XP: every level gives points to spend however you like, and a full heal
 function gainXP(n){P.xp+=n;let up=0;while(P.xp>=XP_NEED(P.lv)){P.xp-=XP_NEED(P.lv);P.lv++;P.pts+=PTS_PER_LV;up++}if(up){P.hp=P.maxhp;P.mp=P.maxmp}return up}
@@ -826,6 +833,11 @@ function forYou(n,k){
  return POTIONS[n].desc}
 const owns=(n,k)=>k==="w"?P.weapons.includes(n):k==="g"?P.gear.includes(n):k==="s"?P.skills.includes(n):false;
 const price=(n,k)=>(k==="w"?WEAPONS:k==="g"?GEAR:k==="s"?SKILLS:POTIONS)[n].price;
+const slotOf=n=>Object.keys(P.wear).find(k=>P.wear[k]===n);
+const inUse=(n,k)=>k==="w"?P.eq===n:k==="g"?!!slotOf(n):true;
+// put it on; returns what it replaced, if anything
+function don(n,k){if(k==="w"){const was=P.eq;P.eq=n;return was}
+ const g=GEAR[n],sl=g.slot==="acc"?(!P.wear.acc1?"acc1":"acc2"):g.slot,was=P.wear[sl];P.wear[sl]=n;recalc();return was}
 // a store: the wandering salesman, or one of the Village's five. stock = [name, kind] or ["#Header"]
 const SALESMAN=[["Sword","w"],["Longsword","w"],["Silver Sword","w"],["Hero Sword","w"],["Potion","p"],["Ether","p"]];
 // (experiment) something for every stat
@@ -833,10 +845,11 @@ const SALESMAN_WIDE=[["Sword","w"],["Silver Sword","w"],["Thief's Pair","w"],["O
 function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);music("shop");let sel=null,say=o.say||"Rare wares for a brave soul…",paid=false,tab=0,flt="";
  const kind=n=>stock.find(z=>z[0]===n)[1];
  const buy=()=>{const k=kind(sel),pr=price(sel,k);if(owns(sel,k)||P.gold<pr)return;P.gold-=pr;paid=true;sfx("coin");
-  if(k==="w"){P.weapons.push(sel);say=`The ${sel} is yours. Equip it from your Inventory.`}
-  else if(k==="g"){P.gear.push(sel);say=`The ${sel} is yours. Wear it from your Inventory.`}
+  if(k==="w"){P.weapons.push(sel);say=`The ${sel} is yours. Equip it now, if you like.`}
+  else if(k==="g"){P.gear.push(sel);say=`The ${sel} is yours. Put it on now, if you like.`}
   else if(k==="s"){P.skills.push(sel);const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=sel;say=`${sel}: learned, and ready in a skill slot.`}else say=`${sel}: learned. Swap it into a slot from Your Knight, here in the Village.`}
   else{P.items[sel]=(P.items[sel]||0)+1;say=`One ${sel}. Mind you don't drop it.`}refresh();draw()};
+ const wear=()=>{const k=kind(sel);if(!owns(sel,k)||inUse(sel,k))return;const was=don(sel,k);sfx("ping",{vol:.25});say=`${sel}: ${k==="w"?"in your hand":"on you"} now.${was?` The ${was} goes in your bag.`:""}`;refresh();draw()};
  // "@Name" markers make tabs; the items after a marker belong to that tab. No markers = one plain list.
  const groups=[];stock.forEach(z=>{if(z[0][0]==="@")groups.push({name:z[0].slice(1),items:[]});else{if(!groups.length)groups.push({name:"",items:[]});groups[groups.length-1].items.push(z)}});
  const cur=()=>groups[Math.max(0,Math.min(tab,groups.length-1))];
@@ -847,42 +860,40 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;return n
  // the tab's wares, cut down by the stat filter; best fit first, owned ones last
  const shown=()=>{const it=cur().items.filter(z=>!flt||bubs(...z).includes(flt)).map((z,i)=>({z,i,o:owns(...z),f:fit(z)}));
   it.sort((a,b)=>a.o-b.o||b.f-a.f||a.i-b.i);const best=it.find(x=>!x.o&&x.f>0);return it.map(x=>[x.z,x===best&&it.some(y=>y!==x&&y.f<x.f)])};
- const card=([[n,k],best])=>{const own=owns(n,k),pr=price(n,k),poor=!own&&P.gold<pr;return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}${best?" best":""}" data-w="${esc(n)}"><b>${best?"<i>★</i>":""}${esc(n)}</b><span class="wt"><span class="bubs">${bubs(n,k).map(x=>`<span class="bub${x===top?" me":""}">${STATN[x]}</span>`).join("")}</span><em>${own?"Owned":pr+" G"}</em></span></button>`};
+ const card=([[n,k],best])=>{const own=owns(n,k),pr=price(n,k),poor=!own&&P.gold<pr;return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}${best?" best":""}" data-w="${esc(n)}"><b>${best?"<i>★</i>":""}${esc(n)}${k==="p"&&P.items[n]?` <em class="cnt">×${P.items[n]}</em>`:""}</b><span class="wt"><span class="bubs">${bubs(n,k).map(x=>`<span class="bub${x===top?" me":""}">${STATN[x]}</span>`).join("")}</span><em>${own?"Owned":pr+" G"}</em></span></button>`};
  const stats=()=>Object.keys(STATN).filter(x=>cur().items.some(z=>bubs(...z).includes(x)));
  const body=()=>{const st=stats();if(!st.includes(flt))flt="";return (st.length>1&&o.title?`<div class="wflt"><button data-f=""${flt?"":' class="on"'}>All</button>${st.map(x=>`<button data-f="${x}"${x===flt?' class="on"':""}>${STATN[x]}</button>`).join("")}</div>`:"")+`<div class="wlist">${shown().map(card).join("")}</div>`};
  const bindWares=()=>{d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const n=b.dataset.w,k=kind(n),pr=price(n,k);draw.top=d.querySelector(".wlist").scrollTop;
    if(sel===n&&!owns(n,k)&&P.gold>=pr)return buy();   // a second tap buys, too
-   sel=n;say=owns(n,k)?"You already have that one, friend.":forYou(n,k)+(P.gold<pr?" Come back with more coin.":"");draw()})};
- const draw=()=>{const k=sel&&kind(sel),pr=sel&&price(sel,k);const label=!sel?"Buy":owns(sel,k)?"Owned":P.gold<pr?`Need ${pr} G`:`Buy · ${pr} G`;
+   sel=n;say=owns(n,k)?(inUse(n,k)?"You already have that one, friend.":`Yours already. ${forYou(n,k)}`):forYou(n,k)+(P.gold<pr?" Come back with more coin.":"");draw()})};
+ const draw=()=>{const k=sel&&kind(sel),pr=sel&&price(sel,k);const label=!sel?"Buy":owns(sel,k)?(k==="s"?"Learned":inUse(sel,k)?(k==="w"?"Equipped":"Worn"):k==="w"?"Equip":"Wear"):P.gold<pr?`Need ${pr} G`:`Buy · ${pr} G`;
   d.innerHTML=`<div class="bsky">${stars()}</div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">${esc(title)}</b></div><div class="bplate frame sp gp${paid?" paid":""}"><i></i><b>${P.gold} G</b></div></div>
   <div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The merchant's stall"></div>
   <div class="bpanel frame wares">${groups.length>1?`<div class="wtabs">${groups.map((g,i)=>`<button data-tab="${i}"${i===tab?' class="on"':""}>${esc(g.name)}</button>`).join("")}</div>`:""}<div class="wbody">${body()}</div></div>
   <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
-  <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${label.startsWith("Buy ·")?"":"disabled"}>${label}</button></div>`;paid=false;
+  <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${/^(Buy ·|Equip$|Wear$)/.test(label)?"":"disabled"}>${label}</button></div>`;paid=false;
   const wl=d.querySelector(".wlist");if(draw.top)wl.scrollTop=draw.top;
   const reb=()=>{d.querySelector(".wbody").innerHTML=body();bindWares();bindF()};
   const bindF=()=>d.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;sfx("ping",{vol:.15});reb()});
   bindWares();bindF();
   d.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;draw.top=0;d.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));reb()});
-  d.querySelector("#buy").onclick=()=>{draw.top=d.querySelector(".wlist").scrollTop;buy()};
+  d.querySelector("#buy").onclick=()=>{draw.top=d.querySelector(".wlist").scrollTop;owns(sel,kind(sel))?wear():buy()};
   d.querySelector("#leave").onclick=()=>{music(o.after||"path");d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
 // inventory: gear to wear, and potions. In a fight (b = the fight's flask count and buffs) drinking takes your turn.
 function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
- const slotOf=n=>Object.keys(P.wear).find(k=>P.wear[k]===n);
  const draw=()=>{const sec=(t,list)=>list.length?`<h3 class="sec">${t}</h3>`+list.join(""):"";
-  d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div>
+  d.firstChild.innerHTML=`<h2 class="engrave">${inBattle?"Items":"Inventory"}</h2><div class="rule"></div>
   <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span>${inBattle?`<span>Flasks ${b.flasks}/${FLASKS}</span>`:""}${prep?`<span>Ready ${preBuffs.length}/${FLASKS}</span>`:""}</div>`+
-  sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">Hits ${wDmg(n)}${w.hits?" twice":""} · grows with ${bestOf(w.sc)}${w.el==="silver"?" · silver":""}</span></div>${on?'<span class="pill">Equipped</span>':inBattle?"":`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
+  (inBattle?"":sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">Hits ${wDmg(n)}${w.hits?" twice":""} · grows with ${bestOf(w.sc)}${w.el==="silver"?" · silver":""}</span></div>${on?'<span class="pill">Equipped</span>':`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
   ["armor","shield","acc"].map(sl=>sec({armor:"ARMOR",shield:"SHIELDS",acc:"ACCESSORIES"}[sl],P.gear.filter(n=>GEAR[n].slot===sl).map(n=>{const on=!!slotOf(n);
-   return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${esc((gearText(GEAR[n])||GEAR[n].desc))}${gearText(GEAR[n])&&GEAR[n].fx?" · "+esc(GEAR[n].desc):""}</span></div>${inBattle?(on?'<span class="pill">Worn</span>':""):`<button data-g="${esc(n)}">${on?"Take off":"Wear"}</button>`}</div>`}))).join("")+
-  `<h3 class="sec">ITEMS</h3>`+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],can=c&&(inBattle?b.flasks>0:!x.buff||(prep&&preBuffs.length<FLASKS));
-   return `<div class="item${c?"":" none"}"><div><b>${esc(n)} <em class="cnt">×${c}</em></b><span class="small">${esc(x.desc)}${x.buff&&!inBattle&&!prep?" (in a fight)":""}</span></div><button data-u="${esc(n)}" ${can?"":"disabled"}>${inBattle&&!b.flasks&&c?"No flasks":"Use"}</button></div>`}).join("")+
+   return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${esc((gearText(GEAR[n])||GEAR[n].desc))}${gearText(GEAR[n])&&GEAR[n].fx?" · "+esc(GEAR[n].desc):""}</span></div><button data-g="${esc(n)}">${on?"Take off":"Wear"}</button></div>`}))).join("")+
+  `<h3 class="sec">ITEMS</h3>`)+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],full=!x.buff&&!(inBattle&&WEAPONS[P.eq].sip)&&!(x.hp&&P.hp<P.maxhp||x.mp&&P.mp<P.maxmp),can=c&&!full&&(inBattle?b.flasks>0:!x.buff||(prep&&preBuffs.length<FLASKS));
+   return `<div class="item${c?"":" none"}"><div><b>${esc(n)} <em class="cnt">×${c}</em></b><span class="small">${esc(x.desc)}${x.buff&&!inBattle&&!prep?" (in a fight)":""}</span></div><button data-u="${esc(n)}" ${can?"":"disabled"}>${inBattle&&!b.flasks&&c?"No flasks":full&&c?"Full":"Use"}</button></div>`}).join("")+
   `<div class="row" style="margin-top:14px"><button id="close">Close</button></div>`;
   d.querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>{P.eq=x.dataset.e;sfx("ping",{vol:.25});draw();refresh()});
-  d.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{const n=x.dataset.g,g=GEAR[n],on=slotOf(n);
-   if(on)P.wear[on]=null;else if(g.slot==="acc"){P.wear[!P.wear.acc1?"acc1":!P.wear.acc2?"acc2":"acc2"]=n}else P.wear[g.slot]=n;
-   recalc();sfx("ping",{vol:.25});draw();refresh()});
+  d.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{const n=x.dataset.g,on=slotOf(n);
+   if(on){P.wear[on]=null;recalc()}else don(n,"g");sfx("ping",{vol:.25});draw();refresh()});
   d.querySelectorAll("[data-u]").forEach(x=>x.onclick=()=>{const n=x.dataset.u,p=POTIONS[n];P.items[n]--;
    if(p.buff&&prep){preBuffs.push(n);sfx("heal");draw();return}
    if(p.buff){d.remove();return res({text:b.buff(p.buff,n),drink:1})}
@@ -901,8 +912,8 @@ function character(){return new Promise(res=>{const d=sheet("");d.firstChild.cla
   ${P.skills.some(n=>!P.slots.includes(n))?`<h3 class="sec">KNOWN SKILLS</h3>`+P.skills.filter(n=>!P.slots.includes(n)).map(n=>`<div class="item"><div><b>${esc(n)}</b><span class="small">Best with ${STATN[SKILLS[n].st]}. ${esc(SKILLS[n].desc)}</span></div>${inVil?`<button data-k="${esc(n)}" ${P.slots.includes(null)?"":"disabled"}>Equip</button>`:""}</div>`).join(""):""}
   ${inVil?"":`<p class="small" style="text-align:center">Skills are swapped in the Village.</p>`}
   <div class="row" style="margin-top:14px"><button id="close" class="gold">Done</button></div>`;
-  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;P.pts--;P.st[k]++;if(k==="con")P.hp+=10;if(k==="int")P.mp+=5;recalc();sfx("ping",{vol:.3});draw();refresh()});
-  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;P.pts++;P.st[k]--;recalc();draw();refresh()});
+  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
+  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
   d.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{P.slots[+x.dataset.x]=null;draw();refresh()});
   d.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=x.dataset.k;sfx("ping",{vol:.25})}draw();refresh()});
   d.querySelector("#close").onclick=()=>{d.remove();res()}};draw()})}
@@ -1249,7 +1260,6 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");c.dataset.heavy=B.heavy?1:"";c.dataset.weak=(E.weak||[]).join(" ");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
   const sk=c.querySelector("#skls"),eq=P.slots.filter(Boolean);if(sk)sk.textContent=eq.length?`${eq.filter(usable).length} of ${eq.length} ready`:"None equipped";
-  
   bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
  const lock=l=>btns.forEach(b=>b.disabled=l);
  // idle unless acting: play a short pose sequence, then back to the idle frame
@@ -1564,7 +1574,8 @@ async function goPath(key){P.place=P.path=key;if(LVL[key].assets&&!warmed[key]){
 // the Paths sheet: resolves with the chosen level, or null for Stay
 function pathsSheet(){return new Promise(res=>{const d=sheet(`<h2 class="engrave">Paths</h2><div class="rule"></div><div class="opts">${LEVELS.map(l=>{const lk=l.locked&&l.locked(),w=LVL[l.place].wins();return `<button data-l="${l.n}"${lk?" disabled":""}><span><b>Level ${l.n} · ${l.name}</b><small>${lk?"Beat the level before it first":`Boss: ${l.boss}${w>0?` · Cleared ×${w}`:""}`}</small></span></button>`}).join("")}</div><div class="row"><button data-v="stay">Stay</button></div>`);
  d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(b.dataset.l?LEVELS.find(l=>l.n==b.dataset.l):null)}})}
-function village(){return new Promise(res=>{P.place="village";refresh();music("title");
+let leaveVillage=null;
+function village(){return new Promise(res=>{leaveVillage=res;P.place="village";refresh();music("title");
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
  let draw=say=>{d.innerHTML=`<div class="bsky">${stars()}</div>
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
@@ -1594,6 +1605,7 @@ function village(){return new Promise(res=>{P.place="village";refresh();music("t
 // The rare drop is likelier the stronger he was (the moon) and after every win without one, matches
 // how you fight (your best stat), and never repeats.
 const WOLFDROP={str:"Wolfsbane",dex:"Twin Fangs",int:"Moonlight",def:"Full Moon",con:"Feral"};
+async function offerEquip(n){if(await ask(`Equip the ${n}?`,`${forYou(n,"w")}\n\nYou can always change weapons in your Inventory.`,"Equip","Not now")){don(n,"w");refresh()}}
 async function bossRewards(ph){
  if(!P.gear.includes("Werewolf Fang")){P.gear.push("Werewolf Fang");refresh();
   await message("A Trophy","You pry a fang from the fallen Werewolf.\n\nWerewolf Fang (accessory): crits heal you.","Take it",`<div class="art knart"><img src="${S("werewolf_0")}" alt=""></div>`)}
@@ -1603,7 +1615,7 @@ async function bossRewards(ph){
    let pick=(order[0]==="str"&&order[1]==="dex"||order[0]==="dex"&&order[1]==="str")&&P.st.str===P.st.dex&&P.st.str>1?"Moonhowl":WOLFDROP[order[0]];
    if(!left.includes(pick))pick=left[Math.floor(Math.random()*left.length)];
    P.weapons.push(pick);P.pity=0;refresh();sfx("fanfare");
-   await message("Rare Drop!",`Among the Werewolf's things, something gleams.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}, and it grows stronger the longer a fight lasts.`,"Take it",knightArt("win"),"wincard")}
+   await message("Rare Drop!",`Among the Werewolf's things, something gleams.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}, and it grows stronger the longer a fight lasts.`,"Take it",knightArt("win"),"wincard");await offerEquip(pick)}
   else P.pity++}
  P.wins++;refresh()}
 let busy=false;
@@ -1678,7 +1690,7 @@ function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k
   else if(o==="dgold"){P.gold+=100;refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`${P.gold} G`;sfx("coin")}
   else if(o==="dlv"){gainXP(XP_NEED(P.lv)-P.xp);refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`Now LV ${P.lv}`;sfx("ping",{vol:.3})}
   else if(o==="dvil"){if(busy||$("village"))return;d.remove();village()}
-  else if(o==="new"){d.remove();ask("New Game","Start over from level 1?\nYour saved progress on this device will be erased.","Start over","Cancel").then(y=>{if(!y)return;try{localStorage.removeItem(SAVE)}catch(e){}$("village")?.remove();newPlayer();reset();music("path")})}
+  else if(o==="new"){d.remove();ask("New Game","Start over from level 1?\nYour saved progress on this device will be erased.","Start over","Cancel").then(y=>{if(!y)return;try{localStorage.removeItem(SAVE)}catch(e){}$("village")?.remove();leaveVillage?.();leaveVillage=null;preBuffs=[];newPlayer();buildTrack();reset();music("path")})}
   else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
  d.querySelector("[data-o=close]").focus({preventScroll:true})}
 $("menu").onclick=()=>{if(!busy)menu()};
