@@ -1081,17 +1081,23 @@ function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promis
 // your knight: level, stat points to spend, and the skills in your slots (swapped only in the Village)
 function character(){return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc","chr");const was={...P.st},inVil=P.place==="village";
  const eff={str:()=>`Weapon hits ${wDmg()}`,int:()=>`Spells +${spellBonus()} · Max MP ${P.maxmp}`,dex:()=>`Dodge +${dodgeCh()}% · Crit ${critCh()}%`,con:()=>`Max HP ${P.maxhp}`,def:()=>`Blows −${armorDef()} · Guard ${guardPct()}%`};
+ // moving points in the Village keeps you at the same share of health and mana, so a respec is never a free heal
+ const keep=f=>{const a=P.hp/P.maxhp,b=P.mp/P.maxmp;f();recalc();P.hp=Math.max(1,Math.round(P.maxhp*a));P.mp=Math.round(P.maxmp*b)};
  const draw=()=>{const need=XP_NEED(P.lv);
   d.firstChild.innerHTML=`<h2 class="engrave">Your Knight</h2><div class="rule"></div>
   <div class="lvl"><b>Level ${P.lv}</b><div class="bar xpb"><i style="width:${Math.round(P.xp/need*100)}%"></i><span>XP ${P.xp}/${need}</span></div></div>
   <p class="ptsl">${P.pts?`<b>${P.pts}</b> point${P.pts>1?"s":""} to spend`:"No points to spend. Level up to earn more."}</p>
   <div class="stl">${STATS.map(([k,l])=>`<div class="item"><div><b>${l} <em class="cnt">${P.st[k]}</em></b><span class="small">${eff[k]()}</span></div><button data-m="${k}" aria-label="${l} down" ${P.st[k]>was[k]?"":"disabled"}>−</button><button class="gold" data-p="${k}" aria-label="${l} up" ${P.pts?"":"disabled"}>+</button></div>`).join("")}</div>
+  ${inVil&&STATS.some(([k])=>P.st[k]>1)?`<div class="row"><button id="respec">Respec: take all points back</button></div>`:""}
   <h3 class="sec">SKILL SLOTS</h3>${P.slots.map((n,i)=>`<div class="item${n?" eq":" none"}"><div><b>${n?esc(n):"Empty slot"}</b><span class="small">${n?`Best with ${STATN[SKILLS[n].st]}. ${esc(SKILLS[n].desc)}`:"Equip a skill below."}</span></div>${n&&inVil?`<button data-x="${i}">Remove</button>`:""}</div>`).join("")}
   ${P.skills.some(n=>!P.slots.includes(n))?`<h3 class="sec">KNOWN SKILLS</h3>`+P.skills.filter(n=>!P.slots.includes(n)).map(n=>`<div class="item"><div><b>${esc(n)}</b><span class="small">Best with ${STATN[SKILLS[n].st]}. ${esc(SKILLS[n].desc)}</span></div>${inVil?`<button data-k="${esc(n)}" ${P.slots.includes(null)?"":"disabled"}>Equip</button>`:""}</div>`).join(""):""}
   ${inVil?"":`<p class="small" style="text-align:center">Skills are swapped in the Village.</p>`}
   <div class="row" style="margin-top:14px"><button id="close" class="gold">Done</button></div>`;
-  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
-  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
+  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;if(inVil){keep(()=>{P.pts--;P.st[k]++});sfx("ping",{vol:.3});draw();return refresh()}P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
+  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;if(inVil){keep(()=>{P.pts++;P.st[k]--});draw();return refresh()}P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
+  const rs=d.querySelector("#respec");if(rs)rs.onclick=async()=>{const n=STATS.reduce((a,[k])=>a+P.st[k]-1,0);
+   if(!await ask("Respec",`Take back all ${n} point${n>1?"s":""} and spend them again? It's free.\nYour skills and gear stay with you.`,"Respec","Keep my stats"))return;
+   keep(()=>{for(const[k]of STATS){P.pts+=P.st[k]-1;P.st[k]=was[k]=1}});sfx("heal");draw();refresh();d.firstChild.scrollTop=0};
   d.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{P.slots[+x.dataset.x]=null;draw();refresh()});
   d.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=x.dataset.k;sfx("ping",{vol:.25})}draw();refresh()});
   d.querySelector("#close").onclick=()=>{d.remove();res()}};draw()})}
