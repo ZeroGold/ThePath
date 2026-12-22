@@ -630,13 +630,13 @@ const CAS_ASSETS=[...Object.values(MONSTERS).filter(m=>m.lvl==="castle").map(m=>
 const THE_ASSETS=[...["stage_tall","forest_mirror","volcano_mirror","castle_mirror","floor_long","curtains","curtain_red","column","mirror","seats","seat_broken","jack_in_box","box","brazier","candles","card_fan","footlight","lantern","mask_1","mask_2","mask_3","mask_4","mask_5","shard_a","shard_b","shard_c","shard_e"].map(THE),
  ...["jester_idle","jester_slash","jester_staff","jester_bow","jester_overdrive"].map(CAS),...Object.values(MONSTERS).filter(m=>m.lvl==="theater").flatMap(m=>[m.idle,m.intro,...(m.frames||m.attack)])];
 // the Black Knight: a silent swordsman first; then his helmet comes off, and he fights the way you do (see fTurn)
-const KNIGHT={hp:330,atk:19,size:{hp:2,dmg:.4},weak:[],gold:250,xp:180,kind:"knight",idle:CAS("black_knight_helmet"),hollow:CAS("black_knight_smoke_a"),hollow2:CAS("black_knight_smoke_b"),
+const KNIGHT={hp:330,atk:19,body:{hp:.9,atk:.97},weak:[],gold:250,xp:180,kind:"knight",idle:CAS("black_knight_helmet"),hollow:CAS("black_knight_smoke_a"),hollow2:CAS("black_knight_smoke_b"),
  pose:{slash:CAS("black_knight_slash"),staff:CAS("black_knight_staff"),bow:CAS("black_knight_bow"),over:CAS("black_knight_overdrive")},
  hpose:{slash:CAS("hollow_slash"),staff:CAS("hollow_staff"),bow:CAS("hollow_bow"),over:CAS("hollow_overdrive")},wt:""};
-// size: {hp:1,dmg:1} would be a true mirror match. Both mirrors have twice the health and 40% of the damage, so a fight lasts
-// and nobody dies in one blow. Your armor is softened to match (see strike); their flasks and heals are the size of yours
+// body: the last two bosses have a boss's health and strength, and a fighter's kit (yours, or your opposite's). hp and atk are shares of what
+// bossFor gives them. Whatever the kit, its best button hits for exactly atk, and every other move is measured against that (see embody)
 // the Jester, the secret boss: your opposite, point for point (see jesterF)
-const JESTER={hp:1,atk:1,size:{hp:2,dmg:.4},weak:[],gold:400,xp:260,kind:"jester",idle:CAS("jester_idle"),pose:{slash:CAS("jester_slash"),staff:CAS("jester_staff"),bow:CAS("jester_bow"),over:CAS("jester_overdrive")},wt:""};
+const JESTER={hp:480,atk:21,body:{hp:.62,atk:.95},weak:[],gold:400,xp:260,kind:"jester",idle:CAS("jester_idle"),pose:{slash:CAS("jester_slash"),staff:CAS("jester_staff"),bow:CAS("jester_bow"),over:CAS("jester_overdrive")},wt:""};
 function helmSvg(ph,size){const f=ph/4;return `<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="0" rx="${11+8*f}" ry="${13+8*f}" fill="#9a4dff" opacity="${(.08+.5*f).toFixed(2)}"/><image href="${CAS("helm")}" x="-14" y="-20" width="29" height="38" style="filter:${ph>=4?"brightness(.35) ":""}saturate(${(.35+f).toFixed(2)}) drop-shadow(0 0 ${(1+4*f).toFixed(1)}px #a05cff)"/>${ph?`<path d="M-3-9l2 5-3 4 3 5${ph>1?"M5-7l-2 4 3 4-2 6":""}${ph>2?"M-7-2l3 3-1 6M1-12l1 5":""}" fill="none" stroke="#d9a6ff" stroke-width="1.1" stroke-linejoin="round"/>`:""}</svg>`}
 const maskSvg=(ph,size)=>`<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="0" rx="${12+7*ph/4}" ry="${14+7*ph/4}" fill="#b04dff" opacity="${(.08+.1*ph).toFixed(2)}"/><image href="${THE("mask_"+(ph+1))}" x="-13" y="-19" width="26" height="37"/></svg>`;
 Object.assign(LVL,{
@@ -731,6 +731,11 @@ async function jesterRewards(){await spoils("Jester's Mask","It is lighter than 
 const MOVEKIND={Attack:"hit",Clash:"big",Guard:"guard",Flurry:"hit","Vital Strike":"hit","Shock Strike":"hit","Shield Bash":"hit","Crushing Blow":"big",Finisher:"big","Blood Strike":"big",Payback:"big","Ground Slam":"big",Meteor:"big",
  Fireball:"spell",Icicle:"spell","Lightning Bolt":"spell","Rock Spike":"spell","Life Drain":"spell",Counter:"guard","Iron Stance":"guard","Magic Shield":"guard","Fire Shield":"guard","Ice Wall":"guard","Stone Skin":"guard","Fire Guard":"guard","Ice Guard":"guard","Rock Guard":"guard","Dark Guard":"guard",
  "War Cry":"buff","Fire Blade":"buff","Ice Blade":"buff","Dark Blade":"buff","Static Shock":"buff","Strength Tonic":"buff","Iron Draught":"guard","Second Wind":"heal",Potion:"heal","Hi-Potion":"heal",Ether:"buff",Shadowstep:"trick","Shadow Cloak":"trick",Flash:"trick","Swift Brew":"trick"};
+// your skills, grown to boss size: the big blows the last two bosses warn you about. m = how many of his normal blows it's worth
+const BOSSED={Fireball:{m:1.9,spell:1,burn:1,t:"A wall of violet fire swallows you for {d}!"},Icicle:{m:1.8,spell:1,cold:1,t:"A spear of black ice goes through you for {d}! You can hardly lift your arms."},
+ "Lightning Bolt":{m:1.2,n:2,spell:1,t:"The sky splits open and hits you for {d}!"},"Rock Spike":{m:2,spell:1,t:"The whole floor comes up under you for {d}!"},"Life Drain":{m:1.6,spell:1,drain:2,t:"He tears {d} HP of life out of you!"},Meteor:{m:2.4,spell:1,t:"The roof caves in under it! {d}!"},
+ "Crushing Blow":{m:2.2,t:"The floor cracks. It hits you for {d}!"},Finisher:{m:2.1,t:"He means to end it! {d}!"},"Blood Strike":{m:2.3,t:"He bleeds dark fire into the blade. {d}!"},Payback:{m:2.1,t:"Everything you did to him, at once: {d}!"},"Ground Slam":{m:2,t:"The shock throws you across the room for {d}!"},
+ Flurry:{m:.55,n:4,t:"A cut from every side: {d}!"},"Vital Strike":{m:1.4,crit:1,t:"He knows exactly where your armor is weak: {d}!"},"Shock Strike":{m:1.4,crit:1,spell:1,t:"Purple lightning runs down the blade into you for {d}!"},"Shield Bash":{m:1.9,t:"It's like being hit by a gate. {d}!"}};
 // your moves in a mood, as [name, weight]. The Black Knight only studies your boss and elite fights (all = every fight).
 // Too little to go on when hurt: how you fight when well. No history at all: a plain fighter
 function learned(mood,all){const t={};for(const[f,w]of all?[["small",1],["big",2]]:[["big",1]])for(const[k,n]of Object.entries(P.habits[f][mood]))if(MOVEKIND[k])t[k]=(t[k]||0)+n*w;
@@ -749,7 +754,6 @@ const JKIT={str:["Longsword","Wooden Shield","Leather Vest","Grudge Stone","Sage
  def:["Longsword","Spiked Shield","Chainmail","Ring of Vigor","Grudge Stone",["Iron Stance","Counter","Shield Bash"]]};
 function jesterF(items=P.items){const v=k=>P.st[k]-1,st={str:1+v("int"),int:1+v("str"),dex:1+v("def")+v("con"),con:1,def:1+v("dex")},top=["str","int","dex","def"].reduce((a,b)=>st[b]>st[a]?b:a),[eq,shield,armor,acc1,acc2,skills]=JKIT[top];
  return fighter(st,{eq,weapons:[eq],wear:{armor,shield,acc1,acc2},skills,items:{...items}})}
-const bossHP=(F,E)=>Math.round(F.maxhp*E.size.hp);
 // the Jester: how rarely you do each kind of thing is how much he likes it
 const OPPMOVE={hit:"Attack",spell:"Fireball",big:"Crushing Blow",guard:"Guard",heal:"Second Wind",buff:"War Cry",trick:"Shadowstep"};
 function unlearned(){const c={hit:0,spell:0,big:0,guard:0,heal:0,buff:0,trick:0};let n=0;for(const m of["well","hurt"])for(const[k,w]of learned(m,1)){c[MOVEKIND[k]]+=w;n+=w}
@@ -877,7 +881,6 @@ const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// every monster 
   m.inv="He looks you over. "+{def:"His armor is as thick as yours is thin.",con:"There is far more life in him than in you.",dex:"He is quick where you are slow.",str:"His arm is strong where yours is weak.",int:"He knows the magic you never learned."}[k]}
  return m},
 bossFor=ph=>{const l=Math.max(0,P.lv-1),L=here(),D=L.data();// bosses grow with their clock (the moon, the egg) and with your level
- if(D.kind==="jester"){const F=jesterF();return {...D,ph,lv:P.lv,hp:bossHP(F,{...D,ph}),atk:Math.round(asF(F,()=>Math.max(wDmg(),FIRE.dmg+spellBonus()))*D.size.dmg),gold:D.gold+20*ph+10*l,xp:D.xp+10*l}}
  return {...D,...(!TUNE.wolfFire&&L.key==="forest"?{weak:D.weak.filter(x=>x!=="fire")}:{}),ph,lv:P.lv,hp:D.hp+L.phHP*ph+LV_HP*l,atk:D.atk+L.phATK*ph+LV_ATK*l,gold:D.gold+20*ph+10*l,xp:D.xp+10*l}};
 function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
  if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
@@ -1660,19 +1663,19 @@ function battle(name,E,isBoss){return new Promise(done=>{
   sfx("charge",{vol:.5});sfx("rumble",{vol:.6});write("Smoke pours out of it, and it stands back up.","weak");restSrc=E.hollow;if(spr){spr.src=E.hollow;spr.style.transition="transform 1.1s ease-out,filter 1.1s";spr.style.transform="";spr.style.filter="brightness(1.5) drop-shadow(0 0 26px #a05cff)"}
   await wait(1200);const fl=$("flash");fl.style.transition="none";fl.style.background="#c08aff";fl.style.opacity=RM?.3:.85;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .6s";fl.style.opacity=0}));sfx("boom",{vol:.6});sfx("thunder",{vol:.5});
   restSrc=E.hollow2;pose=null;c.classList.add("hollow");if(spr){spr.style.transition="";spr.src=E.hpose.over;spr.style.filter="brightness(1.15) drop-shadow(0 0 22px #a05cff)"}await wait(1700);if(spr){spr.src=E.hollow2;spr.classList.add("bob");spr.style.filter=""}
-  enter(knightF(items0));E={...E,hp:B.quick?E.hp:bossHP(F,E)};ehp=E.hp;
+  enter(knightF(items0));embody(bossFor(E.ph));
   // you both start this half fresh: health, mana, flasks and every skill ready
   P.hp=P.maxhp;P.mp=P.maxmp;P.items={...items0};B.flasks=FLASKS;B.cd={};B.once={};B.cry=B.stance=1;B.blade=null;B.charge=B.boost=B.grudge=0;bars();refresh();music("boss");
-  write("You get your breath back. HP, MP and flasks are full, and your skills are ready.","crit");await wait(500);write("He settles into a stance. It's yours.","weak");lock(false)}
+  write("You get your breath back. HP, MP and flasks are full, and your skills are ready.","crit");await wait(500);write("He settles into a stance. It's yours, but there is so much more of him.","weak");lock(false)}
  // ---- the last two bosses fight by your rules: F is a player like you (stats, gear, skills, flasks, the same formulas), HS his side of this fight
  function enter(f,hp){F=f;HS={turn:0,next:rint(1,3),cd:{},once:{},items:{...f.items},flasks:FLASKS,cry:1,tonic:1,stance:1,draught:1,brew:0,pweak:1,boost:0,charge:0,grudge:0,back:0,seen:0,wall:0,skin:0,fshield:0,stat:0,bladeT:0,meteor:0,pburn:0,chill:0};if(hp)E={...E,hp};ehp=E.hp}
+ const embody=D=>{HS.ref=Math.max(fBase()*(fw().hits?1.2:1),FIRE.dmg+asF(F,spellBonus));E={...E,hp:Math.round(D.hp*E.body.hp),size:{hp:1,dmg:D.atk*E.body.atk/HS.ref}};ehp=E.hp};
  const fDodge=()=>HS.step?100:asF(F,dodgeCh)+HS.brew+(HS.cloak?35:0)+(HS.pblind?50:0);
  function slipped(){const st=HS.step;HS.step=HS.pblind=false;if(st||asF(F,()=>has("feather"))){HS.popen=true;write("He slips past you, and you're wide open!","bad")}else write(`The ${name} sways out of the way!`,"bad");if(HS.turn<HS.stat)HS.charge+=8;sfx("whoosh")}
  // your blow against his guard, armor and wards: the same steps your own blocks go through
  function soak(dmg,o){const fh=fx=>asF(F,()=>has(fx));HS.pblind=false;if(HS.pweak<1){dmg=Math.round(dmg*HS.pweak);HS.pweak=1;write("Your blow comes in weakened.","bad")}
   const raw=dmg;if(HS.guard){const g=HS.guard,bl=Math.round(dmg*(g==="Rock Guard"?85:asF(F,guardPct))/100);dmg-=bl;write(`The ${name} blocks ${bl} of it.`);
    if(g==="Counter")HS.back+=raw*.6;if(fh("spike"))HS.back+=raw*.4;if(fh("runed"))HS.boost+=bl;if(g==="Fire Guard")HS.pburn=2;if(g==="Ice Guard")HS.pweak=.6;if(g==="Dark Guard")ehp=Math.min(E.hp,ehp+Math.round(bl*.5));if(HS.turn<HS.stat)HS.charge+=8}
-  if(!o.pierce)dmg-=asF(F,armorDef);
   if(HS.wall>0){HS.wall--;dmg*=.4;write("His ice wall takes most of it.")}
   if(HS.mshield){HS.mshield=false;const ab=Math.round(dmg*.7);dmg-=ab;F.mp=Math.min(F.maxmp,F.mp+ab);HS.boost+=ab;write(`His shield soaks up ${ab} and turns it into mana.`,"bad")}
   dmg*=HS.stance*HS.draught*(HS.turn<HS.skin?.6:1);if(fh("grudge")&&HS.grudge<40)HS.grudge+=3+Math.round((F.st.con-1)/2);if(HS.turn<HS.fshield)HS.pburn=2;
@@ -1680,8 +1683,9 @@ function battle(name,E,isBoss){return new Promise(done=>{
  // one of his blows, worth v before luck and your defenses. Gives back what it did to you
  async function blow(v,o={}){const kn=E.kind==="knight",A=kn?E.hpose:E.pose;if(over)return 0;
   if(HS.popen){HS.popen=false;v*=1.5;write("You're caught in the open!","bad")}
+  if(!o.told)v=Math.min(v,HS.ref*1.3*HS.cry);   // anything bigger than this, he warns you about
   const crit=o.crit||r100()<=asF(F,critCh)+(o.critUp||0);if(crit)v*=1.5;
-  B.raw=Math.max(1,Math.round(v*E.size.dmg*(1+.1*Math.max(0,HS.turn-20))));
+  B.raw=Math.max(1,Math.round(v*E.size.dmg*(1+.1*Math.max(0,HS.turn-30))));
   await strike(o.big?1:0,[o.img||(o.spell?A.staff:/Bow|Moonhowl/.test(F.eq)?A.bow:A.slash)],o.text,o.miss||(o.sw?8:0),false,!!o.heavy);B.raw=null;
   if(B.dealt&&!over){if(crit)write("He found the gap in your armor.","bad");if(o.burn){HS.pburn=2;write("You're on fire!","bad")}if(o.cold)HS.pweak=.5;if(o.chill&&++HS.chill>=3){HS.chill=0;HS.froze=true}
    if(crit&&asF(F,()=>has("fang")))write(`His Werewolf Fang drinks it in (+${fHeal(B.dealt*.3)} HP).`,"weak");if(o.big||o.crit)await wait(150)}return B.dealt}
@@ -1695,7 +1699,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const fHeal=h=>{h=Math.min(E.hp-ehp,Math.round(h));ehp+=h;return h};
  async function doMove(m){const kn=E.kind==="knight",x=SKILLS[m],yr=kn?`your ${m}`:m,say=(t,cl="weak")=>write(t,cl);if(x){if(x.mp){if(F.mp>=x.mp)F.mp-=x.mp;else ehp-=x.mp*2}if(x.once)HS.once[m]=1;if(x.cd)HS.cd[m]=HS.turn+x.cd+1}
   const rest=async(snd,pose=E.kind==="knight"?E.hpose.over:E.pose.over)=>{sfx(snd,{vol:.45});if(pose)play(pose,900);bars();await wait(800)},Yr=yr[0].toUpperCase()+yr.slice(1);
-  if(POTIONS[m]){const p=POTIONS[m];HS.flasks--;HS.items[m]--;if(p.hp)say(`He drinks from ${kn?"a flask just like yours":"your own flask"} (+${fHeal(p.hp)} HP).`);else if(p.mp){F.mp=Math.min(F.maxmp,F.mp+p.mp);say("He drinks. His mana comes back.")}else{HS[p.buff]=p.buff==="tonic"?1.3:p.buff==="draught"?.7:15;say(`He drinks ${kn?"your ":"a "}${m}.`)}
+  if(POTIONS[m]){const p=POTIONS[m];HS.flasks--;HS.items[m]--;if(p.hp)say(`He drinks from ${kn?"a flask just like yours":"your own flask"} (+${fHeal(p.hp*1.5)} HP).`);else if(p.mp){F.mp=Math.min(F.maxmp,F.mp+p.mp);say("He drinks. His mana comes back.")}else{HS[p.buff]=p.buff==="tonic"?1.3:p.buff==="draught"?.7:15;say(`He drinks ${kn?"your ":"a "}${m}.`)}
    await rest("heal",null);if(fw().sip)await fSwing(.8);return}
   if(x&&x.k==="spell"&&/Fireball|Icicle|Lightning|Rock Spike|Life Drain/.test(m))say(`${kn?"The Black Knight":"The Jester"} casts ${yr}. It burns purple.`);
   switch(m){
@@ -1712,7 +1716,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    case "Vital Strike":return fSwing(1,{crit:HS.popen,text:"He goes for the gap: {d}!"});
    case "Shock Strike":return fSwing(.9,{critUp:40,text:"A crackling strike hits you for {d}!"});
    case "Shield Bash":return blow(8+(F.st.def-1)*4+asF(F,armorDef)*2,{big:1,text:"His shield slams into you for {d}!"});
-   case "Second Wind":say(`${kn?`He uses ${yr}`:"The Jester laughs, and his wounds close"} (+${fHeal(F.maxhp*.25+(F.st.con-1)*4)} HP).`);return rest("heal",null);
+   case "Second Wind":say(`${kn?`He uses ${yr}`:"The Jester laughs, and his wounds close"} (+${fHeal(E.hp*.12)} HP).`);return rest("heal",null);
    case "War Cry":HS.cry=1.3;say(kn?"Your War Cry comes out of the empty helmet. His blows will land harder.":"The laughter drops, low and wrong. His blows will land harder.");return rest("brass");
    case "Iron Stance":HS.stance=.7;say(`${Yr}. He plants his feet.`);return rest("thud");case "Stone Skin":HS.skin=HS.turn+4;say(`${Yr}. His armor turns to stone.`);return rest("thud");
    case "Ice Wall":HS.wall=2;say(`${Yr} rises in front of him.`);return rest("glass");case "Magic Shield":HS.mshield=true;say(`${Yr} shimmers around him.`);return rest("glass");
@@ -1733,16 +1737,22 @@ function battle(name,E,isBoss){return new Promise(done=>{
   const hurtYou=async(n,t)=>{P.hp-=n;write(t.replace("{d}",n),"bad");bars();if(P.hp<=0){write("You collapse…","bad");await finish("lose",1600);return true}await wait(500)};
   if(HS.back>0){const b=Math.max(1,Math.round(HS.back*E.size.dmg));HS.back=0;if(await hurtYou(b,"He sends part of your blow back at you ({d})!"))return}
   if(HS.pburn>0){HS.pburn--;if(await hurtYou(Math.max(1,Math.round((6+F.st.int-1)*E.size.dmg)),"The violet fire burns you ({d})."))return}
-  if(HS.meteor>0&&--HS.meteor===0){await blow(fSpell(45),{spell:1,big:1,text:"The meteor crashes down on you for {d}!"});if(over||ehp<=0)return}
-  if(HS.turn===21)write(kn?"The smoke burns higher. He is losing patience.":"The Jester is done playing with you.","weak");
-  if(!kn&&!B.angry&&ehp<=E.hp*.4){B.angry=true;c.classList.add("hollow");write("A crack runs down his mask. The laughing stops.","weak");sfx("glass");sfx("thunder",{vol:.5});restSrc=E.pose.over;play(E.pose.over,900);await wait(900)}
-  if(B.heavy){const h=B.heavy;B.heavy=null;bars();HS.next=rint(1,3);
-   if(h.spell)await blow(2*fSpell(FIRE.dmg),{heavy:1,big:1,spell:1,burn:1,miss:100-FIRE.hit,text:h.text});else{const v=fBase()*2*(fw().hits?1.2:1)+HS.charge;HS.charge=0;await blow(v,{heavy:1,big:1,sw:1,text:h.text})}
+  if(HS.meteor>0&&--HS.meteor===0){await blow(Math.min(fSpell(45),HS.ref*1.8),{told:1,spell:1,big:1,text:"The meteor crashes down on you for {d}!"});if(over||ehp<=0)return}
+  if(HS.turn===31)write(kn?"The smoke burns higher. He is losing patience.":"The Jester is done playing with you.","weak");
+  if(!kn&&!B.angry&&ehp<=E.hp/2){B.angry=true;HS.next=0;c.classList.add("hollow");write("A crack runs down his mask. The laughing stops.","weak");sfx("glass");sfx("thunder",{vol:.5});restSrc=E.pose.over;play(E.pose.over,900);await wait(900)}
+  if(kn&&!B.angry&&ehp<=E.hp/2){B.angry=true;HS.next=0;write("The smoke tears out of him in wings. He stops holding back.","weak");sfx("charge",{vol:.5});sfx("thunder",{vol:.5});play(E.hpose.over,1300);await wait(1200)}
+  if(B.heavy){const h=B.heavy;B.heavy=null;bars();HS.next=rint(1,B.angry?2:3);
+   if(h.boss){const x=BOSSED[h.boss];write(`${kn?"HOLLOW":"FINALE:"} ${h.boss.toUpperCase()}!`,"bad");for(let i=0;i<(x.n||1)&&!over&&ehp>0;i++){if(i)await wait(220);const n=await blow(HS.ref*x.m*HS.cry*HS.tonic,{told:1,heavy:!i,big:1,sw:1,spell:x.spell,burn:x.burn,cold:x.cold,crit:x.crit,text:x.t});if(x.drain&&n>0&&!over)write(`He heals twice as much (+${fHeal(n*x.drain)} HP).`,"weak")}HS.last=ehp;return done()}
+   if(h.spell)await blow(2*fSpell(FIRE.dmg),{told:1,heavy:1,big:1,spell:1,burn:1,miss:100-FIRE.hit,text:h.text});else{const v=fBase()*2*(fw().hits?1.2:1)+HS.charge;HS.charge=0;await blow(v,{told:1,heavy:1,big:1,sw:1,text:h.text})}
    HS.last=ehp;return done()}
-  if(HS.next--<=0){HS.last=ehp;const spell=(FIRE.dmg+asF(F,spellBonus))>fBase()*(fw().hits?1.2:1),what=spell?"Fireball":F.eq,A=kn?E.hpose:E.pose;
+  if(HS.next--<=0){HS.last=ehp;const sg=(kn?P.slots:F.skills).filter(n=>BOSSED[n]);if(sg.length){const n=sg[(HS.sig=(HS.sig??rint(0,9))+1)%sg.length];return warn({boss:n},kn?`He draws all of his power in. You know this one: ${n}…`:"The Jester winds up something enormous…",[(kn?E.hpose:E.pose).over])}
+   const spell=(FIRE.dmg+asF(F,spellBonus))>fBase()*(fw().hits?1.2:1),what=spell?"Fireball":F.eq,A=kn?E.hpose:E.pose;
    return warn({spell,text:kn?`Your ${what}, with everything behind it! It tears through you for {d}!`:"FINALE! It tears through you for {d}!"},kn?`He draws all of his power in. You know this one: ${what}…`:"The Jester winds up something enormous…",[A.over])}
   let m=kn?roll(learned(ehp/E.hp<HP_HURT?"hurt":"well")):jPick();if(!canF(m))m="Attack";
-  await doMove(m);HS.last=ehp;return done()}
+  await doMove(m);
+  // a boss guards, heals or casts and still finds time to hit you
+  if(!over&&ehp>0&&P.hp>0&&/guard|heal|buff|trick/.test(MOVEKIND[m]||"")){await wait(250);await blow(HS.ref*.6,{sw:1,text:"And he still finds time to strike: {d}!"})}
+  HS.last=ehp;return done()}
  // the Black Knight's first half: a silent swordsman. Plain blows, and a big one every third turn
  async function studies(){eturns++;if(B.heavy){const h=B.heavy;B.heavy=null;bars();return strike(h.bonus,h.imgs,h.text,h.miss,true,true)}
   if(eturns%3===0)return warn({bonus:12,imgs:[E.pose.slash],text:"His sword comes down on you for {d}!",miss:10},"The Black Knight raises his sword, slowly, without a sound…",[E.idle]);
@@ -1817,7 +1827,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  write(ghost?`The ghost of the ${here().boss} rises from the pews!`:isBoss?`The ${here().boss} blocks the path!`:`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
  if(preBuffs.length)sfx("heal");for(const n of preBuffs){const k=POTIONS[n].buff;B[k]=k==="tonic"?1.3:k==="draught"?.7:15;B.flasks--;write(BUFF_MSG[k])}preBuffs=[];bars();
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
- if(E.kind==="jester"){enter(jesterF());write("He tilts his head. Everything you are, he isn't.","weak")}
+ if(E.kind==="jester"){enter(jesterF());embody(E);bars();write("He tilts his head. Everything you are, he isn't.","weak")}
  if(E.kind==="knight"||E.kind==="jester")return bossIntro();
  // [dragon: intro] (her own intro goes here, before the Werewolf's)
  // her intro: a ridge in the dark, her wings folded around one glowing eye, the heat gathering, the wings spread, the roar and the eruption
