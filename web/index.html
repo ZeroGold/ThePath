@@ -274,6 +274,8 @@ html.short .merch img{width:64px;height:72px}
 .bintro em{position:relative;z-index:4;font:italic 500 20px/1.4 "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s;text-align:center;max-width:86%}
 .bintro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bintro .fg{z-index:3}.bintro .banner{z-index:4}
 .bintro>img{z-index:2;position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
+.bintro.late>img{filter:drop-shadow(0 0 5px #a05cff)}
+.bintro>img[src*="jester_"]{max-width:100%;object-fit:contain;object-position:50% 100%}
 .bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:scale(2.4);opacity:0;transition:transform .22s cubic-bezier(.5,0,.75,0),opacity .12s}
 .bintro .banner.in{transform:none;opacity:1}
 .bintro .bbg{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(#060716,#0d0c2a 45%,#1a1640 70%)}.bintro .bbg .scn{z-index:0}
@@ -642,13 +644,13 @@ const maskSvg=(ph,size)=>`<svg class="egg" viewBox="-20 -24 40 46" width="${size
 Object.assign(LVL,{
  castle:{key:"castle",n:3,gate:["Black Warden","A giant stands before the gate, violet fire pouring from his helmet.\nHe hasn't moved. There's a gap in the wall, if you're quiet.\n\nHe carries a heavy purse. He hits like a falling tower."],name:"The Hollow Castle",boss:"Black Knight",road:"The road runs out into old stone. No birds. Purple light leaks through the cracks…",
   salesman:[["Lightning Bolt","s"],["Rock Spike","s"],["Spiked Shield","g"],["Grudge Stone","g"],["Feather","g"],["Hi-Potion","p"],["Ether","p"],["Iron Draught","p"]],
-  salesSay:"Old iron walks up there, friend. Lightning goes right through it.",data:()=>KNIGHT,phHP:40,phATK:3,eyes:()=>[],assets:CAS_ASSETS,cine:CAS("ruins_mid"),
+  salesSay:"Old iron walks up there, friend. Lightning goes right through it.",data:()=>KNIGHT,phHP:40,phATK:3,eyes:()=>[[318,127,6],[345,127,6]],eyeCol:["#b060ff","#7a30e0"],assets:CAS_ASSETS,cine:CAS("ruins_mid"),
   clock:HELM,clockSvg:helmSvg,clockMax:"Nothing is left inside!",clockNext:"It cracks in",clockTitle:"The Helmet Cracks",clockText:"You pass the same helmet again. It is worse than before.\nSomething in the castle grows stronger…",
   endText:ph=>`A gate, and a great ruined hall behind it. Someone is standing in the middle, waiting.\n\nIT'S THE BLACK KNIGHT!\nHis helmet is ${HELM[ph].toLowerCase()}.`,hint:"He has been watching how you fight.",
   fall:"THE BLACK KNIGHT FALLS",win:"The armor drops, piece by piece. There was never anyone inside.",rewards:ph=>knightRewards(ph),wins:()=>P.kwins||0},
  theater:{key:"theater",n:4,name:"The Mirror Theater",boss:"Jester",flip:1,road:"Cold glass closes over your face like water. On the other side, everything is the wrong way round…",
   salesman:[["Hi-Potion","p"],["Potion","p"],["Ether","p"],["Strength Tonic","p"],["Iron Draught","p"],["Swift Brew","p"],["Feather","g"],["Spiked Shield","g"]],
-  salesSay:"?sesnel eht fo edis siht no era uoy ,doog hO",data:()=>JESTER,phHP:45,phATK:3,eyes:()=>[],assets:THE_ASSETS,cine:THE("forest_mirror"),
+  salesSay:"?sesnel eht fo edis siht no era uoy ,doog hO",data:()=>JESTER,phHP:45,phATK:3,eyes:()=>[[392,173,7],[422,166,7]],eyeCol:["#d8a0ff","#a040ff"],assets:THE_ASSETS,cine:THE("forest_mirror"),
   clock:MASK,clockSvg:maskSvg,clockMax:"The mask has shattered!",clockNext:"It changes in",clockTitle:"The Mask Changes",clockText:"Every seat is empty. Every mask has turned to look at you.\nThe Jester grows stronger…",
   endText:ph=>`Footlights. A stage. Slow, lonely clapping.\n\nIT'S THE JESTER!\nHis mask is ${MASK[ph].toLowerCase()}.`,hint:"He does everything you don't.",
   fall:"THE JESTER FALLS",win:"He takes one last bow, and does not get up.\nIn the empty seats, every mask is smiling.",rewards:ph=>jesterRewards(ph),wins:()=>P.jwins||0}});
@@ -657,9 +659,10 @@ const bossNm=L=>L.key==="theater"&&!P.jwins?"???":L.boss;
 let ghost=null;   // the level whose boss you are fighting as a ghost in the church
 const here=()=>LVL[ghost]||(P&&LVL[P.place])||LVL.forest;
 // the two strips share a frame: same ids as the forest strip, so the knight, stones and clock all work the same
-function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp}){const im=(u,x,y,w,h,r="none",o="")=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${r}" ${o}/>`;
+// the boss waits at the end as a shape with glowing eyes; his entrance is where you first see him
+function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp,eyes=[]}){const im=(u,x,y,w,h,r="none",o="")=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${r}" ${o}/>`;
  const EX=WOLF.x+(WOLF.w-bw)/2,EC=EX+bw/2;let mo="";for(let i=0;i<18;i++)mo+=`<circle class="vem" cx="${(i*71+23)%520}" cy="${-170+(i*47)%330}" r="${i%4?1.2:1.8}" fill="${glow}" style="animation-delay:-${(i%7)*.8}s;animation-duration:${4+i%4}s"/>`;
- $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="${glow}" flood-opacity=".6"/><feComposite in2="b" operator="in" result="smoke"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="${glow}" flood-opacity=".75"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/></feMerge></filter>
   <radialGradient id="lampG"><stop offset="0" stop-color="${lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${lamp}" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerC"><stop offset="0" stop-color="${glow}" stop-opacity=".6"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
@@ -672,7 +675,7 @@ function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp}){const im=(u,x,y
  <rect y="${GY+20}" width="520" height="120" fill="#0b0818"/>${ground}
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle id="dangerW" cx="${EC}" cy="${GY-36}" r="40" fill="url(#dangerC)"/>
- <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-bh})"><g class="fbase"><ellipse cx="${bw/2}" cy="${bh+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${bw/2}" cy="${bh+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image filter="url(#shadowW)" href="${boss}" width="${bw}" height="${bh}"/></g></g>
+ <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-bh})"><g class="fbase"><ellipse cx="${bw/2}" cy="${bh+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${bw/2}" cy="${bh+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image filter="url(#shadowW)" href="${boss}" width="${bw}" height="${bh}"/>${eyes.map(([x,y])=>`<circle cx="${x*bw}" cy="${y*bh}" r="2.6" fill="${glow}" opacity=".55"/><circle cx="${x*bw}" cy="${y*bh}" r="1.1" fill="#fff"/>`).join("")}</g></g>
  ${front}
  <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>`}
 const clockGlow=ph=>{const f=ph/4;$("danger").setAttribute("opacity",(.06+.3*f).toFixed(2));$("dangerW").setAttribute("opacity",(.4+.6*f).toFixed(2));$("dangerW").setAttribute("r",32+22*f);const c=$("clockProp");if(c)c.innerHTML=here().prop(ph)};
@@ -681,7 +684,7 @@ Object.assign(LVL.castle,{
  // the helmet itself lies along the path, and gets worse
  prop:ph=>`<ellipse cx="246" cy="${GY-14}" rx="${16+3*ph}" ry="${17+3*ph}" fill="#9a4dff" opacity="${(.1*ph).toFixed(2)}"/><image href="${CAS("helm")}" x="234" y="${GY-26}" width="23" height="30" transform="rotate(${-16+4*ph} 246 ${GY-10})" style="filter:saturate(${.3+.3*ph})${ph>=4?" brightness(.45)":""}"/>`,
  track(){const p=(n,x,w,h,dy=0)=>`<image href="${CAS(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`,g=x=>`<image href="${CAS("ground_strip")}" x="${x}" y="${GY-4}" width="212" height="65"/>`;
-  strip({sky:CAS("sky_castle"),mid:CAS("castle_far"),glow:"#a05cff",lamp:"#ffd98a",boss:CAS("black_knight_idle"),bw:86,bh:82,
+  strip({sky:CAS("sky_castle"),mid:CAS("castle_far"),glow:"#a05cff",lamp:"#ffd98a",boss:CAS("black_knight_idle"),bw:86,bh:82,eyes:[[.579,.194],[.627,.19]],
    back:p("tower",112,54,96,-4)+p("dead_tree",188,74,76,-4)+p("wall_broken",276,66,78,-4)+p("arch",352,164,123,-4),
    ground:[-24,164,352].map(g).join(""),
    front:p("tent",-22,72,45)+p("brazier",50,22,35)+p("signpost",98,32,43)+p("thorns",140,52,29)+p("statue",196,30,53)+`<g id="clockProp"></g>`+p("pillar_fallen",272,46,39)+p("gargoyle",330,34,40)+p("grass_b",226,20,24)+p("lantern",482,34,53)})},
@@ -690,7 +693,7 @@ Object.assign(LVL.castle,{
 Object.assign(LVL.theater,{
  prop:ph=>`<image href="${THE("mask_"+(ph+1))}" x="236" y="${GY-30}" width="22" height="31"/>`,
  track(){const p=(n,x,w,h,dy=0)=>`<image href="${THE(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`,g=x=>`<image href="${THE("floor_long")}" x="${x}" y="${GY-14}" width="272" height="64"/>`;
-  strip({sky:THE("castle_mirror"),mid:"",glow:"#c070ff",lamp:"#c9b8ff",boss:CAS("jester_idle"),bw:88,bh:83,
+  strip({sky:THE("castle_mirror"),mid:"",glow:"#c070ff",lamp:"#c9b8ff",boss:CAS("jester_idle"),bw:106,bh:90,eyes:[[.478,.247],[.514,.237]],
    back:p("column",104,40,100,-6)+p("curtain_red",176,120,103,-6)+p("column",306,40,100,-6)+p("curtains",352,176,121,-6),
    ground:[-20,250].map(g).join(""),
    front:p("mirror",0,44,76,4)+p("footlight",64,15,36,4)+p("seats",92,68,45,4)+p("jack_in_box",172,40,49,4)+`<g id="clockProp"></g>`+p("footlight",266,15,36,4)+p("card_fan",288,34,24,4)+p("seat_broken",326,52,43,4)+p("candles",488,28,53,4)
@@ -1418,10 +1421,10 @@ function makeFX(card,stage,wrap,spr,name){
 }
 
 // a sprite drawn as a pure shade: black body, only the red eyes left burning
-function shadeOf(src,eyes){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0);
+function shadeOf(src,eyes,cols){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0);
  const d=g.getImageData(0,0,w,h),a=d.data,eye=document.createElement("canvas");eye.width=w;eye.height=h;const eg=eye.getContext("2d"),ed=eg.createImageData(w,h);
- for(let k=0;k<a.length;k+=4){const r=a[k],gr=a[k+1],b=a[k+2];if(a[k+3]>200&&r>150&&gr<90&&b<90){ed.data.set([255,40,30,255],k)}a[k]=6;a[k+1]=3;a[k+2]=10}
- g.putImageData(d,0,0);eg.putImageData(ed,0,0);if(eyes)for(const[x,y,r]of eyes){const gl=g.createRadialGradient(x,y,0,x,y,r*6);gl.addColorStop(0,"#ff4030");gl.addColorStop(.15,"#ff2a20cc");gl.addColorStop(.45,"#c0101033");gl.addColorStop(1,"#c0101000");g.fillStyle=gl;g.fillRect(x-r*6,y-r*6,r*12,r*12);g.fillStyle="#ffb0a0";g.fillRect(x-r/2,y-r/2,r,r)}g.save();g.shadowColor="#ff2020";for(const bl of[w/18,w/40,0]){g.shadowBlur=bl;g.drawImage(eye,0,0)}g.restore();res(c.toDataURL())};im.onerror=()=>res(src);im.src=src})}
+ for(let k=0;k<a.length;k+=4){const r=a[k],gr=a[k+1],b=a[k+2];if(!cols&&a[k+3]>200&&r>150&&gr<90&&b<90){ed.data.set([255,40,30,255],k)}a[k]=6;a[k+1]=3;a[k+2]=10}
+ g.putImageData(d,0,0);eg.putImageData(ed,0,0);if(eyes)for(const[x,y,r]of eyes){const gl=g.createRadialGradient(x,y,0,x,y,r*6);const[c1,c2]=cols||["#ff2a20","#c01010"];gl.addColorStop(0,c1);gl.addColorStop(.15,c1+"cc");gl.addColorStop(.45,c2+"33");gl.addColorStop(1,c2+"00");g.fillStyle=gl;g.fillRect(x-r*6,y-r*6,r*12,r*12);g.fillStyle=cols?"#fff":"#ffb0a0";g.fillRect(x-r/2,y-r/2,r,r)}g.save();g.shadowColor="#ff2020";for(const bl of[w/18,w/40,0]){g.shadowBlur=bl;g.drawImage(eye,0,0)}g.restore();res(c.toDataURL())};im.onerror=()=>res(src);im.src=src})}
 // energy streaks in from the dark and sinks into the boss, faster and faster. Gives back a function that stops it
 function gatherIn(bi,im){if(RM)return()=>{};let gathering=true;const gc=bi.querySelector(".bgath");const dpr=Math.min(2,devicePixelRatio||1),W=bi.clientWidth,H=bi.clientHeight;gc.width=W*dpr;gc.height=H*dpr;const g=gc.getContext("2d");g.scale(dpr,dpr);
   let ps=[],t0=performance.now();const loop=now=>{if(!bi.isConnected)return;g.clearRect(0,0,W,H);if(!gathering){return}
@@ -1584,18 +1587,19 @@ function battle(name,E,isBoss){return new Promise(done=>{
   const fla=(col,o)=>{const fl=$("flash");fl.style.transition="none";fl.style.background=col;fl.style.opacity=RM?o*.4:o;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .35s ease-out";fl.style.opacity=0}))};
   const quake=(amp,ms)=>{if(RM)return;bi.style.scale="1.06";tween(ms,k=>{const a=amp*Math.pow(1-k,1.4);bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`}).then(()=>{bi.style.translate=bi.style.scale=""})};
   let stopG=()=>{},skipped=false,skipNow;const skipP=new Promise(r=>skipNow=r),W8=async ms=>{await Promise.race([wait(ms),skipP]);if(skipped)throw"skip"},onTap=e=>{e.preventDefault();skipped=true;skipNow()},LIT="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #a05cff)";
-  try{im.src=E.idle;await wait(80);em.style.opacity=1;sfx(kn?"rumble":"chuckle",{vol:kn?.45:.5});bi.addEventListener("pointerdown",onTap);await W8(1900);
-   im.style.opacity=1;im.style.filter="brightness(.12) drop-shadow(0 0 5px #a05cff)";sfx("heart",{vol:.6});await W8(1200);em.style.opacity=0;sfx("heart",{vol:.7});await W8(800);
+  try{const L=here();im.src=await shadeOf(E.idle,L.eyes(),L.eyeCol);await wait(80);em.style.opacity=1;sfx(kn?"rumble":"chuckle",{vol:kn?.45:.5});bi.addEventListener("pointerdown",onTap);await W8(1900);
+   im.style.opacity=1;sfx("heart",{vol:.6});await W8(1200);em.style.opacity=0;sfx("heart",{vol:.7});await W8(800);
    if(!kn&&ctx&&soundOn)haBuf("boss");
    if(kn){// no roar: he only lifts his head
-    fla("#d8c8ff",.75);sfx("thunder",{vol:.6});quake(6,380);im.style.filter=LIT;dark.style.transition="opacity 1.4s";dark.style.opacity=.45;await W8(1300);
+    fla("#d8c8ff",.75);sfx("thunder",{vol:.6});quake(6,380);im.src=E.idle;im.style.filter=LIT;dark.style.transition="opacity 1.4s";dark.style.opacity=.45;await W8(1300);
     sfx("charge",{vol:.55});sfx("rumble",{vol:.5,at:.3});stopG=gatherIn(bi,im);aura.classList.add("grow");dark.style.opacity=.7;
     if(!RM){im.style.transition="filter 2.4s ease-in,transform 2.4s ease-in";im.style.transform="translateY(4%) scale(1.04,.92)"}
     im.style.filter="brightness(1.25) drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px #c080ff) drop-shadow(0 0 40px #8040ff)";quake(4,2400);await W8(2400);
     // silence, then the wings
     stopG();dark.style.transition="opacity .25s";dark.style.opacity=.93;im.style.transition="filter .25s";im.style.filter="brightness(.3) drop-shadow(0 0 2px #b070ff)";await W8(450);sfx("heart",{vol:.7});await W8(600);
     im.style.transition="";im.style.transform="none";im.style.filter=LIT;im.src=E.pose.over}
-   else{// the footlights come up one by one, and he bows
+   else{// the footlights come up one by one, and he bows (black first, so his colors never show early)
+    im.style.transition="none";im.style.filter="brightness(0)";im.src=E.idle;await im.decode().catch(()=>{});im.offsetWidth;im.style.transition="";
     for(let i=0;i<4;i++){sfx("clack",{vol:.4});dark.style.transition="none";dark.style.opacity=1-.17*(i+1);im.style.filter=`brightness(${.15+.2*i})`;await W8(330)}
     im.style.filter=LIT;sfx("chuckle",{vol:.5});if(!RM){im.style.transition="transform .5s ease-in-out,filter .5s";im.style.transform="translateY(4%) scale(1.04,.9)"}await W8(700);im.style.transform="none";await W8(700);aura.classList.add("grow");sfx("riser",{vol:.4});await W8(900);im.src=E.pose.over}
    aura.classList.replace("grow","burst");dark.style.transition="none";dark.style.opacity=0;fla("#fff",.9);storm(bi,im);sfx("boom",{vol:.6});sfx("thunder",{vol:.6});sfx(kn?"quake":"laugh",{vol:.8});quake(14,1800);await W8(900);
@@ -2043,7 +2047,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
    // running away sends you back to where this move started: no ground gained
    if(await fight(names[i],monFor(names[i]))==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
   if(dist>=PATH&&P.hp>0&&L.gate&&await ask("The Throne Room Gate",L.gate[1],"Fight him","Slip past"))await fight(L.gate[0],monFor(L.gate[0]));
-  if(dist>=PATH&&P.hp>0){const shade=await shadeOf(L.data().idle,L.eyes());await endOfPath(shade);
+  if(dist>=PATH&&P.hp>0){const shade=await shadeOf(L.data().idle,L.eyes(),L.eyeCol);await endOfPath(shade);
    if(await fight(L.boss,bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);const ph=phase();
     await message("Victory!",`${L.win}\n\n${P.gold} G · Level ${P.lv}`,"Continue",knightArt("win"),"wincard");
     const on=await L.rewards(ph);if(on)await goPath(on);else await village()}}
