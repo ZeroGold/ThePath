@@ -630,13 +630,13 @@ const CAS_ASSETS=[...Object.values(MONSTERS).filter(m=>m.lvl==="castle").map(m=>
 const THE_ASSETS=[...["stage_tall","forest_mirror","volcano_mirror","castle_mirror","floor_long","curtains","curtain_red","column","mirror","seats","seat_broken","jack_in_box","box","brazier","candles","card_fan","footlight","lantern","mask_1","mask_2","mask_3","mask_4","mask_5","shard_a","shard_b","shard_c","shard_e"].map(THE),
  ...["jester_idle","jester_slash","jester_staff","jester_bow","jester_overdrive"].map(CAS),...Object.values(MONSTERS).filter(m=>m.lvl==="theater").flatMap(m=>[m.idle,m.intro,...(m.frames||m.attack)])];
 // the Black Knight: a silent swordsman first; then his helmet comes off, and he fights the way you do (see fTurn)
-const KNIGHT={hp:330,atk:19,size:{hp:2,dmg:1},weak:[],gold:250,xp:180,kind:"knight",idle:CAS("black_knight_helmet"),hollow:CAS("black_knight_smoke_a"),hollow2:CAS("black_knight_smoke_b"),
+const KNIGHT={hp:330,atk:19,size:{hp:2,dmg:.4},weak:[],gold:250,xp:180,kind:"knight",idle:CAS("black_knight_helmet"),hollow:CAS("black_knight_smoke_a"),hollow2:CAS("black_knight_smoke_b"),
  pose:{slash:CAS("black_knight_slash"),staff:CAS("black_knight_staff"),bow:CAS("black_knight_bow"),over:CAS("black_knight_overdrive")},
  hpose:{slash:CAS("hollow_slash"),staff:CAS("hollow_staff"),bow:CAS("hollow_bow"),over:CAS("hollow_overdrive")},wt:""};
-// size: {hp:1,dmg:1} is a true mirror match: your formulas, no boss multiplier, no caps. The Knight has twice the health and
-// nothing else: his blows, flasks and heals are the size of yours
+// size: {hp:1,dmg:1} would be a true mirror match. Both mirrors have twice the health and 40% of the damage, so a fight lasts
+// and nobody dies in one blow. Your armor is softened to match (see strike); their flasks and heals are the size of yours
 // the Jester, the secret boss: your opposite, point for point (see jesterF)
-const JESTER={hp:1,atk:1,size:{hp:1,dmg:1},weak:[],gold:400,xp:260,kind:"jester",idle:CAS("jester_idle"),pose:{slash:CAS("jester_slash"),staff:CAS("jester_staff"),bow:CAS("jester_bow"),over:CAS("jester_overdrive")},wt:""};
+const JESTER={hp:1,atk:1,size:{hp:2,dmg:.4},weak:[],gold:400,xp:260,kind:"jester",idle:CAS("jester_idle"),pose:{slash:CAS("jester_slash"),staff:CAS("jester_staff"),bow:CAS("jester_bow"),over:CAS("jester_overdrive")},wt:""};
 function helmSvg(ph,size){const f=ph/4;return `<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="0" rx="${11+8*f}" ry="${13+8*f}" fill="#9a4dff" opacity="${(.08+.5*f).toFixed(2)}"/><image href="${CAS("helm")}" x="-14" y="-20" width="29" height="38" style="filter:${ph>=4?"brightness(.35) ":""}saturate(${(.35+f).toFixed(2)}) drop-shadow(0 0 ${(1+4*f).toFixed(1)}px #a05cff)"/>${ph?`<path d="M-3-9l2 5-3 4 3 5${ph>1?"M5-7l-2 4 3 4-2 6":""}${ph>2?"M-7-2l3 3-1 6M1-12l1 5":""}" fill="none" stroke="#d9a6ff" stroke-width="1.1" stroke-linejoin="round"/>`:""}</svg>`}
 const maskSvg=(ph,size)=>`<svg class="egg" viewBox="-20 -24 40 46" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="0" cy="0" rx="${12+7*ph/4}" ry="${14+7*ph/4}" fill="#b04dff" opacity="${(.08+.1*ph).toFixed(2)}"/><image href="${THE("mask_"+(ph+1))}" x="-13" y="-19" width="26" height="37"/></svg>`;
 Object.assign(LVL,{
