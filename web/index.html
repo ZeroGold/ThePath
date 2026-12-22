@@ -174,6 +174,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .sprw img.mirr{transform:scaleX(-1);animation:none;filter:hue-rotate(165deg) saturate(1.2) drop-shadow(0 0 7px #c9b8ffaa)!important}
 .helmfly{position:absolute!important;left:50%;top:14%;width:52px;z-index:5;animation:helmfly 1.4s cubic-bezier(.3,.2,.7,1) forwards}@keyframes helmfly{30%{transform:translate(60px,-50px) rotate(160deg)}to{transform:translate(130px,230px) rotate(520deg);opacity:0}}
 .bscreen.hollow .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 50% 60%,#8a3cff55,transparent 75%);animation:flick 2s ease-in-out infinite;pointer-events:none}
+.vmap .vl.spent{opacity:.5;filter:grayscale(1) brightness(.7)}.vmap .vb.spent img{filter:grayscale(1) brightness(.5)}
 .endl img{width:54px;height:48px;object-fit:contain;flex:none;margin-right:12px}.endl button{justify-content:flex-start}
 .swirl{position:absolute;inset:0;z-index:60;overflow:hidden;background:#0a041400;transition:background .8s}.swirl.dim{background:#0a0414b8}
 .swirl i{position:absolute;left:50%;top:45%;width:240%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;transition:opacity 1.5s ease-in}
@@ -694,14 +695,11 @@ const spoils=async(trophy,tt,blade,bt,pic)=>{
  if(!P.weapons.includes(blade)){P.weapons.push(blade);refresh();sfx("fanfare");await message("Rare Drop!",bt,"Take it",knightArt("win"),"wincard");await offerEquip(blade)}};
 async function knightRewards(){await spoils("Broken Horn","One horn of his helmet, still warm.\n\nBroken Horn (accessory): a little more of everything.","Hollow Blade","His sword stays behind, humming.\n\nHollow Blade: it grows with every stat you have.",CAS("helm"));
  P.kwins=(P.kwins||0)+1;refresh();return theEnd()}
-// "you beat the game": the three levels you cleared, and an Onward button that has no business being there.
-// Gives back the path to go to (already there, if it was the Jester's), or null for the Village
+// "you beat the game": the three levels you cleared. Gives back the path to walk again, or null for the Village
 function theEnd(){sfx("fanfare");music("title",1.5);return new Promise(res=>{const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm")};
- const d=sheet(`<h2 class="engrave">You Beat the Game!</h2><div class="rule"></div><p>The Werewolf, the Dragon and the Black Knight are gone.\nThe path is quiet. There is nothing left to fight.</p><div class="opts endl">${LEVELS.filter(l=>pics[l.place]).map(l=>`<button data-l="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>Level ${l.n} · ${l.name}</b><small>${LVL[l.place].boss} beaten${LVL[l.place].wins()>1?` ×${LVL[l.place].wins()}`:""}</small></span></button>`).join("")}</div><div class="row"><button data-v="on">Onward</button><button class="gold" data-v="vil">To the Village</button></div>`);
+ const d=sheet(`<h2 class="engrave">You Beat the Game!</h2><div class="rule"></div><p>The Werewolf, the Dragon and the Black Knight are gone.\nThe path is quiet. There is nothing left to fight.</p><div class="opts endl">${LEVELS.filter(l=>pics[l.place]).map(l=>`<button data-l="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>Level ${l.n} · ${l.name}</b><small>${LVL[l.place].boss} beaten${LVL[l.place].wins()>1?` ×${LVL[l.place].wins()}`:""}</small></span></button>`).join("")}</div><div class="row"><button class="gold" data-v="vil">To the Village</button></div>`);
  d.firstChild.classList.add("wincard");
- d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;
-  if(b.dataset.v==="on"){await jesterCall();d.remove();return res("theater")}
-  d.remove();res(b.dataset.l||null)}})}
+ d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();res(b.dataset.l||null)}})}
 // there was nothing left to fight. Somebody laughs, the screen goes down the drain, and you're on his path
 async function jesterCall(){const st=$("stage"),o=document.createElement("div");o.className="swirl";o.innerHTML='<i class="sw1"></i><i class="sw2"></i><b></b>';st.append(o);
  const things=[document.querySelector(".app"),$("layer")],load=warmLevel("theater");music(null);await wait(900);   // a beat of silence first
@@ -1837,6 +1835,8 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
   <p class="vsay">${esc(say||"Tap a building to go in.")}</p>
   ${villageMap()}
   <div class="row vrow"><button data-v="me" class="${P.pts?"pts":""}"><b class="engrave">KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} pt${P.pts>1?"s":""}`:""}</small></button><button data-v="bag"><b class="engrave">BAG</b><small>Gear & items</small></button><button data-v="menu"><b class="engrave">MENU</b><small>Options</small></button></div>`;
+  // the game is "over": Onward looks dead. It isn't
+  if(P.kwins)d.querySelectorAll('[data-v="on"]').forEach(b=>{b.classList.add("spent");const sm=b.querySelector("small");if(sm)sm.textContent="The end"});
   bar(d.querySelector("#vhp"),P.hp,P.maxhp,"HP","var(--hp)");bar(d.querySelector("#vmp"),P.mp,P.maxmp,"MP","var(--mp)")};
  d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;try{const v=b.dataset.v;
   if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");if(v!=="rest")await wait(RM?0:180)}}
@@ -1845,7 +1845,7 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
   else if(v==="bag"){await inventory();draw()}
   else if(v==="menu"){menu();}
   else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");refresh();draw("You rest at the inn. Your wounds close and your mind clears.");d.querySelector('.vb[data-v="rest"]')?.classList.add("hot");setTimeout(()=>d.querySelector(".vb.hot")?.classList.remove("hot"),250)}
-  else if(v==="on"&&P.kwins){const k=await theEnd();if(!k){music("title");return}if(k!=="theater")await goPath(k);d.classList.add("out");await wait(300);d.remove();return res()}
+  else if(v==="on"&&P.kwins){if(await ask("The Road On","Past the castle there is only fog.\nYou beat the game. There is nothing out there.","Set out","Stay")){await jesterCall();d.remove();return res()}draw()}
   else if(v==="on"){const nx=P.dwins?"castle":"volcano";if(await ask("The Road On",P.dwins?"Past the mountain, black towers stand against the sky.\nThe road was built for someone who never came home.":"Past the village, the path climbs toward a smoking volcano.\nSomething huge sleeps up there.","Set out","Stay")){
    await goPath(nx);d.classList.add("out");await wait(300);d.remove();return res()}draw()}
   else if(v==="paths"){const L=await pathsSheet();if(L&&L.place){
@@ -1894,7 +1894,7 @@ async function move(n){if(busy)return;busy=true;const ms=[...document.querySelec
   if(dist>=PATH&&P.hp>0){const shade=await shadeOf(L.data().idle,L.eyes());await endOfPath(shade);
    if(await fight(L.boss,bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);const ph=phase();
     await message("Victory!",`${L.win}\n\n${P.gold} G · Level ${P.lv}`,"Continue",knightArt("win"),"wincard");
-    const on=await L.rewards(ph);if(on){if(P.place!==on||on!=="theater")await goPath(on)}else await village()}}
+    const on=await L.rewards(ph);if(on)await goPath(on);else await village()}}
  }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
 $("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
 $("inv").onclick=()=>inventory(false);
@@ -1951,7 +1951,7 @@ function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k
   else if(o==="dlv"){gainXP(XP_NEED(P.lv)-P.xp);refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`Now LV ${P.lv}`;sfx("ping",{vol:.3})}
   else if(o==="dvil"){if(busy||$("village"))return;d.remove();village()}
   else if(o==="habits"){d.remove();habitsSheet()}
-  else if(o==="end"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;theEnd().then(k=>k?k==="theater"||goPath(k):village())}
+  else if(o==="end"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;P.kwins=P.kwins||1;theEnd().then(k=>k?goPath(k):village())}
   else if(o==="go"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;goPath(b.dataset.k).then(()=>{if(b.dataset.b){dist=PATH-1;$("status").textContent=`The ${here().boss} is one step away.`;refresh()}})}
   else if(o==="new"){d.remove();ask("New Game","Start over from level 1?\nYour saved progress on this device will be erased.","Start over","Cancel").then(y=>{if(!y)return;try{localStorage.removeItem(SAVE)}catch(e){}$("village")?.remove();leaveVillage?.();leaveVillage=null;preBuffs=[];newPlayer();buildTrack();reset();music("path")})}
   else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
