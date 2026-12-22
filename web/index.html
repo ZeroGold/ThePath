@@ -175,6 +175,10 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .helmfly{position:absolute!important;left:50%;top:14%;width:52px;z-index:5;animation:helmfly 1.4s cubic-bezier(.3,.2,.7,1) forwards}@keyframes helmfly{30%{transform:translate(60px,-50px) rotate(160deg)}to{transform:translate(130px,230px) rotate(520deg);opacity:0}}
 .bscreen.hollow .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 50% 60%,#8a3cff55,transparent 75%);animation:flick 2s ease-in-out infinite;pointer-events:none}
 .vmap .vl.spent{opacity:.5;filter:grayscale(1) brightness(.7)}.vmap .vb.spent img{filter:grayscale(1) brightness(.5)}
+.chpic{text-align:center;margin:2px 0 -4px}.chpic img{height:96px;filter:drop-shadow(0 0 14px #ffd27a55)}
+.ghosts img{filter:grayscale(.8) brightness(1.15) drop-shadow(0 0 6px #9fd8ff);opacity:.75}
+.bscreen.haunt .sprw{opacity:.72;filter:grayscale(.65) brightness(1.15) drop-shadow(0 0 14px #9fd8ff)}.bscreen.haunt .bintro>img{opacity:.8}
+.bscreen.haunt .btag{background:#3a6f96;box-shadow:inset 0 0 0 1px #c9ecff88}
 .endl img{width:54px;height:48px;object-fit:contain;flex:none;margin-right:12px}.endl button{justify-content:flex-start}
 .swirl{position:absolute;inset:0;z-index:60;overflow:hidden;background:#0a041400;transition:background .8s}.swirl.dim{background:#07020fe0}
 .swirl i{position:absolute;left:50%;top:45%;width:240%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;transition:opacity 1.5s ease-in}
@@ -650,7 +654,8 @@ Object.assign(LVL,{
   fall:"THE JESTER FALLS",win:"He takes one last bow, and does not get up.\nIn the empty seats, every mask is smiling.",rewards:ph=>jesterRewards(ph),wins:()=>P.jwins||0}});
 // nobody knows the last one's name until he has been beaten
 const bossNm=L=>L.key==="theater"&&!P.jwins?"???":L.boss;
-const here=()=>(P&&LVL[P.place])||LVL.forest;
+let ghost=null;   // the level whose boss you are fighting as a ghost in the church
+const here=()=>LVL[ghost]||(P&&LVL[P.place])||LVL.forest;
 // the two strips share a frame: same ids as the forest strip, so the knight, stones and clock all work the same
 function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp}){const im=(u,x,y,w,h,r="none",o="")=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${r}" ${o}/>`;
  const EX=WOLF.x+(WOLF.w-bw)/2,EC=EX+bw/2;let mo="";for(let i=0;i<18;i++)mo+=`<circle class="vem" cx="${(i*71+23)%520}" cy="${-170+(i*47)%330}" r="${i%4?1.2:1.8}" fill="${glow}" style="animation-delay:-${(i%7)*.8}s;animation-duration:${4+i%4}s"/>`;
@@ -863,7 +868,7 @@ const dodgeCh=()=>{const x=sv("dex")*2+gsum("dodge");return TUNE.dodgeCurve?Math
 const armorDef=()=>sv("def")+gsum("def");
 const guardPct=()=>Math.min(70,50+sv("def")+gsum("guard"));
 const bestOf=sc=>Object.keys(sc||{}).map(k=>k.toUpperCase()).join(" and ");
-const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
+const phase=()=>ghost?4:Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
 const monFor=n=>{const m={...MONSTERS[n]},l=Math.max(0,P.lv-1);// every monster grows with your level; elites grow faster
  if(m.elite)Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.25*l)),atk:m.atk+2*l,gold:m.gold+5*l,xp:m.xp+4*l});
  else Object.assign(m,{lv:P.lv,hp:Math.round(m.hp*(1+.22*l)),atk:m.atk+Math.round(1.5*l),gold:m.gold+3*l,xp:m.xp+l});
@@ -947,7 +952,8 @@ function buildTrack(){shownPhase=-1;
  <image href="${M("bush_a")}" x="-14" y="${240-46}" width="48" height="60"/><image href="${M("bush_b")}" x="482" y="${240-42}" width="52" height="50"/>`;
  fitTrack()}
 let shownPhase=-1;
-function drawTrack(ph){
+function drawTrack(ph){if(ghost)return;   // the strip behind a ghost fight belongs to another level
+ 
  const prog=walk.on?walk.p:Math.min(1,dist/PATH),kx=PX0+PXW*prog,finX=posX(PATH-10),f=ph/4;
  $("kn").setAttribute("transform",`translate(${kx.toFixed(1)} ${GY+4})`);$("knBody").setAttribute("transform",`translate(0 ${(walk.y||0).toFixed(1)})`);$("knSh").setAttribute("rx",(16*(1+(walk.y||0)/40)).toFixed(1));
  $("knImg").setAttribute("href",S("knight_walk_"+(walk.on?walk.f:0)));
@@ -970,7 +976,7 @@ function refresh(){
 // saving: the whole run is kept on this device, so closing the app loses nothing
 const SAVE="thepath.dev.save";
 let canSave=false;  // nothing is saved until the old save (if any) has been read
-function save(){if(!canSave)return;try{localStorage.setItem(SAVE,JSON.stringify({v:1,P,dist,turns}))}catch(e){}}
+function save(){if(!canSave||ghost)return;try{localStorage.setItem(SAVE,JSON.stringify({v:1,P,dist,turns}))}catch(e){}}
 function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||"null");if(!z||z.v!==1||!z.P)return false;
  const base=P;P={...base,...z.P,st:{...base.st,...z.P.st},wear:{...base.wear,...z.P.wear},items:{...base.items,...z.P.items}};
  P.weapons=P.weapons.filter(n=>WEAPONS[n]);P.gear=P.gear.filter(n=>GEAR[n]);P.skills=P.skills.filter(n=>SKILLS[n]);P.slots=P.slots.map(n=>SKILLS[n]?n:null);
@@ -1079,25 +1085,21 @@ function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promis
    const t=`You drink a ${n}.`+(p.hp?` HP ${P.hp}/${P.maxhp}.`:"")+(p.mp?` MP ${P.mp}/${P.maxmp}.`:"");if(inBattle){d.remove();res({text:t,item:n,drink:1})}else draw()});
   d.querySelector("#close").onclick=()=>{d.remove();res(null)}};draw()})}
 // your knight: level, stat points to spend, and the skills in your slots (swapped only in the Village)
+// moving points in the Village keeps you at the same share of health and mana, so a respec is never a free heal
+const keepShare=f=>{const a=P.hp/P.maxhp,b=P.mp/P.maxmp;f();recalc();P.hp=Math.max(1,Math.round(P.maxhp*a));P.mp=Math.round(P.maxmp*b)};
 function character(){return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc","chr");const was={...P.st},inVil=P.place==="village";
  const eff={str:()=>`Weapon hits ${wDmg()}`,int:()=>`Spells +${spellBonus()} · Max MP ${P.maxmp}`,dex:()=>`Dodge +${dodgeCh()}% · Crit ${critCh()}%`,con:()=>`Max HP ${P.maxhp}`,def:()=>`Blows −${armorDef()} · Guard ${guardPct()}%`};
- // moving points in the Village keeps you at the same share of health and mana, so a respec is never a free heal
- const keep=f=>{const a=P.hp/P.maxhp,b=P.mp/P.maxmp;f();recalc();P.hp=Math.max(1,Math.round(P.maxhp*a));P.mp=Math.round(P.maxmp*b)};
  const draw=()=>{const need=XP_NEED(P.lv);
   d.firstChild.innerHTML=`<h2 class="engrave">Your Knight</h2><div class="rule"></div>
   <div class="lvl"><b>Level ${P.lv}</b><div class="bar xpb"><i style="width:${Math.round(P.xp/need*100)}%"></i><span>XP ${P.xp}/${need}</span></div></div>
   <p class="ptsl">${P.pts?`<b>${P.pts}</b> point${P.pts>1?"s":""} to spend`:"No points to spend. Level up to earn more."}</p>
   <div class="stl">${STATS.map(([k,l])=>`<div class="item"><div><b>${l} <em class="cnt">${P.st[k]}</em></b><span class="small">${eff[k]()}</span></div><button data-m="${k}" aria-label="${l} down" ${P.st[k]>was[k]?"":"disabled"}>−</button><button class="gold" data-p="${k}" aria-label="${l} up" ${P.pts?"":"disabled"}>+</button></div>`).join("")}</div>
-  ${inVil&&STATS.some(([k])=>P.st[k]>1)?`<div class="row"><button id="respec">Respec: take all points back</button></div>`:""}
   <h3 class="sec">SKILL SLOTS</h3>${P.slots.map((n,i)=>`<div class="item${n?" eq":" none"}"><div><b>${n?esc(n):"Empty slot"}</b><span class="small">${n?`Best with ${STATN[SKILLS[n].st]}. ${esc(SKILLS[n].desc)}`:"Equip a skill below."}</span></div>${n&&inVil?`<button data-x="${i}">Remove</button>`:""}</div>`).join("")}
   ${P.skills.some(n=>!P.slots.includes(n))?`<h3 class="sec">KNOWN SKILLS</h3>`+P.skills.filter(n=>!P.slots.includes(n)).map(n=>`<div class="item"><div><b>${esc(n)}</b><span class="small">Best with ${STATN[SKILLS[n].st]}. ${esc(SKILLS[n].desc)}</span></div>${inVil?`<button data-k="${esc(n)}" ${P.slots.includes(null)?"":"disabled"}>Equip</button>`:""}</div>`).join(""):""}
   ${inVil?"":`<p class="small" style="text-align:center">Skills are swapped in the Village.</p>`}
   <div class="row" style="margin-top:14px"><button id="close" class="gold">Done</button></div>`;
-  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;if(inVil){keep(()=>{P.pts--;P.st[k]++});sfx("ping",{vol:.3});draw();return refresh()}P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
-  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;if(inVil){keep(()=>{P.pts++;P.st[k]--});draw();return refresh()}P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
-  const rs=d.querySelector("#respec");if(rs)rs.onclick=async()=>{const n=STATS.reduce((a,[k])=>a+P.st[k]-1,0);
-   if(!await ask("Respec",`Take back all ${n} point${n>1?"s":""} and spend them again? It's free.\nYour skills and gear stay with you.`,"Respec","Keep my stats"))return;
-   keep(()=>{for(const[k]of STATS){P.pts+=P.st[k]-1;P.st[k]=was[k]=1}});sfx("heal");draw();refresh();d.firstChild.scrollTop=0};
+  d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;if(inVil){keepShare(()=>{P.pts--;P.st[k]++});sfx("ping",{vol:.3});draw();return refresh()}P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
+  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;if(inVil){keepShare(()=>{P.pts++;P.st[k]--});draw();return refresh()}P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
   d.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{P.slots[+x.dataset.x]=null;draw();refresh()});
   d.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=x.dataset.k;sfx("ping",{vol:.25})}draw();refresh()});
   d.querySelector("#close").onclick=()=>{d.remove();res()}};draw()})}
@@ -1465,8 +1467,8 @@ function scenery(th){if(here().scenery)return here().scenery(th);const ph=phase(
  return `<div class="scn s-${th}">${moon}<i class="gl"></i><i class="mt"></i>${th==="elite"?"":'<i class="fr"></i>'}<i class="fl"></i><i class="mi"></i>${props}</div>`}
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
- const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
- const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;music(isBoss?null:"battle");
+ const tag=isBoss?`<em class="btag boss">${ghost?"GHOST":"BOSS"}</em>`:E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
+ const d=document.createElement("div");d.className="bscreen t-"+th+(ghost?" haunt":"");$("layer").append(d);const c=d;music(isBoss?null:"battle");
  // B: this fight's state. open = the enemy is left open (your next hit lands harder); heavy = a big move it has warned you about
  const B={open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
   meteor:0,burn:0,chill:0,frozen:false,weak:1,blind:false,statUntil:0,charge:0,blade:null,bladeUntil:0,cd:{},once:{},boost:0,flasks:FLASKS,tonic:1,draught:1,brew:0,turn:0,clash:false,heavy:null};
@@ -1494,12 +1496,12 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const heroFlash=()=>{const st=c.querySelector("#st"),f=document.createElement("div");f.style.cssText="position:absolute;inset:0;background:radial-gradient(circle,#fff6d0cc,#f2c45a55 40%,transparent 70%);pointer-events:none;transition:opacity .5s";st.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=0));setTimeout(()=>f.remove(),600)};
  const result=(title,sub,cls)=>{const r=document.createElement("div");r.className="result "+cls;r.innerHTML=`<b class="${cls.startsWith("win")?"engrave":""}">${title}</b>${sub?`<span>${sub}</span>`:""}`;c.querySelector("#st").append(r)};
  const finish=async(r,ms)=>{if(over)return;over=true;lock(true);
-  if(r==="win"){music(null);const g=E.gold+stolen;result(isBoss?here().fall:"VICTORY",[g?`+${g} G`:"",`+${E.xp} XP`].filter(Boolean).join("  ·  "),isBoss?"win long":"win");sfx("win");pose={};if(spr)spr.src=restSrc;await fx.defeat()}
+  if(r==="win"){music(null);const g=E.gold+stolen;result(ghost?"THE GHOST RESTS":isBoss?here().fall:"VICTORY",[g?`+${g} G`:"",E.xp?`+${E.xp} XP`:""].filter(Boolean).join("  ·  "),isBoss?"win long":"win");sfx("win");pose={};if(spr)spr.src=restSrc;await fx.defeat()}
   else if(r==="lose"){music(null);c.classList.add("ko");result("YOU COLLAPSE…","","lose");sfx("lose")}
   else if(r==="flee")result("GOT AWAY!","","flee");
   else if(r==="escaped")result("THE THIEF ESCAPED",`−${stolen} G`,"lose");
   await wait(ms);d.classList.add("out");await wait(320);d.remove();done(r)};
- const win=()=>{if(over)return;if(E.kind==="knight"&&!B.hollow)return reveal();write(`The ${name} is defeated! +${E.gold} G, +${E.xp} XP`,"crit");if(stolen)write(`You take back the ${stolen} G it stole!`,"crit");P.gold+=E.gold+stolen;lastUp=gainXP(E.xp);return finish("win",1700)};
+ const win=()=>{if(over)return;if(E.kind==="knight"&&!B.hollow)return reveal();write(ghost?`The ${name} fades, and is still.`:`The ${name} is defeated! +${E.gold} G, +${E.xp} XP`,"crit");if(stolen)write(`You take back the ${stolen} G it stole!`,"crit");P.gold+=E.gold+stolen;lastUp=gainXP(E.xp);return finish("win",1700)};
  function hit(dmg,el,weapon,o={}){
   if(F&&!o.noOpen&&!o.sure&&!o.sw&&r100()<=fDodge()){slipped();return wait(350)}
   if(el==="fire")burned=true;let weak=false,crit=false;
@@ -1812,7 +1814,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(a==="item"){const r=await inventory({flasks:B.flasks,buff:(k,n)=>{B[k]=k==="tonic"?1.3:k==="draught"?.7:15;sfx("heal");return BUFF_MSG[k]}});bars();
    if(r&&!over){note(r.item);act();lock(true);B.flasks--;write(r.text,"crit");bars();if(WEAPONS[P.eq].sip&&ehp>0){await wait(300);write(`Your ${P.eq} swings as you drink!`,"crit");await swing(.8)}afterPlayer()}}
   if(a==="flee"){act();lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};
- write(isBoss?`The ${here().boss} blocks the path!`:`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
+ write(ghost?`The ghost of the ${here().boss} rises from the pews!`:isBoss?`The ${here().boss} blocks the path!`:`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
  if(preBuffs.length)sfx("heal");for(const n of preBuffs){const k=POTIONS[n].buff;B[k]=k==="tonic"?1.3:k==="draught"?.7:15;B.flasks--;write(BUFF_MSG[k])}preBuffs=[];bars();
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
  if(E.kind==="jester"){enter(jesterF());write("He tilts his head. Everything you are, he isn't.","weak")}
@@ -1917,8 +1919,8 @@ const STORES=[
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
 // [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
 const V=n=>"village/"+n+".png",VMAP=[
- ["windmill",9,25,14],["watermill",91,21,17],["gate",50,14,30,'data-v="on"',"ONWARD","The road on"],
- ["hall",33,40,30,'data-s="skills"',"SKILLS","Guild hall"],["apothecary",68,41,26,'data-s="misc"',"POTIONS","Apothecary"],
+ ["windmill",9,25,14],["church",82,22,27,'data-v="church"',"EXTRAS","The church"],["gate",50,14,30,'data-v="on"',"ONWARD","The road on"],
+ ["cottage_b",33,40,21,'data-s="skills"',"SKILLS","The trainer"],["apothecary",68,41,26,'data-s="misc"',"POTIONS","Apothecary"],
  ["well",50,55,10],["smithy",27,63,27,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",73,63,28,'data-v="rest"',"REST","The inn"],
  ["campfire",50,71,9],["trader",33,85,27,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",67,85,27,'data-s="armor"',"ARMOR","Armor & shields"],
  ["sign",8,97,9,'data-v="paths"',"‹ PATHS","Other levels",[23,95]]];
@@ -1943,6 +1945,24 @@ async function goPath(key){P.place=P.path=key;if(LVL[key].assets&&!warmed[key]){
 // the Paths sheet: resolves with the chosen level, or null for Stay
 function pathsSheet(){return new Promise(res=>{const d=sheet(`<h2 class="engrave">Paths</h2><div class="rule"></div><div class="opts">${LEVELS.filter(l=>!(l.secret&&l.secret())).map(l=>{const lk=l.locked&&l.locked(),w=LVL[l.place].wins();return `<button data-l="${l.n}"${lk?" disabled":""}><span><b>Level ${l.n} · ${l.name}</b><small>${lk?"Beat the level before it first":`Boss: ${l.place==="theater"?bossNm(LVL.theater):l.boss}${w>0?` · Cleared ×${w}`:""}`}</small></span></button>`}).join("")}</div><div class="row"><button data-v="stay">Stay</button></div>`);
  d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(b.dataset.l?LEVELS.find(l=>l.n==b.dataset.l):null)}})}
+// ---------------------------------------------------------------- the church
+// take your stat points back, or fight the ghost of any boss you've beaten. Ghosts grow with your level, at the top of
+// their clock. It's only practice: no gold or XP, and win or lose you leave exactly as you came in
+async function ghostFight(l){await warmLevel(l.place);const was={hp:P.hp,mp:P.mp,items:{...P.items}};let r;ghost=l.place;
+ try{P.hp=P.maxhp;P.mp=P.maxmp;r=await battle(LVL[l.place].boss,{...bossFor(4),gold:0,xp:0},true)}
+ finally{ghost=null;Object.assign(P,was);refresh();music("title")}
+ await message(r==="win"?"At Rest":"You Wake in a Pew",r==="win"?`The ghost of ${l.boss} bows its head, and is gone.\nThe candles stop shaking.`:"Somebody has put a blanket over you.\nNothing was lost. The ghost is still here, if you want it.","Continue",knightArt(r==="win"?"win":"down"),r==="win"?"wincard":"")}
+async function church(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm"),theater:CAS("jester_idle")};
+ while(true){const n=STATS.reduce((a,[k])=>a+P.st[k]-1,0),gs=LEVELS.filter(l=>LVL[l.place].wins()>0);
+  const v=await new Promise(res=>{const d=sheet(`<h2 class="engrave">The Church</h2><div class="rule"></div><div class="chpic"><img src="${V("church")}" alt=""></div>
+   <h3 class="sec">START AGAIN</h3><div class="opts"><button data-c="respec"${n?"":" disabled"}><span><b>Respec</b><small>${n?`Take back all ${n} stat point${n>1?"s":""}. It's free.`:"You have no spent points to take back."}</small></span></button></div>
+   <h3 class="sec">GHOSTS</h3>${gs.length?`<p class="small">Fight them again, for practice. No gold or XP, and you lose nothing.</p><div class="opts endl ghosts">${gs.map(l=>`<button data-c="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>${LVL[l.place].boss}</b><small>LV ${P.lv} · ${l.name}</small></span></button>`).join("")}</div>`:`<p class="small">The pews are empty. Beat a boss, and its ghost will find its way here.</p>`}
+   <div class="row"><button class="gold" data-c="leave">Leave</button></div>`);
+   d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(b.dataset.c)}});
+  if(v==="leave")return;
+  if(v==="respec"){if(await ask("Respec",`Take back all ${n} point${n>1?"s":""} and spend them again? It's free.\nYour skills and gear stay with you.`,"Respec","Keep my stats")){
+    keepShare(()=>{for(const[k]of STATS){P.pts+=P.st[k]-1;P.st[k]=1}});sfx("heal");refresh();await character()}}
+  else await ghostFight(gs.find(l=>l.place===v))}}
 let leaveVillage=null;
 function village(){return new Promise(res=>{leaveVillage=res;P.place="village";refresh();music("title");
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
@@ -1960,6 +1980,7 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
   if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title"});draw()}
   else if(v==="me"){await character();draw()}
   else if(v==="bag"){await inventory();draw()}
+  else if(v==="church"){await church();draw()}
   else if(v==="menu"){menu();}
   else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");refresh();draw("You rest at the inn. Your wounds close and your mind clears.");d.querySelector('.vb[data-v="rest"]')?.classList.add("hot");setTimeout(()=>d.querySelector(".vb.hot")?.classList.remove("hot"),250)}
   else if(v==="on"&&P.kwins){if(await ask("The Road On","Past the castle there is only fog.\nYou beat the game. There is nothing out there.","Set out","Stay")){await jesterCall();d.remove();return res()}draw()}
