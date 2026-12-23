@@ -557,8 +557,17 @@ const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,sc:{str:1,dex:1},desc:"Bett
  "Cinder Staff":{atk:4,el:"fire",sc:{int:1.5},spell:14,dragon:1,rare:1,desc:"Charred wood. Spells burn hotter."},
  "Ashen Maul":{atk:14,el:"fire",sc:{def:3},dragon:1,rare:1,desc:"A hammer forged in the egg's heat."},
  Emberclaw:{atk:9,el:"fire",sc:{con:3},dragon:1,rare:1,desc:"Dragon claws. They never cool."},
+ // Shadow weapons: rare drops from the Black Knight. Sometimes they do the enemy's own big move right back
+ Echoes:{atk:7,el:"dark",sc:{dex:2.7},hits:2,shadow:1,rare:1,desc:"Shadow daggers. They land a moment before you do."},
+ Nightfall:{atk:14,el:"dark",sc:{str:2.1,dex:2.1},shadow:1,rare:1,desc:"A Shadow bow. Nobody hears the string."},
+ Void:{atk:5,el:"dark",sc:{int:1.7},spell:16,shadow:1,rare:1,desc:"A Shadow staff. There's a hole where the light should be."},
+ Dusk:{atk:15,el:"dark",sc:{def:3.2},shadow:1,rare:1,desc:"A Shadow hammer. It gets darker when you lift it."},
+ Grasp:{atk:10,el:"dark",sc:{con:3.2},shadow:1,rare:1,desc:"Shadow claws. They were holding on to something."},
+ // the elites' own weapons
+ "Iron Fang":{atk:12,el:"iron",sc:{str:2.3},clash:1,rare:1,desc:"An axe with a hound's tooth for an edge. It likes to meet a heavy blow head on."},
+ "Warden's Spear":{atk:11,el:"iron",sc:{def:2.4},ward:1,rare:1,desc:"It waits behind your shield, and comes out hard."},
  // the last two bosses: a little of every stat, so any build can use them
- "Hollow Blade":{atk:20,el:"dark",sc:{str:1,dex:1,int:1,con:1,def:1},spell:10,rare:1,desc:"His sword. It knows how you fight."},
+ "Hollow Blade":{atk:20,el:"dark",sc:{str:1,dex:1,int:1,con:1,def:1},spell:10,shadow:1,rare:1,desc:"His sword. It knows how you fight."},
  "Last Laugh":{atk:12,el:null,sc:{str:.8,dex:.8,int:.8,con:.8,def:.8},hits:2,spell:14,rare:1,desc:"Two daggers with little bells on. They always land on the funny side."}};
 // armor, shields and accessories
 const GEAR={"Leather Vest":{slot:"armor",price:25,def:2,dodge:4,desc:"Light and quiet."},
@@ -958,12 +967,12 @@ const learnBrew=(a,b,h)=>{const n=mixName(a,b,h);if(!POTIONS[n])POTIONS[n]=mixOf
 // Every made thing is kept as its recipe (P.made: name -> [kind, a, b]) and put back together on loading. Made things can be joined again
 const TBL=t=>t==="s"?SKILLS:t==="g"?GEAR:WEAPONS;
 // the words a name lends: [in front, at the end]
-const WORD={Sword:["Plain","Sword"],Longsword:["Long","Longsword"],Rapier:["Pointed","Rapier"],Spellblade:["Spellbound","Blade"],Frostbrand:["Frosty","Brand"],Wolfsbane:["Wolf's","Bane"],Moonhowl:["Howling","Bow"],Moonlight:["Moonlit","Staff"],"Full Moon":["Full Moon","Hammer"],Feral:["Feral","Claws"],Dragonfang:["Dragon","Fang"],Emberclaw:["Ember","Claw"],"Last Laugh":["Laughing","Daggers"],"Thief's Pair":["Thief's","Daggers"],"Twin Fangs":["Fanged","Twins"],"Bare Hands":["Bare","Fists"],
+const WORD={Sword:["Plain","Sword"],Longsword:["Long","Longsword"],Rapier:["Pointed","Rapier"],Spellblade:["Spellbound","Blade"],Frostbrand:["Frosty","Brand"],Wolfsbane:["Wolf's","Bane"],Moonhowl:["Howling","Bow"],Moonlight:["Moonlit","Staff"],"Full Moon":["Full Moon","Hammer"],Feral:["Feral","Claws"],Dragonfang:["Dragon","Fang"],Emberclaw:["Ember","Claw"],Echoes:["Echoing","Daggers"],Nightfall:["Nightfall","Bow"],Void:["Void","Staff"],Dusk:["Dusk","Hammer"],Grasp:["Grasping","Claws"],"Warden's Spear":["Warden's","Spear"],"Last Laugh":["Laughing","Daggers"],"Thief's Pair":["Thief's","Daggers"],"Twin Fangs":["Fanged","Twins"],"Bare Hands":["Bare","Fists"],
  Chainmail:["Chain","Mail"],Nightcloak:["Midnight","Cloak"],"Ring of Vigor":["Vigorous","Ring"],Feather:["Feathered","Feather"],Ironroot:["Rooted","Root"],"The Last Candle":["Candlelit","Candle"]};
 const wordOf=(n,o)=>{if(o&&o.w)return o.w;if(WORD[n])return WORD[n];const l=n.replace(/^The /,"").split(" ");return l.length<2?[l[0],l[0]]:[l.slice(0,-1).join(" "),l[l.length-1]]};
 // pairs that turn into something else. [name, what they get on top, its line]. Never shown until found
 const pk=(a,b)=>[a,b].sort().join("|");
-const RARE_={w:{"Hero Sword|Silver Sword":["Daybreak",{double:25,acc:10,atk:6},"It's always a little lighter where you're standing."],"Bone Wand|Oak Staff":["The Old Argument",{spell:14,mana:3},"The two halves have never agreed on anything."],"Quake Maul|Storm Spear":["Weathermaker",{double:20,pierce:1,atk:6},"The sky leans in to watch."],
+const RARE_={w:{"Iron Fang|Warden's Spear":["Both Answers",{atk:6,crit:6},"Hit them when they swing. Hit them when they don't."],"Echoes|Last Laugh":["The Punchline",{double:20,crit:8},"You hear it before the joke."],"Hero Sword|Silver Sword":["Daybreak",{double:25,acc:10,atk:6},"It's always a little lighter where you're standing."],"Bone Wand|Oak Staff":["The Old Argument",{spell:14,mana:3},"The two halves have never agreed on anything."],"Quake Maul|Storm Spear":["Weathermaker",{double:20,pierce:1,atk:6},"The sky leans in to watch."],
   "Frostbrand|Spellblade":["Winter's Word",{spell:12,chill:1},"It says it very quietly."],"Butcher's Hook|War Axe":["The Family Business",{drain:.12,atk:6},"Passed down. Nobody says from whom."],"Rapier|Yew Bow":["Straight Line",{acc:22,crit:12},"The shortest way between two people."],"Brewer's Sickle|Tower Hammer":["Last Orders",{guardian:1,atk:8},"Closing time."],
   "Night Dirk|Thief's Pair":["Nobody's Hands",{hits:3,crit:8},"You counted two. There were three."],"Ember Twins|Twin Fangs":["The Whole Litter",{hits:3,drain:.06},"They were never just twins."],"Dragonfang|Wolfsbane":["Moon and Mountain",{double:25,crit:10},"Two old enemies, finally on the same side."],
   "Hollow Blade|Last Laugh":["The Whole Truth",{best:2.4,double:20},"One of them always lies. You've never found out which."],"Hero Sword|Rusty Dagger":["Nobody Special",{hero:1,double:20,atk:8},"Every hero started with one of these."]},
@@ -981,7 +990,7 @@ const WAKE={"ember|frost":["Twilit",{spell:10,crit:8},"Half of it is always stea
 const blend=(x,y)=>{x=x||0;y=y||0;const v=x*y<0?x+y:Math.abs(x)>Math.abs(y)?x+y/2:y+x/2;return Math.round(v*100)/100};
 const uni=(...l)=>{const v=[...new Set(l.flatMap(x=>arr(x)))];return v.length>1?v:v[0]??null};
 const listed=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" and "+l[l.length-1];
-const WNOTE={sip:"Drinking also swings it.",guardian:"What you block goes into the next swing.",wolf:"It grows stronger the longer you fight.",champ:"Every hit in a row hits harder.",hero:"It remembers every boss."};
+const WNOTE={sip:"Drinking also swings it.",guardian:"What you block goes into the next swing.",wolf:"It grows stronger the longer you fight.",champ:"Every hit in a row hits harder.",hero:"It remembers every boss.",clash:"Meeting a heavy blow head on hits much harder.",ward:"It hits much harder right after you Guard.",shadow:"Sometimes it does what they did, right back."};
 function made(t,a,b,plain){const T=TBL(t),A=T[a],o={made:1},add=(x,round)=>{for(const[k,v]of Object.entries(x))o[k]=k==="el"?uni(o.el,v):k==="burn"||k==="chill"||k==="pierce"||k==="hero"||k==="guardian"?v:k==="hits"||k==="best"?Math.max(o[k]||0,v):Math.round(((o[k]||0)+v)*100)/100};
  if(t==="e"){const R=RUNES[b],pre=A.en||[];Object.assign(o,A,{made:1,en:[...pre,b]});for(const k of["price","rare","road"])delete o[k];add(R.f);o.root=A.root||(a==="Bare Hands"?"Fists":a);o.sum=(A.sum||1);
   const old=pre.map(k=>pk(k,b)).find(k=>WAKE[k]&&!(A.woke||[]).includes(k)),W=old&&WAKE[old];o.woke=[...(A.woke||[])];let word=R.w;o.notes=uni(A.notes||(A.made?null:WNOTES(A)),R.d.replace(/^(Fire|Ice|Lightning|Silver|Earth|Dark)\. /,""));
@@ -997,7 +1006,7 @@ function made(t,a,b,plain){const T=TBL(t),A=T[a],o={made:1},add=(x,round)=>{for(
   o.notes=uni(A.made?A.notes:A.fx?A.desc:null,Z.made?Z.notes:Z.fx?Z.desc:null);if(S&&!plain){add(S[1]);o.line=S[2]}o.desc=[o.line||`Part ${a}, part ${b}.`,...arr(o.notes)].filter(Boolean).join(" ");return o}
  o.atk=Math.round(blend(A.atk,Z.atk));o.el=uni([A.el,Z.el].flat().filter(Boolean));o.sc={};for(const k of new Set([...Object.keys(A.sc||{}),...Object.keys(Z.sc||{})]))o.sc[k]=blend((A.sc||{})[k],(Z.sc||{})[k]);
  for(const k of["spell","best","double","crit","acc","drain","mana"]){const v=blend(A[k],Z[k]);if(v)o[k]=v}for(const k of["hits","burn","chill"])if(A[k]||Z[k])o[k]=Math.max(A[k]||0,Z[k]||0);
- for(const k of["sip","wolf","dragon","fist","hero","guardian","champ","pierce"])if(A[k]||Z[k])o[k]=1;
+ for(const k of["sip","wolf","dragon","fist","hero","guardian","champ","pierce","clash","ward","shadow"])if(A[k]||Z[k])o[k]=1;
  if(A.en||Z.en){o.en=[...(A.en||[]),...(Z.en||[])];o.woke=[...(A.woke||[]),...(Z.woke||[])]}
  if(S&&!plain){add(S[1]);o.line=S[2]}o.notes=uni(A.made?A.notes:WNOTES(A),Z.made?Z.notes:WNOTES(Z));o.desc=[o.line||`Part ${a}, part ${b}.`,...arr(o.notes)].filter(Boolean).join(" ");return o}
 const WNOTES=w=>Object.keys(WNOTE).filter(k=>w[k]).map(k=>WNOTE[k]);
@@ -1151,7 +1160,14 @@ Object.assign(LVL.theater,{
 const spoils=async(trophy,tt,blade,bt,pic)=>{
  if(!P.gear.includes(trophy)){P.gear.push(trophy);refresh();await message("A Trophy",tt,"Take it",`<div class="art knart"><img src="${pic}" alt=""></div>`)}
  if(!P.weapons.includes(blade)){P.weapons.push(blade);refresh();sfx("fanfare");await message("Rare Drop!",bt,"Take it",knightArt("win"),"wincard");await offerEquip(blade)}};
-async function knightRewards(){await spoils("Broken Horn","One horn of his helmet, still warm.\n\nBroken Horn (accessory): a little more of everything.","Hollow Blade","His sword stays behind, humming.\n\nHollow Blade: it grows with every stat you have.",CAS("helm"));
+const SHADOWDROP={str:"Nightfall",dex:"Echoes",int:"Void",def:"Dusk",con:"Grasp"};
+async function knightRewards(ph=0){await spoils("Broken Horn","One horn of his helmet, still warm.\n\nBroken Horn (accessory): a little more of everything.","Hollow Blade","His sword stays behind, humming.\n\nHollow Blade: it grows with every stat you have.",CAS("helm"));
+ const left=[...Object.values(SHADOWDROP),"Nightfall"].filter(n=>!P.weapons.includes(n)&&!P.used.includes(n));
+ if(left.length){if(r100()<=Math.min(90,15+10*ph+15*(P.kpity||0))){
+   const o=STATS.map(([k])=>k).sort((a,b)=>P.st[b]-P.st[a]),bow=/^(str|dex)$/.test(o[0])&&/^(str|dex)$/.test(o[1])&&P.st.str===P.st.dex;let pick=bow?"Nightfall":SHADOWDROP[o[0]];
+   if(!left.includes(pick))pick=left[rint(0,left.length-1)];P.weapons.push(pick);P.kpity=0;refresh();sfx("fanfare");
+   await message("Rare Drop!",`One of the shadows didn't leave with the others.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}.`,"Take it",knightArt("win"),"wincard");await offerEquip(pick)}
+  else P.kpity=(P.kpity||0)+1}
  P.kwins=(P.kwins||0)+1;refresh();return theEnd()}
 // "you beat the game": the three levels you cleared. Gives back the path to walk again, or null for the Village
 function theEnd(){sfx("fanfare");music("title",1.5);return new Promise(res=>{const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm")};
@@ -1309,7 +1325,7 @@ const HP_HURT=.4,newHabits=()=>({small:{well:{},hurt:{},heavy:{}},big:{well:{},h
 const habit=(foe,mood,move)=>{const h=P.habits[foe][mood];h[move]=(h[move]||0)+1};
 function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,lv:1,pts:0,st:{str:1,int:1,dex:1,con:1,def:1},
  weapons:["Rusty Dagger","Bare Hands"],gear:[],wear:{armor:null,shield:null,acc1:null,acc2:null},items:{Potion:1,Ether:0},eq:"Rusty Dagger",
- skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{},made:{},found:[],used:[],chosen:0};unmake()}
+ skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{},made:{},found:[],used:[],chosen:0,elost:{},kpity:0};unmake()}
 // what your stats and gear add up to. Points above the starting 1 are what count.
 const sv=k=>P.st[k]-1;
 const worn=()=>Object.values(P.wear).filter(Boolean).map(n=>GEAR[n]);
@@ -2056,7 +2072,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   {let g=E.gold;if(B.nogold)g=0;else if(B.dbl)g*=2;if(B.loot)g*=1.5;if(has("greed"))g*=1.25;E={...E,gold:Math.round(g)}}if(isBoss&&!ghost)P.lastWin={eq:P.eq,pure:!B.attacked,ph:E.ph};
   write(ghost?`The ${name} fades, and is still.`:`The ${name} is defeated! +${E.gold} G, +${E.xp} XP`,"crit");if(stolen)write(`You take back the ${stolen} G it stole!`,"crit");P.gold+=E.gold+stolen;lastUp=gainXP(E.xp);return finish("win",1700)};
  function hit(dmg,el,weapon,o={}){
-  B.asleep=0;const es=arr(el),W=weapon?WEAPONS[P.eq]:{};if(W.burn||W.pierce||W.chill)o={...o,burn:o.burn||(o.noOpen?0:W.burn),pierce:o.pierce||W.pierce,chill:o.chill||!o.noOpen&&W.chill&&(!big||B.turn>=(B.frzOk||0))&&r100()<=50/(W.hits||1)};if(F&&!o.noOpen&&!o.sure&&!o.sw&&!(o.spell&&on("eye3"))&&r100()<=fDodge()){slipped();return wait(350)}
+  B.asleep=0;if(!o.noOpen&&(weapon||o.spell))B.echo=true;const es=arr(el),W=weapon?WEAPONS[P.eq]:{};if(W.burn||W.pierce||W.chill)o={...o,burn:o.burn||(o.noOpen?0:W.burn),pierce:o.pierce||W.pierce,chill:o.chill||!o.noOpen&&W.chill&&(!big||B.turn>=(B.frzOk||0))&&r100()<=50/(W.hits||1)};if(F&&!o.noOpen&&!o.sure&&!o.sw&&!(o.spell&&on("eye3"))&&r100()<=fDodge()){slipped();return wait(350)}
   if(es.includes("fire"))burned=true;let weak=false,crit=false;
   if(B.open&&!o.noOpen){dmg=Math.round(dmg*1.5);B.open=false;write("It's open! The blow lands hard.","crit")}
   if(B.eguard&&!o.noOpen){B.eguard=false;if(o.pierce||o.thru)write("It smashes straight through the guard!","crit");else{dmg=Math.max(1,Math.round(dmg*.5));write(`The ${name} blocks half of it.`)}}
@@ -2083,7 +2099,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   setTimeout(bars,60);
   return fx.enemyHit(dmg,{kind:o.spell?"spell":"sword",weak,crit,big:o.big||crit,dir:o.dir||1})}
  // a weapon swing: your weapon's hits (twice for paired weapons), plus whatever is boosting them
- async function swing(mult=1,o={}){const w=WEAPONS[P.eq],n=w.hits||1;B.cloak=false;
+ async function swing(mult=1,o={}){const w=WEAPONS[P.eq],n=w.hits||1;B.cloak=false;if(w.ward&&B.ward){B.ward=false;mult*=1.9;write("It comes out from behind your shield!","crit")}
   let base=(wDmg()+(B.grudge||0)+(w.wolf?Math.min(20,B.turn*2):0))*B.cry*B.tonic*(B.blade==="dark"?1.4:1)*mult*(B.nextHit||1);B.nextHit=0;
   if(B.charge){base+=B.charge;write(`The stored charge crackles loose (+${B.charge})!`,"crit");B.charge=0}
   if(B.store){base+=B.store;write(`Everything you blocked goes into it (+${B.store})!`,"crit");B.store=0}
@@ -2174,10 +2190,12 @@ function battle(name,E,isBoss){return new Promise(done=>{
    return `<div class="item${u?"":" none"}"><div><b>${esc(n)}</b><span class="small">${esc(x.desc)} · <em class="cnt">${st}</em></span></div><button class="gold" data-s="${esc(n)}" ${u?"":"disabled"}>Use</button></div>`}).join(""):`<p>No skills equipped. Buy them in the Village.</p>`)+`<div class="row" style="margin-top:12px"><button id="sx">Back</button></div>`);
   d2.firstChild.classList.add("invc");d2.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{d2.remove();res(b.dataset.s)});d2.querySelector("#sx").onclick=()=>{d2.remove();res(null)}});
  // every action you take: guard stances drop, the turn counts, timed effects run out
- const act=()=>{guarding=B.turn+1<(B.t.swall||0);B.gp=0;B.parry=null;B.counter=B.rock=B.dguard=B.iguard=B.fguard=false;B.turn++;if(B.blade&&B.turn>=B.bladeUntil){B.blade=null;write("Your weapon's power fades.")}};
- async function afterPlayer(){await wait(700);if(over)return;bars();if(ehp<=0)return win();if(again()){await wait(400);return lock(false)}await wait(400);enemyTurn()}
+ const act=()=>{B.ward=guarding;guarding=B.turn+1<(B.t.swall||0);B.gp=0;B.parry=null;B.counter=B.rock=B.dguard=B.iguard=B.fguard=false;B.turn++;if(B.blade&&B.turn>=B.bladeUntil){B.blade=null;write("Your weapon's power fades.")}};
+ // a Shadow weapon gives back the biggest thing they've tried on you
+ async function shadowed(){const v=B.spec||B.lastRaw;if(!B.echo||!v||!WEAPONS[P.eq].shadow||ehp<=0||over||r100()>25)return;await wait(250);write(`Purple smoke takes the shape of ${The.replace(/^The /,"the ")}, and does it right back!`,"crit");sfx("riser",{vol:.25});await fx.slash(-1,true);await hit(Math.round(v*1.5+1.5*Math.max(...STATS.map(([k])=>sv(k)))),"dark",false,{dir:-1,big:1,noOpen:1})}
+ async function afterPlayer(){await shadowed();B.echo=false;await wait(700);if(over)return;bars();if(ehp<=0)return win();if(again()){await wait(400);return lock(false)}await wait(400);enemyTurn()}
  async function strike(bonus,imgs,text,miss=25,final=true,heavy=false){if(over)return;
-  const step=B.dodge>0||B.flip&&!heavy;if(B.dodge>0)B.dodge--;B.flip=false;B.dealt=0;
+  const step=B.dodge>0||B.flip&&!heavy;if(B.dodge>0)B.dodge--;B.flip=false;B.dealt=0;if(heavy||bonus>0)B.spec=Math.round((B.raw||E.atk+bonus)/(F?E.size.dmg:1));
   // a boss fight that drags on: the boss grows angrier (hits harder, harder to dodge)
   const rage=TUNE.angryBoss&&isBoss?Math.max(0,B.turn-8):0;if(rage===1)write(`The ${name} grows furious. This can't go on much longer!`,"weak");
   const mc=on("hug")?0:Math.max(0,extraDodge()+miss+Math.round(dodgeCh()*(TUNE.dodgeCurve&&isBoss?2/3:1))+B.brew+(B.cloak?35:0)+(B.blind?50:0)-4*rage-(B.impat||0));B.blind=false;
@@ -2265,13 +2283,14 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(!o.told)v=Math.min(v,HS.ref*1.3*HS.cry);   // anything bigger than this, he warns you about
   const crit=o.crit||r100()<=asF(F,critCh)+(o.critUp||0);if(crit)v*=1.5;
   B.raw=Math.max(1,Math.round(v*E.size.dmg*(1+.1*Math.max(0,HS.turn-40))));
-  await strike(o.big?1:0,[o.img||(o.spell?A.staff:/Bow|Moonhowl/.test(F.eq)?A.bow:A.slash)],o.text,o.miss||(o.sw?8:0),false,!!o.heavy);B.raw=null;
+  await strike(o.big?1:0,[o.img||(o.spell?A.staff:/Bow|Moonhowl|Nightfall/.test(F.eq)?A.bow:A.slash)],o.text,o.miss||(o.sw?8:0),false,!!o.heavy);B.raw=null;
   if(B.dealt&&!over){if(crit)write("He found the gap in your armor.","bad");if(o.burn){HS.pburn=2;write("You're on fire!","bad")}if(o.cold)HS.pweak=.5;if(o.chill&&++HS.chill>=3){HS.chill=0;HS.froze=true}
    if(crit&&asF(F,()=>has("fang")))write(`His Werewolf Fang drinks it in (+${fHeal(B.dealt*.3)} HP).`,"weak");if(o.big||o.crit)await wait(150)}return B.dealt}
  const fw=()=>WEAPONS[F.eq],fBase=()=>(asF(F,wDmg)+HS.grudge+(fw().wolf?Math.min(20,HS.turn*2):0))*HS.cry*HS.tonic*(HS.blade==="dark"?1.4:1);
  async function fSwing(mult=1,o={}){const n=fw().hits||1,v=fBase()*mult+HS.charge;HS.charge=0;HS.cloak=false;
   for(let i=0;i<n&&!over&&ehp>0;i++){if(i)await wait(300);const dn=await blow(v*(n>1?.6:1),{...o,sw:1,burn:HS.blade==="fire"||arr(fw().el).includes("fire")&&fw().dragon||fw().burn,chill:HS.blade==="ice"||fw().chill&&r100()<=50/n});if(fw().drain&&dn>0&&!over)fHeal(dn*fw().drain)}
-  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write(F.eq==="Hero Sword"?"The Hero Sword blazes in his hand… it strikes again!":`The ${F.eq} isn't done with you. It strikes again!`,"bad");await blow(v,{sw:1,big:1})}}
+  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write(F.eq==="Hero Sword"?"The Hero Sword blazes in his hand… it strikes again!":`The ${F.eq} isn't done with you. It strikes again!`,"bad");await blow(v,{sw:1,big:1})}
+  if(fw().shadow&&!over&&ehp>0&&P.hp>0&&r100()<=25){await wait(300);await blow(fBase()*.9,{text:"Purple smoke takes your shape and hits you for {d}!"})}}
  const fSpell=b=>{const v=b+asF(F,spellBonus)+HS.boost;HS.boost=0;return v};
  const canF=m=>{if(m==="Attack"||m==="Guard")return true;if(POTIONS[m])return HS.flasks>0&&HS.items[m]>0;const x=SKILLS[m];
   return !!x&&F.skills.includes(m)&&!(x.once&&HS.once[m])&&!(HS.cd[m]>HS.turn)&&(!x.mp||F.mp>=x.mp||asF(F,()=>has("garnet"))&&ehp>x.mp*2)};
@@ -2406,7 +2425,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   const foe=isBoss||E.elite?"big":"small",mood=P.hp/P.maxhp<HP_HURT?"hurt":"well",note=m=>{habit(foe,mood,m);if(B.heavy)habit(foe,"heavy",m)};
   if(a==="guard"){note("Guard");act();lock(true);guarding=true;if(on("noguard"))write("Your shield is still out there somewhere.","bad");else write(B.heavy?"You raise your shield against the heavy blow.":"You raise your shield and brace.");await wait(500);return enemyTurn()}
   if(a==="atk"){note("Attack");B.attacked=1;act();lock(true);write(`You swing your ${P.eq}…`);await swing(1);afterPlayer()}
-  if(a==="clash"){note("Clash");B.attacked=1;act();lock(true);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing(has("duel")?2:1.5,{big:1})}else{B.reck=true;write("You lunge in hard… and leave yourself open.","weak");await swing(1.15)}afterPlayer()}
+  if(a==="clash"){note("Clash");B.attacked=1;act();lock(true);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing((has("duel")?2:1.5)+(WEAPONS[P.eq].clash?1:0),{big:1})}else{B.reck=true;write("You lunge in hard… and leave yourself open.","weak");await swing(1.15)}afterPlayer()}
   if(a==="skill"){const n=await pickSkill();if(!n||over||!usable(n))return;note(n);const q=SKILLS[n].quick&&B.qturn!==B.turn||SKILLS[n].mp&&B.qcast;lock(true);
    if(q){if(SKILLS[n].quick)B.qturn=B.turn;else B.qcast=false;await useSkill(n);if(over)return;bars();refresh();if(ehp<=0)return win();await wait(250);return lock(false)}
    act();await useSkill(n);if(over)return;bars();refresh();afterPlayer()}
@@ -2502,9 +2521,13 @@ function battle(name,E,isBoss){return new Promise(done=>{
   stopG();bi.removeEventListener("pointerdown",onTap);bi.style.opacity=0;await wait(skipped?300:600);bi.remove();lock(false);music("boss")})()})}
 
 let lastUp=0;
+// two of the elites carry a weapon of their own. If it isn't there the first time, it is the second
+const ELITEDROP={"Iron Hound":["Iron Fang","Something is stuck in what's left of its armor. It comes loose with a good pull."],"Black Warden":["Warden's Spear","The violet fire goes out. The spear behind it is still warm."]};
+async function eliteDrop(name){const e=ELITEDROP[name];if(!e||P.weapons.includes(e[0])||P.used.includes(e[0]))return;P.elost=P.elost||{};if(!P.elost[name]&&r100()>50){P.elost[name]=1;return}
+ P.weapons.push(e[0]);refresh();sfx("fanfare");await message("Rare Drop!",`${e[1]}\n\n${e[0]}: ${WEAPONS[e[0]].desc} It grows with ${bestOf(WEAPONS[e[0]].sc)}.`,"Take it",knightArt("win"),"wincard");await offerEquip(e[0])}
 async function fight(name,E,isBoss){lastUp=0;const r=await battle(name,E,isBoss);refresh();
  if(r==="win"&&lastUp){sfx("fanfare");await message("Level Up!",`You reached level ${P.lv}.\nYour wounds close, and you have ${P.pts} point${P.pts>1?"s":""} to spend.`,"Spend points",knightArt("win"),"wincard");await character()}
- if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(isBoss&&r==="win")await oddPrize();if(!(isBoss&&r==="win"))music("path");return r}
+ if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(isBoss&&r==="win")await oddPrize();if(!isBoss&&r==="win")await eliteDrop(name);if(!(isBoss&&r==="win"))music("path");return r}
 let shopMet=false,disguised=false;
 function reset(full){if(full)newPlayer();shopMet=disguised=false;P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
 // ---------------------------------------------------------------- the Village
@@ -2899,16 +2922,16 @@ const TUT=[["#track","The path","Lead your knight from the camp to the ruined ar
  ["#menu","The menu","Turn on Cinematic mode or Figurine mode here, or see this guide again."]];
 const tutSeen=()=>{try{return localStorage.getItem("thepath.tutorial")==="done"}catch(e){return false}};
 let tutOpen=false;
-// a new knight picks one weapon and one skill before the first step. The Rusty Dagger comes along even if it isn't picked
-const START={w:["Iron Sword","Hunting Knife","Apprentice's Wand","Wooden Club","Cast-Iron Pan","Bare Hands","Rusty Dagger"],s:["Crushing Blow","Flurry","Fireball","Second Wind","Shield Bash","Shadowstep"]};
+// a new knight picks one weapon and one skill before the first step, or nothing at all. Everybody has the Rusty Dagger and their own two hands
+const NONE="Nothing",START={w:["Iron Sword","Hunting Knife","Apprentice's Wand","Wooden Club","Cast-Iron Pan",NONE],s:["Crushing Blow","Flurry","Fireball","Second Wind","Shield Bash","Shadowstep",NONE]};
 function firstPick(){return new Promise(res=>{let w=null,k=null;const d=sheet("");d.firstChild.classList.add("invc","first");
  const st=(...l)=>`<span class="bubs">${l.filter(x=>STATN[x]).map(x=>`<span class="bub">${STATN[x]}</span>`).join("")||'<span class="bub">ANY</span>'}</span>`,b=(a,n,on,t,x)=>`<button data-${a}="${esc(n)}" class="${on?"on":""}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(t)}</small>${x}</button>`;
  const draw=()=>{const top=d.firstChild.scrollTop;d.firstChild.innerHTML=`<h2 class="engrave">What Will You Take?</h2><div class="rule"></div>
-  <h3 class="sec">ONE WEAPON</h3><div class="wfl">${START.w.map(n=>b("w",n,n===w,WEAPONS[n].desc,st(...Object.keys(WEAPONS[n].sc)))).join("")}</div>
-  <h3 class="sec">ONE SKILL</h3><div class="wfl">${START.s.map(n=>b("s",n,n===k,SKILLS[n].desc,st(SKILLS[n].st,SKILLS[n].st2))).join("")}</div>
+  <h3 class="sec">ONE WEAPON</h3><div class="wfl">${START.w.map(n=>n===NONE?b("w",n,n===w,"Just your Rusty Dagger.",""):b("w",n,n===w,WEAPONS[n].desc,st(...Object.keys(WEAPONS[n].sc)))).join("")}</div>
+  <h3 class="sec">ONE SKILL</h3><div class="wfl">${START.s.map(n=>n===NONE?b("s",n,n===k,"You'll learn as you go.",""):b("s",n,n===k,SKILLS[n].desc,st(SKILLS[n].st,SKILLS[n].st2))).join("")}</div>
   <div class="row"><button class="gold" id="go1" ${w&&k?"":"disabled"}>${w&&k?"Set out":!w&&!k?"Pick one of each":w?"Now pick a skill":"Now pick a weapon"}</button></div>`;d.firstChild.scrollTop=top};
  d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;if(q.dataset.w)w=q.dataset.w;if(q.dataset.s)k=q.dataset.s;
-  if(q.id==="go1"){P.weapons=[...new Set([w,"Rusty Dagger","Bare Hands"])];P.eq=w;P.skills=[k];P.slots=[k,null,null,null];P.chosen=1;recalc();refresh();sfx("riser",{vol:.3});d.remove();return res()}
+  if(q.id==="go1"){const none=w===NONE;P.weapons=[...(none?[]:[w]),"Rusty Dagger","Bare Hands"];P.eq=none?"Rusty Dagger":w;P.skills=k===NONE?[]:[k];P.slots=[P.skills[0]||null,null,null,null];P.chosen=1;recalc();refresh();sfx("riser",{vol:.3});d.remove();return res()}
   sfx(q.dataset.w?"clack":"ping",{vol:.25});draw()};draw()})}
 function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
  d.className="tut";d.id="tut";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","How to play");
