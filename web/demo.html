@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Path: Origins preview</title>
+<meta name="claude:search" content="A browser version of The Path: Origins, a small turn-based fantasy RPG. Walk, jog or run down a moonlit path, shop with a wandering salesman, fight goblins, slimes, thieves, wild dogs and an Iron Hound, and face a Werewolf that grows stronger as the moon fills. Dark night-forest look with pixel-art sprites and howl sound effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dark-fantasy cover art come alive; terse game text.
+   IDEA: a knight's night road under a huge moon; the title's A is the stone path climbing to it.
+   PICTURE: starfield, silver moon and misty pine ridge behind everything; the path track as cobblestones.
+   COLOUR and TYPE: deep night navy, engraved antique gold trim, ember-orange title, cloak red for danger; Cinzel throughout titles.
+   LAYOUT: one phone-width column of gold-framed panels; dialogs rise as framed sheets. */
+:root{--bg:#070b18;--panel:#0f1528;--panel2:#161d36;--line:#3a3222;--gold:#d8b26a;--gold2:#8a6a34;--ink:#ece6d6;--mute:#9aa0b4;--moon:#e8c870;--silver:#eee9dc;--hp:#c8403a;--mp:#3f86d8;--good:#6cc48a;--weak:#ff8a2a;--ember:#f08a2c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#0b1430 0%,#0a1024 45%,#070b18 100%)}
+.sky .stars{position:absolute;inset:0}
+.sky .orb{position:absolute;top:9vh;right:-8vw;width:min(62vw,340px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 38% 35%,#fbf8ef 0%,#e4dfd0 40%,#c9c3b2 70%,#a9a392 100%);box-shadow:0 0 60px 18px #dfe6ff33,0 0 160px 60px #9fb0e022;opacity:.28}
+.sky .orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 60%,#0002 0 8%,transparent 9%),radial-gradient(circle at 62% 30%,#0002 0 6%,transparent 7%),radial-gradient(circle at 58% 70%,#0001 0 11%,transparent 12%)}
+.sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:32vh}
+.fog{position:absolute;left:-20%;right:-20%;bottom:0;height:30vh;background:radial-gradient(50% 60% at 30% 100%,#9aa6c822,transparent),radial-gradient(50% 50% at 75% 100%,#9aa6c81c,transparent);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(6%)}}
+.app{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+/* title: one lockup for the header and the title screen, sized in em so the big one can shrink into the small one.
+   Each line is stacked copies of the text: dark outline, a light top edge, the metal face, a passing shine */
+.logo{margin:0;font:400 var(--ls,clamp(38px,11.4vw,56px))/1 Cinzel,serif;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lk{display:flex;flex-direction:column;align-items:center}
+.tx{display:inline-grid}.tx>*{grid-area:1/1;position:relative;white-space:nowrap}
+.tx .o{color:#170903;text-shadow:var(--r) 0 #170903,calc(var(--r)*0.87) calc(var(--r)*0.5) #170903,calc(var(--r)*0.5) calc(var(--r)*0.87) #170903,0 var(--r) #170903,calc(var(--r)*-0.5) calc(var(--r)*0.87) #170903,calc(var(--r)*-0.87) calc(var(--r)*0.5) #170903,calc(var(--r)*-1) 0 #170903,calc(var(--r)*-0.87) calc(var(--r)*-0.5) #170903,calc(var(--r)*-0.5) calc(var(--r)*-0.87) #170903,0 calc(var(--r)*-1) #170903,calc(var(--r)*0.5) calc(var(--r)*-0.87) #170903,calc(var(--r)*0.87) calc(var(--r)*-0.5) #170903;filter:drop-shadow(0 var(--dy) 0 #000d)}  /* outline from 12 shadows: round corners, no spikes */
+.tx .h{color:#fff3cf;translate:0 -.025em}
+.tx .f{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tx .s{background:linear-gradient(100deg,transparent 45%,#fffdf0d0 50%,transparent 55%) 100% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out 2s infinite}
+@keyframes shine{0%{background-position:100% 0}25%,100%{background-position:0 0}}
+.l1{display:flex;align-items:center;gap:.65em;font-size:.36em;font-weight:700;letter-spacing:.3em}
+.l1 .tx{--r:.1em;--dy:.1em;--g:linear-gradient(#fff4cf,#e9c67e 42%,#a87a36 56%,#dcb468 74%,#f6dca0)}.l1 .tx .h{translate:0 -.05em}
+.l1 .tx>*{margin-right:-.3em}
+.orn{display:block;width:2.6em;height:.075em;background:linear-gradient(90deg,transparent,#d8b26a);position:relative}
+.orn::after{content:"";position:absolute;right:-.2em;top:50%;width:.3em;height:.3em;translate:0 -50%;rotate:45deg;background:#f0d08e;box-shadow:0 0 .3em #e8c870}
+.orn.r{transform:scaleX(-1)}
+.l3{display:flex;align-items:center;gap:.9em;margin-top:.1em;font-size:.24em;font-weight:700;letter-spacing:.62em}
+.l3::before,.l3::after{content:"";width:3.2em;height:.1em;background:linear-gradient(90deg,transparent,#c9c6e6b0)}.l3::after{transform:scaleX(-1)}
+.l3 .tx{--r:.12em;--dy:.1em;--g:linear-gradient(#ffffff,#dcdaf2 45%,#8f8cb4 58%,#d4d2ec)}.l3 .tx>*{margin-right:-.62em}.l3 .tx .h{translate:0 -.06em}
+.l2{font-weight:900;letter-spacing:.02em;margin-top:.07em;--r:.06em;--dy:.07em;--g:linear-gradient(#fff0bf,#ffcf72 24%,#ff9838 47%,#cc4814 61%,#e8782a 79%,#ffc36a);filter:drop-shadow(0 0 .27em #ff7a2a38)}
+.engrave{background:linear-gradient(#fff4cf 0%,#e6c27a 38%,#9c7232 52%,#d9b061 68%,#f6dca0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ember{background:linear-gradient(#ffe2a0 0%,#ffb24a 35%,#e0661c 62%,#ffb050 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{text-align:center;color:var(--mute);font-style:italic;margin:-4px 0 0;letter-spacing:.02em}
+.frame{position:relative;background:linear-gradient(#121a33ee,#0b1022ee);border:1px solid var(--gold2);border-radius:6px;box-shadow:inset 0 0 0 3px #0a0e1c,inset 0 0 0 4px #5a4626,0 10px 30px #0008}
+.frame::before,.frame::after{content:"";position:absolute;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);top:-5px;left:calc(50% - 4.5px);box-shadow:0 0 6px #e8c87088}
+.frame::after{top:auto;bottom:-5px}
+.scene{padding:0;overflow:visible}.scene #track{border-radius:5px 5px 0 0}.scene .moonline{padding:4px 16px 14px}
+#track{display:block;width:100%;height:auto}.moonline svg{flex:none}
+.moonline{display:flex;align-items:center;gap:12px;margin-top:10px}
+.moonline b{font-family:Cinzel,serif;color:var(--gold)}.moonline.full b{color:#ff6b5e}
+.moonline .mp{flex:1;display:flex;flex-direction:column;line-height:1.25}.moonline .ws{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.moonline .ws small{font:700 10px "Alegreya Sans";letter-spacing:.16em;color:#c87a6a}.moonline .ws span{font-size:14px;white-space:nowrap}.moonline.full .ws small{color:#ff6b5e}
+.small{font-size:14px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stat{padding:8px 4px}.stat::before,.stat::after{display:none}.stat b{display:block;font:700 19px Cinzel,serif;color:var(--gold)}.stat span{font-size:13px;color:var(--mute)}
+.bar{position:relative;height:22px;background:#05070f;border-radius:3px;overflow:hidden;border:1px solid var(--gold2);box-shadow:inset 0 2px 4px #000c}
+.bar i{position:absolute;inset:0 auto 0 0;transition:width .12s;background-image:linear-gradient(#fff3 0 45%,#0000 55%)!important}
+.bar i.hp{background-color:var(--hp)}.bar i.mp{background-color:var(--mp)}
+.bar span{position:relative;display:block;text-align:center;font:700 13px/22px "Alegreya Sans";text-shadow:0 1px 2px #000}
+.status{min-height:48px;text-align:center;margin:0;font-style:italic}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:700 16px Cinzel,serif;letter-spacing:.03em;color:var(--ink);background:linear-gradient(#232c48,#121830);border:1px solid var(--gold2);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff1a,inset 0 0 0 2px #0a0e1c,0 3px 0 #000a;min-height:48px;padding:6px 10px;cursor:pointer;transition:transform .08s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 2px #0a0e1c}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:var(--mute)}
+.gold{background:linear-gradient(#f3d58f,#c99a48 55%,#9a7030);color:#1d1406;border-color:#f3d58f;text-shadow:0 1px 0 #fff6}
+.sheet{position:fixed;inset:0;background:#02040bcc;backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.card{width:100%;max-width:560px;max-height:96%;overflow:auto;padding:22px 16px max(18px,env(safe-area-inset-bottom));border-bottom:0;border-radius:10px 10px 0 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.fog{animation:none}.bob{animation:none!important}}
+.card h2{font:900 26px/1.1 Cinzel,serif;text-align:center;margin:0 0 4px}
+.card h2+*{margin-top:8px}
+.rule{height:1px;margin:0 auto 12px;width:70%;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card p{text-align:center;white-space:pre-line;margin:0 0 14px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.row button{flex:1}
+.item{display:flex;align-items:center;gap:10px;background:#0b1022;border:1px solid #3a3222;border-radius:4px;padding:8px 10px;margin:6px 0}
+.item div{flex:1}.item b{display:block}.item button{min-width:76px}
+.ok{color:var(--good);font-weight:700}
+.stage{position:relative;overflow:hidden;height:clamp(160px,30vh,260px);display:flex;align-items:flex-end;justify-content:center;border-radius:4px;
+ background:radial-gradient(55% 22% at 50% 100%,#6c7aa640 0%,transparent 70%),radial-gradient(70% 80% at 50% 0%,#1d2a52 0%,transparent 70%),#080c1a;border:1px solid #2a2418}
+.sprw{position:relative;height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 75%;will-change:transform}
+.sprw.glow{animation:glow 1.1s ease-in-out infinite}@keyframes glow{50%{filter:drop-shadow(0 0 10px #ff2a2a) drop-shadow(0 0 3px #ff5a3a)}}
+.whiteout{position:absolute;bottom:0;left:50%;translate:-50% 0;filter:brightness(0) invert(1);opacity:0;pointer-events:none;max-width:100%;object-fit:contain}
+.ghost{position:absolute;bottom:0;opacity:.28;filter:sepia(1) saturate(6) hue-rotate(-40deg);pointer-events:none;transform-origin:50% 75%}
+.pix{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:2}
+#over{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:29;opacity:0}
+.dmg{position:absolute;z-index:6;font:900 38px Cinzel,serif;pointer-events:none;text-shadow:0 3px 0 #000,0 0 14px currentColor;animation:dmg .9s ease-out forwards}
+.dmg.big{font-size:30px}
+@keyframes dmg{0%{transform:translate(-50%,0) scale(.4);opacity:0}15%{transform:translate(-50%,-14px) scale(1.25);opacity:1}30%{transform:translate(-50%,-18px) scale(1)}100%{transform:translate(-50%,-46px);opacity:0}}
+.bar u{position:absolute;inset:0 auto 0 0;background:#f4e6c8;opacity:.75;transition:width .55s ease-in .28s}
+.bar i{z-index:1}.bar span{z-index:2}
+.stage img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #000a)}
+.bob{animation:bob 1.3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.ph{width:150px;height:170px;border:2px dashed var(--mute);border-radius:50%;display:grid;place-items:center;color:var(--mute);font:700 48px Cinzel;margin-bottom:6px}
+.weakfx{position:absolute;top:30%;left:0;right:0;text-align:center;font:900 46px Cinzel;color:var(--weak);text-shadow:0 0 20px var(--weak),0 3px 0 #000;pointer-events:none}
+.shake{animation:shake .42s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.log{height:140px;overflow:auto;background:#05070f;border:1px solid #3a3222;border-radius:4px;padding:8px 10px;font-size:15px;margin:10px 0;box-shadow:inset 0 2px 6px #000}
+.log div{margin:2px 0}.bad{color:#ff8a80}.crit{color:var(--moon)}.weak{color:var(--weak);font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.sound{position:absolute;top:10px;right:10px;min-height:36px;font-size:12px;padding:4px 10px;z-index:1}
+/* battle screen, full-screen encounter */
+.bscreen{position:fixed;inset:0;height:100dvh;z-index:5;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:#0a0b24;animation:bin .35s ease-out}
+.bscreen::-webkit-scrollbar{display:none}
+.bscreen{margin:0 auto;max-width:560px;box-shadow:0 0 0 100vmax #02040bf2}
+@keyframes bin{from{opacity:0}}
+.bscreen>*{position:relative;z-index:1}.bscreen>.bsky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* backdrop: the sky fills the screen, the scenery sits inside the stage so the horizon lines up
+   with the platform on any screen height */
+.t-night{background:linear-gradient(#03051a,#0a0d31 22%,#17194a 40%,#29275f 50%,#0b0a18 57%)}
+.t-elite{background:radial-gradient(90% 40% at 50% 36%,#c0281c,#6a0f14 50%,#2a070a 78%,#130305)}
+.t-boss{background:radial-gradient(90% 40% at 50% 36%,#7a3cc2,#3f1d74 50%,#170b30 78%,#0b0618)}
+.t-elite .rays{position:absolute;left:-50%;right:-50%;top:-64%;bottom:-36%;background:repeating-conic-gradient(from 0deg,#ffc8a012 0 1.2deg,transparent 1.2deg 9deg);animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sk{position:absolute;inset:0 0 38%;overflow:hidden;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
+.sk i{position:absolute;left:0;top:0;width:1px;height:1px}.sk i+i{width:2px;height:2px;animation:tw 3.4s ease-in-out infinite}.sk i+i+i{animation-duration:5.2s;animation-delay:-2s}
+@keyframes tw{50%{opacity:.25}}
+.scn{position:absolute;inset:0 -12px -24px;z-index:-2;overflow:hidden;pointer-events:none;--hz:calc(24px + max(27%,92px))}
+.scn i{position:absolute;left:0;right:0;display:block}
+.scn .gl{bottom:var(--hz);height:50%;background:radial-gradient(60% 100% at 50% 100%,#6a5ab055,transparent 75%)}
+.scn .mt,.scn .fr{background:50% 100%/auto 100% repeat-x;image-rendering:pixelated}
+.scn .mt{bottom:calc(24px + 40%);height:38%;background-image:url(map/mountains_wide.png)}
+.scn .fr{bottom:calc(var(--hz) - 8px);height:36%;background-image:url(map/forest_wide.png)}
+.scn .fl{bottom:0;height:calc(var(--hz) + 2px);background:radial-gradient(46% 34% at 50% 52%,#7470b030,transparent 75%),linear-gradient(#1c1f2b,#15152a 30%,#0b0a18 90%);-webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px)}
+.scn .mi{--m:#b4bcff24;--m2:#d0d4ff16;right:auto;width:1840px;bottom:calc(var(--hz) - 24px);height:48px;background:radial-gradient(closest-side,var(--m),transparent) 0 0/230px 100% repeat-x,radial-gradient(closest-side,var(--m2),transparent) 70px 30%/184px 60% repeat-x;animation:mist 70s linear infinite}
+@keyframes mist{to{transform:translateX(-920px)}}
+.scn::after{content:"";position:absolute;inset:0;background:radial-gradient(125% 90% at 50% 58%,transparent 58%,#03020ab0)}
+.scn .pr{position:absolute;image-rendering:pixelated;max-width:none;max-height:none;filter:brightness(.5) saturate(.8)}
+.scn .mn{position:absolute;top:2%;right:5%;height:clamp(66px,22%,108px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(closest-side,#e9e4ff2e,#e9e4ff0c 55%,transparent)}
+.scn .mn svg{width:54%;height:54%;filter:drop-shadow(0 0 6px #f4eccc66)}.scn .mn circle{fill:#20274a;stroke:#efe2b8;stroke-opacity:.75}.s-shop .mn{right:auto;left:4%}
+.scn .mn.full{background:radial-gradient(closest-side,#fff0c850,#ffe0a014 60%,transparent)}.scn .mn.full svg{filter:drop-shadow(0 0 10px #fff4d0aa)}
+.scn .mo{left:auto;right:auto;width:3px;height:3px;border-radius:50%;opacity:0;animation:ff 7s ease-in-out infinite}
+.mo.ff{background:#f4ffb8;box-shadow:0 0 6px 2px #d8ff7a88}
+@keyframes ff{0%{opacity:0;transform:none}25%{opacity:1}50%{transform:translate(14px,-10px)}75%{opacity:.9}100%{opacity:0;transform:translate(-6px,-26px)}}
+.mo.em{background:#ffc060;box-shadow:0 0 5px 1px #ff6a1aaa;animation-name:em}.mo.pm{background:#e0c8ff;box-shadow:0 0 6px 2px #9a60ffaa;animation-name:em}
+@keyframes em{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(16px,-150px)}}
+.s-elite .mt{bottom:calc(var(--hz) - 6px);height:34%;filter:brightness(.55) sepia(1) saturate(2.6) hue-rotate(-38deg)}
+.s-elite .gl{background:radial-gradient(60% 100% at 50% 100%,#ff5a2a40,transparent 75%)}
+.s-elite .fl{background:radial-gradient(46% 34% at 50% 52%,#ff6a4a24,transparent 75%),linear-gradient(#2a1216,#1c090c 30%,#110305 90%)}
+.s-elite .mi{--m:#ff8a5a1c;--m2:#ffb08a12}
+.s-elite .pr{filter:brightness(.42) sepia(.7) saturate(1.8) hue-rotate(-30deg)}
+.s-boss .mt{filter:saturate(1.4) hue-rotate(14deg)}
+.s-boss .fr{filter:brightness(.6) saturate(1.3) hue-rotate(22deg)}
+.s-boss .gl{background:radial-gradient(60% 100% at 50% 100%,#a060ff55,transparent 75%)}
+.s-boss .fl{background:radial-gradient(46% 34% at 50% 52%,#a070ff28,transparent 75%),linear-gradient(#1d1830,#140f26 30%,#0a0716 90%)}
+.s-boss .mi{--m:#c49aff2a;--m2:#e0c8ff18}
+.s-boss .pr{filter:brightness(.42) saturate(1.2) hue-rotate(12deg)}
+.bplate{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-width:420px;width:82%}
+.bplate::before,.bplate::after,.bpanel::before,.bpanel::after{display:none}
+.bplate .nm{display:flex;align-items:center;gap:10px}.bplate .nm b{font:700 clamp(22px,6.5vw,30px) Cinzel,serif;letter-spacing:.04em}
+.btag{font:700 12px "Alegreya Sans";font-style:normal;letter-spacing:.14em;padding:3px 9px;border-radius:4px;color:#fff;background:#b8261e;box-shadow:inset 0 0 0 1px #ff8a7a66;white-space:nowrap}
+.btag.ambush{background:#a8501c}.btag.boss{background:#6a2fb0;box-shadow:inset 0 0 0 1px #c9a0ff88,0 0 12px #8a50e066}
+.mrow{display:flex;gap:10px;align-items:stretch}.mrow .bpanel{flex:1;min-width:0}
+.run{flex:none;width:84px;min-height:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff6dc;border-color:#ffd27a;background:linear-gradient(#e0902c,#8a4a12);text-shadow:0 1px 2px #0008;animation:runglow 1.4s ease-in-out infinite}
+.run svg{width:24px;height:16px;filter:drop-shadow(0 1px 1px #0008)}.run b{font:700 19px/1 Cinzel,serif;letter-spacing:.08em}.run small{font:700 12px/1.1 "Alegreya Sans";color:#ffe2b0;letter-spacing:.06em}
+@keyframes runglow{0%,100%{box-shadow:inset 0 1px 0 #fff5,0 0 8px #ffb24a88,0 3px 0 #000a}50%{box-shadow:inset 0 1px 0 #fff5,0 0 22px #ffc35aee,0 0 40px #ff9a2a77,0 3px 0 #000a}}
+.bscreen .stage{flex:1 1 auto;height:auto;min-height:150px;background:none;border:0;overflow:visible}
+.bscreen .stage::after{content:"";position:absolute;left:50%;bottom:2%;width:min(78%,360px);aspect-ratio:4/1;translate:-50% 0;border-radius:50%;z-index:-1;
+ background:repeating-conic-gradient(from 0deg,#0003 0 2deg,transparent 2deg 12deg),radial-gradient(closest-side,#4a4366 0 70%,#3a3452 71% 90%,#2a2540 91%);box-shadow:0 10px 0 #1c1830,0 18px 24px #000a}
+.bscreen .sprw{height:88%;padding-bottom:5%}
+.bscreen.t-elite .sprw img{filter:drop-shadow(0 0 6px #ff3020aa) drop-shadow(0 6px 8px #000a)}
+.bmid{display:flex;flex-direction:column;gap:8px}.vit{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vit .bar{height:16px}.vit .bar span{font-size:12px;line-height:16px}
+.bpanel{padding:10px 12px}
+.bscreen .log{height:69px;line-height:1.3;-webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px);margin:0;background:none;border:0;box-shadow:none;padding:0;font-size:16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.bscreen .log div{margin:1px 0;opacity:.45}.bscreen .log div:not(:nth-last-child(-n+2)){display:none}.bscreen .log div:last-child{opacity:1}
+.bscreen .acts{grid-template-columns:1fr 1fr;gap:10px}
+.bscreen .acts button{text-align:left;padding:10px 16px;min-height:62px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.bscreen .acts button b{font:700 clamp(18px,5vw,22px) Cinzel,serif;letter-spacing:.05em}
+.bscreen .acts button small{font:500 14px "Alegreya Sans";color:var(--mute);letter-spacing:0}
+.bscreen .acts button:first-child{border-color:#e0943a;background:linear-gradient(#5a3c22,#2a1c12)}
+.shopv{gap:12px}.shtop{display:flex;justify-content:space-between;align-items:flex-start}
+.shopv .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}.shopv .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
+.shopv .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}.shopv .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
+.stall{position:relative;flex:1 1 auto;min-height:150px}.stall img{position:absolute;image-rendering:pixelated;bottom:6%}
+.stall .st{left:50%;translate:-50% 0;bottom:0;height:100%;max-width:100%;object-fit:contain;image-rendering:auto}
+.wares{padding:12px 14px}.wares h3,.merch h4{margin:0 0 6px;font:700 13px "Alegreya Sans";letter-spacing:.2em;color:#b8a8d0}.merch h4{color:var(--gold)}
+.ware{display:flex;align-items:baseline;gap:8px;width:100%;min-height:42px;background:none;border:0;box-shadow:none;padding:4px 10px 4px 26px;position:relative;border-radius:3px}
+.ware b{font:700 19px Cinzel,serif;color:var(--ink);white-space:nowrap}.ware .dots{flex:1;border-bottom:2px dotted #6a6488;translate:0 -5px}.ware em{font:700 18px "Alegreya Sans";font-style:normal;color:var(--gold);white-space:nowrap}
+.ware.on{background:#3a2616}.ware.on::before{content:"▶";position:absolute;left:8px;color:var(--gold);font-size:12px;top:50%;translate:0 -50%}
+.ware.poor em{color:#8a7a6a}.ware.own b,.ware.own em{color:var(--good)}
+.merch{display:flex;gap:12px;align-items:center;padding:10px}.merch img{width:84px;height:96px;object-fit:cover;object-position:top;border:1px solid var(--gold2);background:#3a2456;image-rendering:pixelated}
+@media (max-height:760px){.ware{min-height:34px}.ware b{font-size:17px}.stall{min-height:110px}.merch img{width:64px;height:72px}.wares{padding:8px 12px}}
+.merch p{margin:0;font:700 17px/1.3 Cinzel,serif;color:var(--ink)}.shrow button{min-height:46px}.shrow #buy{flex:1.4}
+.gp.paid{animation:paid .5s ease-out}@keyframes paid{30%{scale:1.12;box-shadow:0 0 24px #ffd27a99}}
+/* sheets: art and inventory */
+.stage.warm{background:radial-gradient(45% 55% at 50% 100%,#ff9a3a3a,transparent 70%),radial-gradient(70% 80% at 50% 0%,#1d2a52 0%,transparent 70%),#080c1a}
+.art{display:flex;flex-direction:column;align-items:center;margin:4px 0 12px}
+.moonart .bigmoon{filter:drop-shadow(0 0 22px #e8e0ff66);animation:rise .6s ease-out}
+.moonart .bigmoon svg circle{stroke-width:2}
+.moonart b{font:900 26px Cinzel,serif;color:var(--gold);margin-top:10px;letter-spacing:.04em}.moonart.full b{color:#ff6b5e;text-shadow:0 0 16px #ff3a2a88}
+.moonart span{font-size:14px;color:#c87a6a;letter-spacing:.06em}
+@keyframes rise{from{transform:translateY(12px) scale(.9);opacity:0}}
+.knart{height:150px;justify-content:flex-end;position:relative}
+.knart img{height:132px;image-rendering:pixelated;position:relative;z-index:1}
+.knart::before{content:"";position:absolute;bottom:0;width:160px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#4a4366,#2a2540 80%,transparent)}
+.knart.win::after{content:"";position:absolute;inset:-10px 20%;background:radial-gradient(closest-side,#ffd98a55,transparent);z-index:0;animation:flick 2s ease-in-out infinite}
+.knart.win img{filter:drop-shadow(0 0 10px #ffd98a88);animation:rise .6s ease-out}
+.knart.down{height:96px;overflow:hidden}.knart.down::before{background:radial-gradient(closest-side,#5a1a22,#2a1018 80%,transparent)}
+.knart.down img{height:88px;filter:grayscale(.7) brightness(.55);transform:rotate(-90deg);margin-bottom:-14px}
+.wincard{box-shadow:inset 0 0 0 3px #0a0e1c,inset 0 0 0 4px #8a6a34,0 0 40px #e8c87033,0 10px 30px #0008}
+.losecard{background:linear-gradient(#2a0f16ee,#0b1022ee)}
+.shadeart{height:170px;justify-content:flex-end;background:radial-gradient(60% 70% at 50% 60%,#3a0c14,transparent 70%);border-radius:6px}
+.shadeart img{height:160px;animation:rise 1.2s ease-out;filter:drop-shadow(0 0 12px #000)}
+.invc .pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pills span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#0b1022;border:1px solid #3a3222;font-size:14px}
+.pills i{width:9px;height:9px;border-radius:50%}.pills .hp{background:var(--hp)}.pills .mp{background:var(--mp)}.pills .gd{background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a)}
+.sec{margin:14px 0 4px;font:700 12px "Alegreya Sans";letter-spacing:.2em;color:#b8a8d0}
+.invc .item{background:linear-gradient(#121a33,#0b1022);border-color:#3a3222;min-height:58px}
+.invc .item b{font:700 17px Cinzel,serif}.invc .item.eq{border-color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
+.invc .item.none{opacity:.6}.cnt{font:700 15px "Alegreya Sans";font-style:normal;color:var(--gold)}
+.pill{font:700 12px "Alegreya Sans";letter-spacing:.12em;text-transform:uppercase;color:#1d1406;background:linear-gradient(#f3d58f,#c99a48);padding:4px 10px;border-radius:999px}
+/* battle: results, boss presence, button states */
+.result{position:absolute;left:50%;top:38%;translate:-50% -50%;z-index:7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 26px 12px;white-space:nowrap;
+ background:linear-gradient(#1a1430f2,#0b0a1cf2);border-block:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 12px 30px #000c;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.result b{font:900 clamp(26px,8vw,36px) Cinzel,serif;letter-spacing:.06em}
+.result span{font:700 18px "Alegreya Sans";color:#ffe3a0;letter-spacing:.06em}
+.result.lose{border-color:#d6675a;background:linear-gradient(#3a0d14f2,#14060af2)}.result.lose b{color:#ff8a80;font-size:clamp(22px,6.5vw,30px)}.result.lose span{color:#ffb0a8}
+.result.flee b{color:var(--ink);font-size:clamp(22px,6.5vw,30px)}
+@keyframes pop{from{scale:.6;opacity:0}}
+.bscreen.out{opacity:0;transition:opacity .3s}
+.bscreen.ko::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle,transparent 30%,#5a0010aa);animation:bin .6s ease-out}
+.bscreen.t-boss .sprw img{scale:1.16;transform-origin:50% 100%;filter:drop-shadow(0 0 2px #c9a0ff) drop-shadow(0 0 16px #8a50e0aa) drop-shadow(0 6px 8px #000a)}
+.bscreen .acts button:disabled{opacity:.5;filter:saturate(.3)}
+.run:disabled{animation:none;opacity:.5}
+@media(prefers-reduced-motion:reduce){.run,.t-elite .rays,.result,.scn .mi,.sk i{animation:none}.scn .mo{display:none}}
+/* boss intro */
+.bintro{position:absolute!important;inset:0;z-index:20!important;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#07061a;transition:opacity .6s}
+.bintro em{position:relative;z-index:4;font:italic 500 20px/1.4 "Alegreya Sans";color:#9a94c0;opacity:0;transition:opacity 1s;text-align:center;max-width:86%}
+.bintro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bintro .fg{z-index:3}.bintro .banner{z-index:4}
+.bintro>img{z-index:2;position:absolute;bottom:22%;height:50%;opacity:0;transition:filter 1.2s,opacity 1s,transform .3s}
+.bintro .banner{position:absolute;left:-4%;right:-4%;bottom:16%;rotate:-5deg;padding:14px 0 12px;text-align:center;background:linear-gradient(#4a1712,#2a0b08);border-block:3px solid var(--gold);box-shadow:0 0 0 2px #000,0 14px 30px #000a;transform:scale(2.4);opacity:0;transition:transform .22s cubic-bezier(.5,0,.75,0),opacity .12s}
+.bintro .banner.in{transform:none;opacity:1}
+.bintro .bbg{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(#060716,#0d0c2a 45%,#1a1640 70%)}.bintro .bbg .scn{z-index:0}
+.bintro .bdark{position:absolute;inset:0;z-index:1;background:radial-gradient(38% 30% at 50% 55%,#231c44,#05040f);transition:opacity 1.2s}
+.bintro .bg{z-index:1}.bintro .bgath{z-index:3}
+.bintro .baura{position:absolute;z-index:1;left:50%;bottom:26%;width:120%;aspect-ratio:1;margin-left:-60%;border-radius:50%;background:radial-gradient(closest-side,#e6d6ff,#b070ffcc 18%,#6a2cc055 45%,transparent);opacity:0;transform:scale(.25);transform-origin:50% 70%;mix-blend-mode:screen;pointer-events:none}
+.bintro .baura.grow{opacity:.55;transform:scale(.75);transition:opacity 2.4s ease-in,transform 2.4s ease-in}
+.bintro .baura.suck{opacity:0;transform:scale(.08);transition:opacity .25s ease-in,transform .25s ease-in}
+.bintro .baura.burst{opacity:0;transform:scale(2.6);transition:transform .9s cubic-bezier(.1,.8,.3,1),opacity .9s ease-out;animation:aflash .9s ease-out}@keyframes aflash{from{opacity:1}}
+.bintro .bskip{position:absolute;z-index:5;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:600 12px 'Alegreya Sans';letter-spacing:.14em;text-transform:uppercase;color:#8c86b8;opacity:.7}
+.bintro.roar{animation:bpulse .32s ease-in-out infinite alternate}@keyframes bpulse{to{background:#1d0a26}}
+.bring{position:absolute;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #d9c2ff;box-shadow:0 0 14px #b070ff,inset 0 0 10px #b070ff;pointer-events:none;animation:bring .9s ease-out forwards}
+@keyframes bring{from{transform:scale(.3);opacity:1}to{transform:scale(14);opacity:0;border-width:1px}}
+.bdeb{position:absolute;z-index:3;top:-12px;background:#4a4266;box-shadow:inset -1px -1px 0 #1c1830;pointer-events:none;animation:bfall linear forwards}
+@keyframes bfall{to{transform:translateY(calc(100vh + 30px)) rotate(var(--r))}}
+.bdust{position:absolute;z-index:3;bottom:20%;width:60%;height:9%;border-radius:50%;background:radial-gradient(#8a7fb066,#8a7fb000 70%);pointer-events:none;animation:bdust 1.4s ease-out forwards}
+@keyframes bdust{from{transform:scale(.4,.6);opacity:1}to{transform:scale(1.7,1.3);opacity:0}}
+.bintro .banner b{display:block;font:900 clamp(26px,8.4vw,50px) Cinzel,serif;letter-spacing:.04em}
+.bintro .banner span{font:700 18px "Alegreya Sans";letter-spacing:.08em;color:#e8dcc8}
+/* title screen. Until it is built, a dark cover hides the page (it lifts by itself if the script ever fails) */
+.load{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:linear-gradient(#03041a,#0a0c2e 40%,#1a1848 75%,#2a2358);transition:opacity .6s,visibility .6s}
+.tut{position:fixed;inset:0;z-index:35}
+.tut .hole{position:absolute;border-radius:10px;pointer-events:none;box-shadow:0 0 0 200vmax #02030cc8,0 0 0 2px #e8c46a,0 0 20px 4px #ffd27a77;transition:left .35s,top .35s,width .35s,height .35s;transition-timing-function:cubic-bezier(.3,.7,.2,1)}
+.tut .tcard{position:absolute;left:14px;right:14px;max-width:440px;margin:0 auto;padding:14px 16px 12px;transition:top .35s cubic-bezier(.3,.7,.2,1)}
+.tut h3{margin:0 0 4px;font:700 18px Cinzel,serif;color:#f0d08e}.tut p{margin:0 0 12px;font-size:16px;line-height:1.4;color:#dcd8ee}
+.trow{display:flex;align-items:center;gap:8px}.tn{flex:1;font:700 12px "Alegreya Sans";letter-spacing:.15em;color:#ffffff70}
+.tskip{min-height:40px;padding:0 12px;background:none;border-color:transparent;box-shadow:none;color:#b8b2d0;font-size:14px}.tnext{min-height:40px;min-width:96px;padding:0 14px}
+.sound.help{right:auto;left:10px;min-width:36px;padding:4px 0;display:grid;place-items:center}.sound.help svg{width:18px;height:18px}
+.opts{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px}
+.opts button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;text-align:left}
+.opts span{flex:1;display:flex;flex-direction:column;gap:2px}.opts b{font:700 17px Cinzel,serif}.opts small{font:400 14px/1.3 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#0009;box-shadow:inset 0 0 0 1px var(--gold2);transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#8a86a8;transition:transform .2s,background .2s}
+[aria-checked=true] .sw{background:#7a5a1c}[aria-checked=true] .sw::after{transform:translateX(20px);background:#ffd98a;box-shadow:0 0 8px #ffd27a}
+/* cinematic mode: a full-screen cut of each move, built from the title screen's scene */
+.cine{animation:cfade .3s ease-out}@keyframes cfade{from{opacity:0}}.cine.cout{opacity:0;transition:opacity .3s}
+.cprops,.ccut{inset:0}.cprops>*{position:absolute}.ccut{background:#000;opacity:0;transition:opacity .3s}.ccut.on{opacity:1}
+.cbang{position:absolute;left:0;bottom:calc(var(--kh)*1.02);width:calc(var(--kh)*.34);aspect-ratio:1;translate:-50% 0;display:grid;place-items:center;border-radius:50%;
+ background:radial-gradient(#fff,#ffe1dc);border:3px solid #2a0b0b;box-shadow:0 0 0 3px #ff4a3a,0 0 26px 8px #ff3a2a88;font:900 calc(var(--kh)*.26)/1 Cinzel,serif;color:#d01818;opacity:0;scale:0}
+.cbang.on,.cbub.on{opacity:1;scale:1;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{scale:0;opacity:0}60%{scale:1.25;opacity:1}100%{scale:1}}
+.csl{left:50%;bottom:calc(100% - var(--g) - var(--kh)*.04);width:0;height:calc(var(--kh)*.86)}
+.csl img{position:absolute;left:0;bottom:0;height:100%;max-width:none;translate:-50% 0;scale:-1 1;visibility:hidden}
+.csl[data-f="0"] .s0,.csl[data-f="1"] .s1,.csl[data-f="2"] .s2,.csl[data-f="3"] .s3{visibility:visible}
+.cbub{position:absolute;left:0;bottom:calc(100% + 10px);translate:-50% 0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 7px;border-radius:14px;white-space:nowrap;
+ background:#fff8e6;border:2px solid #3a2608;box-shadow:0 4px 0 #0007;font:900 16px Cinzel,serif;color:#3a2608;opacity:0;scale:0}
+.cbub::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;translate:-50% -6px;rotate:45deg;background:#fff8e6;border:2px solid #3a2608;border-width:0 2px 2px 0}
+.coin{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0c040 45%,#a87410);border:1.5px solid #6a4808;font:900 12px Cinzel,serif;font-style:normal;color:#6a4808}
+/* figurine mode: the pieces stand on round bases and hop along the map */
+#track .fbase{display:none}#track.fig .fbase{display:inline}
+@media(prefers-reduced-motion:reduce){.tut .hole,.tut .tcard{transition:none}.cbang.on,.cbub.on,.bintro.roar{animation:none}.bintro .banner{transition:opacity .3s}}
+.load.gone{opacity:0;visibility:hidden;pointer-events:none}
+.lbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(64vw,300px)}
+.lmoon{width:44px;height:44px;margin-bottom:10px;border-radius:50%;rotate:-18deg;box-shadow:inset -11px 6px 0 #f3e9cb;filter:drop-shadow(0 0 8px #f3e9cb88);animation:lpulse 2.4s ease-in-out infinite}
+@keyframes lpulse{50%{filter:drop-shadow(0 0 16px #f3e9cbcc)}}
+.lt{margin:0;padding-left:.4em;font:700 13px Cinzel,serif;letter-spacing:.4em;color:#e9d9a8}
+.lbar{width:100%;height:6px;border-radius:3px;background:#0007;box-shadow:inset 0 0 0 1px #d8b26a55;overflow:hidden}
+#lfill{display:block;width:0;height:100%;background:linear-gradient(90deg,#b9853a,#ffd98a);box-shadow:0 0 10px #ffd27a;transition:width .25s}
+.lp{margin:0;font:700 12px "Alegreya Sans",sans-serif;letter-spacing:.15em;color:#ffffff70}
+@media(prefers-reduced-motion:reduce){.lmoon{animation:none}}
+.intro{--g:63%;--kh:min(21vh,40vw);position:fixed;inset:0;z-index:40;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
+.intro>*{position:absolute}
+.ibg{inset:0;background:linear-gradient(#03041a,#0a0c2e 22%,#1a1848 36%,#2d2660 46%,#2a2358 63%)}
+.iglow{left:-10%;right:-10%;top:5%;bottom:calc(100% - var(--g) + var(--kh)*.8);background:radial-gradient(55% 75% at 50% 100%,#7262c455,#3a2f7a2e 50%,transparent 80%);opacity:0;transition:opacity 2s}
+.icm{left:calc(50% + var(--kh)*.75);top:max(calc(max(6.5%,env(safe-area-inset-top)) + clamp(46px,15.4vw,74px)*1.43 + 16px),calc(var(--g) - var(--kh)*1.95));width:calc(var(--kh)*.28);aspect-ratio:1;border-radius:50%;rotate:-18deg;opacity:0;transition:opacity 2s .4s;box-shadow:inset calc(var(--kh)*-.065) calc(var(--kh)*.035) 0 #f3e9cb;filter:drop-shadow(0 0 calc(var(--kh)*.05) #f3e9cb88)}
+.icm::before{content:"";position:absolute;inset:-120%;border-radius:50%;background:radial-gradient(closest-side,#e9e4ff22,transparent)}
+.intro .sk{inset:0 0 40%;opacity:0;transition:opacity 2s}
+.imt,.ifr,.ignd,.ip,.ilamp,.ib,.iff{opacity:0;transition:opacity 1.4s .2s}
+.imt,.ifr,.ignd{left:0;right:0;image-rendering:pixelated}
+.imt,.ifr{background:50% 100%/auto 100% repeat-x}
+.imt{bottom:calc(100% - var(--g) + var(--kh)*.55);height:calc(var(--kh)*.9);background-image:url(map/mountains_wide.png);filter:brightness(.6)}
+.ifr{bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*1.25);background-image:url(map/forest_wide.png);filter:brightness(.55) saturate(.85)}
+.imi{left:0;width:calc(100% + 920px);bottom:calc(100% - var(--g) - var(--kh)*.02);height:calc(var(--kh)*.3);opacity:0;transition:opacity 2s .5s;background:radial-gradient(closest-side,#b4bcff26,transparent) 0 0/230px 100% repeat-x,radial-gradient(closest-side,#d0d4ff18,transparent) 70px 30%/184px 60% repeat-x;animation:mist 70s linear infinite}
+.ignd{top:calc(var(--g) - var(--kh)*.075);bottom:0;filter:brightness(.8);background:linear-gradient(transparent calc(var(--kh)*.2),#04040ad0 calc(var(--kh)*.55),#04040a calc(var(--kh)*.8)),url(map/ground_strip.png) 50% 0/auto calc(var(--kh)*.8) repeat-x,#04040a}
+.ip,.ib{image-rendering:pixelated;max-width:none}.ip{filter:brightness(.62) saturate(.85)}
+.ip.lan{left:calc(50% - var(--kh)*1.12);bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*.74)}
+.ip.sign{left:calc(50% + var(--kh)*.6);bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*.5)}
+.ip.gr1{left:calc(50% - var(--kh)*.42);bottom:calc(100% - var(--g) - var(--kh)*.06);height:calc(var(--kh)*.2)}
+.ip.gr2{left:calc(50% + var(--kh)*.98);bottom:calc(100% - var(--g) - var(--kh)*.07);height:calc(var(--kh)*.22)}
+.ilamp{left:calc(50% - var(--kh)*.743);top:calc(var(--g) - var(--kh)*.358);width:calc(var(--kh)*1.9);aspect-ratio:1;translate:-50% -50%;mix-blend-mode:screen}
+.ilamp::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#ffd07a66,#ff9a3a24 40%,transparent);animation:flick 1.6s ease-in-out infinite}
+.ikn{left:50%;bottom:calc(100% - var(--g) - var(--kh)*.04);width:0;height:var(--kh);opacity:0;transform:translateX(calc(var(--kh)*-2.1));transition:opacity .6s,transform 2.6s linear}
+.ikn img{position:absolute;left:0;bottom:0;height:100%;max-width:none;visibility:hidden}
+.ikn .k0{translate:-64.8%}.ikn .k1{translate:-69.6%}.ikn .k2{translate:-68.1%}.ikn .k3{translate:-66.4%}
+.ikn[data-f="0"] .k0,.ikn[data-f="1"] .k1,.ikn[data-f="2"] .k2,.ikn[data-f="3"] .k3{visibility:visible}
+.ikn::before{content:"";position:absolute;left:0;bottom:calc(var(--kh)*-.03);width:calc(var(--kh)*.6);height:calc(var(--kh)*.09);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent)}
+.ib{filter:brightness(.3) saturate(.6)}
+.ib.a{left:calc(50% - var(--kh)*1.45);top:calc(var(--g) - var(--kh)*.22);height:calc(var(--kh)*.6)}
+.ib.b{left:calc(50% + var(--kh)*1.02);top:calc(var(--g) - var(--kh)*.14);height:calc(var(--kh)*.5)}
+.iff{inset:0}.iff i{position:absolute;width:3px;height:3px;border-radius:50%;opacity:0;animation:ff 7s ease-in-out infinite}
+.ivig{inset:0;background:radial-gradient(calc(var(--kh)*2.6) 80% at 50% 58%,transparent 60%,#020208c0)}
+.ititle{left:0;right:0;top:max(6.5%,env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none}
+.ititle .logo{--ls:clamp(46px,15.4vw,74px);opacity:0;transform:scale(.92);transition:opacity 1.1s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.iplay{left:0;right:0;top:73%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(16px);transition:opacity .9s,transform .9s;pointer-events:none}
+#play{display:flex;align-items:center;justify-content:center;gap:.45em;min-width:min(66vw,270px);min-height:62px;padding:0 1em 0 1.2em;font:900 clamp(22px,6.4vw,28px) Cinzel,serif;letter-spacing:.2em;color:#2a1706;
+ border:1px solid #fff0b8;border-radius:8px;background:linear-gradient(#fbe3a0,#e2b45c 45%,#b9853a 55%,#efca7c);text-shadow:0 1px 0 #fff6;animation:playglow 2.2s ease-in-out infinite}
+#play svg{width:.62em;height:.62em;margin-left:-.2em}
+@keyframes playglow{0%,100%{box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 2px #7a541c44,0 4px 0 #5a3a10,0 0 0 #ffd27a00,0 10px 24px #000a}50%{box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 2px #7a541c44,0 4px 0 #5a3a10,0 0 30px #ffd27acc,0 10px 24px #000a}}
+.isnd{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;font:700 14px "Alegreya Sans";letter-spacing:.08em;color:#b8b2d0;background:#0b0f22aa;border-color:#ffffff24;box-shadow:none}
+.isnd svg{width:20px;height:20px}.isnd[aria-pressed=true] .x,.isnd[aria-pressed=false] .w{display:none}
+.iskip{left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0;text-align:center;font:700 12px "Alegreya Sans";letter-spacing:.2em;text-transform:uppercase;color:#ffffff4d;transition:opacity .6s}
+.intro.s1 :is(.sk,.iglow,.icm){opacity:1}
+.intro.s2 :is(.imt,.ifr,.imi,.ignd,.ip,.ilamp,.ib,.iff){opacity:1}
+.intro.walk .ikn{opacity:1;transform:none}
+.intro.s3 .iskip{opacity:0}.intro.s3 .ititle .logo{opacity:1;transform:none}
+.intro.s4 .iplay{opacity:1;transform:none;pointer-events:auto}
+.intro.done *{transition-duration:.35s!important;transition-delay:0s!important}
+.intro.done .ikn{transition:opacity .35s!important}
+.intro.go .ikn{transform:translateX(calc(var(--kh)*1.5))}
+.intro.out>:not(.ititle){opacity:0!important;transition:opacity .8s!important}
+.intro.out>.ikn{transition:opacity .8s,transform 1.7s linear!important}
+@media(prefers-reduced-motion:reduce){.iplay,.ititle .logo,.ikn{transform:none!important}.imi,#play,.ilamp::after{animation:none}.iff{display:none}.tx .s{display:none}.intro.out .ititle{opacity:0;transition:opacity .3s}}
+/* one screen: everything above the fold, buttons at the bottom */
+.app{height:100dvh;min-height:0;gap:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.tagline{display:none}
+.scene{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#track{flex:1 1 0;min-height:90px;width:100%;background:#0f0b2d}
+.scene .moonline{padding:8px 14px 10px;margin:0}
+.stats{gap:6px}.stat{padding:4px}.stat b{font-size:17px}.stat span{font-size:12px}
+.status{min-height:0;font-size:15px}
+.moves button{min-height:52px}
+.app>.small:last-child{display:none}
+@media(min-height:760px){.tagline{display:block}}
+#track image{image-rendering:pixelated}
+#track .cl{animation:cloud var(--d) linear infinite;animation-delay:var(--o)}@keyframes cloud{from{transform:translateX(-140px)}to{transform:translateX(660px)}}
+#track .tw{animation:tw 3.2s ease-in-out infinite}@keyframes tw{50%{opacity:.08}}
+#track .flick{animation:flick 1.6s ease-in-out infinite}@keyframes flick{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#track .cl,#track .tw,#track .flick{animation:none}}
+</style>
+</head>
+<body>
+<div class="load" id="load" role="status" aria-label="Loading"><div class="lbox"><i class="lmoon"></i><p class="lt">LOADING</p><div class="lbar"><i id="lfill"></i></div><p class="lp" id="lpct">0%</p></div></div>
+<div class="sky" aria-hidden="true"><div class="stars" id="stars"></div><div class="orb"></div>
+ <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 L40 40 L70 62 L110 30 L150 58 L190 36 L230 60 L270 28 L310 55 L350 34 L400 58 V120 H0Z" fill="#0b1226"/>
+ <path d="M0 95 l8-22 8 22 6-16 6 16 9-28 9 28 7-18 7 18 10-24 10 24 6-14 6 14 8-26 8 26 7-17 7 17 9-22 9 22 6-15 6 15 10-27 10 27 7-18 7 18 8-21 8 21 6-14 6 14 9-25 9 25 7-17 7 17 8-23 8 23 6-15 6 15 9-26 9 26 7-18 7 18 8-20 8 20V120H0Z" fill="#060a16"/></svg>
+ <div class="fog"></div></div>
+<div class="app">
+  <h1 class="logo" id="logo"><span class="sr">The Path: Origins (demo)</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span><span class="l3"><span class="tx"><span class="o">DEMO</span><span class="h">DEMO</span><span class="f">DEMO</span></span></span></span></h1>
+  <p class="tagline">Something waits down the path…</p>
+  <div class="scene frame">
+    <button class="sound" id="snd">Sound on</button><button class="sound help" id="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <svg id="track" viewBox="0 0 520 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Path progress"></svg>
+    <div class="moonline" id="moon"></div>
+  </div>
+  <div class="bar" id="hpbar"></div>
+  <div class="stats" id="stats"></div>
+  <p class="status" id="status">You're on the path. What do you do?</p>
+  <div class="moves" id="moves"></div>
+  <button class="gold" id="inv">Inventory</button>
+  <p class="small" style="text-align:center">Preview build · iPhone: turn off silent mode for sound</p>
+</div>
+<div id="layer"></div><canvas id="over"></canvas><div id="flash"></div>
+<script>
+{
+const WEAPONS={"Rusty Dagger":{atk:0,price:0,el:null,desc:"Better than nothing."},Sword:{atk:10,price:20,el:"iron",desc:"Sturdy and reliable."},Longsword:{atk:15,price:40,el:"iron",desc:"Longer reach, harder hits."},"Silver Sword":{atk:12,price:50,el:"silver",desc:"Weaker steel… but some beasts fear silver."},"Hero Sword":{atk:25,price:100,el:"iron",desc:"Forged for legends.",double:20}};
+const POTIONS={Potion:{hp:40,price:15,desc:"Restores 40 HP."},Ether:{mp:30,price:15,desc:"Restores 30 MP."}};
+const S=n=>"sprites/"+n+".png";
+const MONSTERS={
+ Goblin:{hp:45,atk:9,weak:["fire"],gold:18,xp:5,idle:S("goblin_idle"),intro:S("goblin_alert"),attack:[S("goblin_stab")],hurt:S("goblin_hurt"),bomb:{chance:30,bonus:7},wt:"The goblin's rags catch fire!!!!"},
+ Slime:{hp:40,atk:8,weak:["fire"],gold:12,xp:5,trait:"regen",idle:S("slime_idle"),intro:S("slime_slither"),attack:[S("slime_slither"),S("slime_spit")],hurt:S("slime_split"),regen:["split","merging","healed"].map(n=>S("slime_"+n)),wt:"The slime boils away!!!!"},
+ Thief:{hp:55,atk:12,weak:[],gold:25,xp:8,trait:"steal",idle:S("thief_idle"),intro:S("thief_sneak"),attack:[S("thief_stab")],hurt:S("thief_hurt"),steal:[S("thief_steal"),S("thief_escape")],wt:""},
+ "Wild Dog":{hp:50,atk:10,weak:["fire"],gold:15,xp:6,howl:1,trait:"double_bite",idle:S("dog_idle"),intro:S("dog_snarl"),attack:[S("dog_leap"),S("dog_bite1")],bite:[S("dog_bite1"),S("dog_bite2")],hurt:S("dog_hurt"),wt:"The wild dog yelps and flees the flames!!!!"},
+ "Iron Hound":{hp:110,atk:16,weak:[],gold:60,xp:20,elite:1,rarity:1,howl:1,trait:"furnace",armor:6,idle:S("hound_sheet_0"),intro:[S("hound_sheet_1")],attack:[S("hound_sheet_1"),S("hound_sheet_2")],charge:[3,4,5].map(i=>S("hound_sheet_"+i)),wt:""}};
+const BOSS={hp:250,atk:15,weak:["silver","fire"],gold:0,xp:50,idle:S("werewolf_0"),intro:S("werewolf_1"),slash:[S("werewolf_2")],enrage:6,wt:{silver:"The silver bites deep! The werewolf howls in agony!!!!",fire:"The werewolf was set ablaze!!!!"}};
+const THIEF_ESCAPE=40; // % chance the Thief runs off right after a successful steal
+const BASE_ATK=10,FIRE={dmg:35,mp:10,hit:80},PATH=60,PER_PHASE=3,PH_HP=30,PH_ATK=3;
+const PHASES=["New Moon","Crescent","Half Moon","Gibbous","Full Moon"];
+const MOVES={Walk:[5,25,5,50,"Safest"],Jog:[10,50,8,0,"50/50"],Run:[20,100,12,0,"Dangerous"]};
+const r100=()=>Math.floor(Math.random()*100)+1,rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id);
+
+// sound: unlocked by the first tap, since phones block audio that a tap didn't start
+// Web Audio: fetch each howl, decode it in memory, and play it through an AudioContext
+// that the Sound button's tap unlocks (phones block sound a tap didn't start).
+let ctx=null,soundOn=false;const buf={},bufP={};
+function loadSounds(){for(const k of["power","transform","short"])bufP[k]=fetch("sounds/howl_"+k+".wav").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+ .then(d=>new Promise((ok,no)=>ctx.decodeAudioData(d,ok,no))).then(b=>{buf[k]=b}).catch(e=>{$("snd").textContent="Sound failed";console.error("howl",k,e)})}
+function howl(k){if(!soundOn||!ctx||!buf[k])return;if(ctx.state!=="running")ctx.resume();const n=ctx.createBufferSource();n.buffer=buf[k];n.connect(ctx.destination);n.start()}
+function setSound(on){
+ if(on&&!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("snd").textContent="No sound here";return false}ctx=new AC();loadSounds()}
+ soundOn=on;$("snd").textContent=soundOn?"Sound off":"Sound on";
+ if(soundOn){ctx.resume();const n=ctx.createBufferSource();n.buffer=ctx.createBuffer(1,1,22050);n.connect(ctx.destination);n.start()}
+ playMusic(soundOn?wantMus:null);return true}
+$("snd").onclick=()=>{if(setSound(!soundOn)&&soundOn)setTimeout(()=>howl("short"),600)};  // a short howl confirms sound works
+// preload sprites
+
+let P,dist,turns;
+function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,weapons:["Rusty Dagger"],items:{Potion:1,Ether:0},eq:"Rusty Dagger"}}
+const phase=()=>Math.min(Math.floor(turns/PER_PHASE),PHASES.length-1);
+const bossFor=ph=>({...BOSS,hp:BOSS.hp+PH_HP*ph,atk:BOSS.atk+PH_ATK*ph});
+function bar(el,v,max,label,col){const w=Math.max(0,Math.min(100,v/max*100))+"%";
+ if(!el.firstChild){el.innerHTML=`<u></u><i></i><span></span>`;el.querySelector("i").style.background=col;el.querySelector("u").style.width=w}
+ el.querySelector("i").style.width=w;el.querySelector("u").style.width=w;el.querySelector("span").textContent=`${label} ${Math.max(0,v)}/${max}`}
+function moonSvg(ph,size){ // lit fraction 0..1 drawn as a terminator ellipse
+ const f=ph/4,R=size/2,rx=Math.abs(1-2*f)*R,sweep=f<.5?0:1;
+ const lit=f===0?"":`<path d="M${R} 0 A${R} ${R} 0 0 1 ${R} ${size} A${rx} ${R} 0 0 ${sweep} ${R} 0Z" fill="#eee9dc"/>`;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${R-1}" fill="#1a2140" stroke="#d8b26a88"/>${lit}</svg>`}
+// the scene grows with the space it has: extra height becomes more sky above the road, and the
+// moon sits in the middle of that sky, bigger when there's room for it
+let skyTop=0;
+function fitTrack(){const t=$("track"),b=t.getBoundingClientRect();if(!b.width||!$("moonG"))return;const vh=Math.max(240,520*b.height/b.width);skyTop=240-vh;
+ t.setAttribute("viewBox",`0 ${skyTop.toFixed(1)} 520 ${vh.toFixed(1)}`);
+ const room=120-skyTop,cy=skyTop+room*.46,R=Math.max(20,Math.min(44,room*.17));
+ $("moonG").setAttribute("transform",`translate(392 ${cy.toFixed(1)}) scale(${(R/22).toFixed(3)})`);
+ $("clouds").setAttribute("transform",`translate(0 ${cy.toFixed(1)})`)}
+new ResizeObserver(fitTrack).observe($("track"));
+// the knight walks to his new spot: walk cycle frames 1-3 while moving, frame 0 standing
+const walk={on:false,p:0,f:0};
+// figurine mode: the knight is a game piece; it hops from stone to stone with a clack on each landing
+function hopTo(from,to){return new Promise(res=>{const n=Math.max(1,Math.round((to-from)*PXW/24)),hd=RM?0:300;walk.on=true;walk.f=0;let i=0;
+ const one=()=>{const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n,t0=performance.now();
+  const tick=now=>{const k=hd?Math.min(1,(now-t0)/hd):1;walk.p=a+(b-a)*k;walk.y=-Math.sin(Math.PI*k)*14;walk.f=0;drawTrack(phase());
+   if(k<1)requestAnimationFrame(tick);else{sfx("clack",{vol:.35});if(++i<n)setTimeout(one,RM?0:70);else{walk.on=false;walk.y=0;drawTrack(phase());res()}}};requestAnimationFrame(tick)};one()})}
+function hopWolf(){if(RM)return Promise.resolve();const g=$("wolfHop");return (async()=>{for(let h=0;h<2;h++){await tween(320,k=>g.setAttribute("transform",`translate(0 ${(-Math.sin(Math.PI*k)*12).toFixed(1)})`));sfx("clack",{vol:.35});await wait(60)}g.removeAttribute("transform")})()}
+function walkTo(from,to){if(OPT.fig)return to>from?hopTo(from,to):Promise.resolve();return new Promise(res=>{if(to<=from){res();return}walk.on=true;const t0=performance.now(),dur=900+600*(to-from)/0.34;
+ const tick=now=>{const k=Math.min(1,(now-t0)/dur);walk.p=from+(to-from)*(1-Math.pow(1-k,2));walk.f=1+Math.floor((now-t0)/140)%3;drawTrack(phase());
+  if(k<1)requestAnimationFrame(tick);else{walk.on=false;drawTrack(phase());res()}};requestAnimationFrame(tick)})}
+// The path, side-on, built from the map art: mountains and treeline behind, the knight's
+// camp at the start, rocks, a dead tree and graves on the way, and the Werewolf's shade waiting
+// in a ruined arch at the end. Walked stones glow gold; the final stretch is stained red.
+// The scene is built once; walking only moves the knight and recolours the stones.
+const GY=184,M=n=>"map/"+n+".png";
+const PX0=70,PXW=330,posX=d=>PX0+PXW*Math.min(1,d/PATH);
+const WOLF={h:74,w:74*202/213,x:417};
+const STONES=[];for(let x=70;x<=406;x+=12)STONES.push(x);
+function buildTrack(){
+ const prop=(n,x,w,h,dy=0)=>`<image href="${M(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`;
+ const cloud=(w,o)=>`<g opacity="${o}"><ellipse cx="0" cy="0" rx="${w*.5}" ry="${w*.09}" fill="#2b2152"/><ellipse cx="${-w*.12}" cy="${-w*.06}" rx="${w*.22}" ry="${w*.08}" fill="#2b2152"/><ellipse cx="${w*.14}" cy="${-w*.04}" rx="${w*.18}" ry="${w*.07}" fill="#33285e"/><ellipse cx="0" cy="${w*.02}" rx="${w*.46}" ry="${w*.05}" fill="#3a2f6a" opacity=".5"/></g>`;
+ let stars="";for(let i=0;i<46;i++){const x=(i*97+31)%520,y=-12-(i*53)%880,s=i%5?1:2;stars+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" opacity="${(.35+((i*7)%5)/10).toFixed(2)}"${i%6===0?` class="tw" style="animation-delay:-${(i%9)*.7}s"`:""}/>`}
+ $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1  0 0 0 0 .12  0 0 0 0 .08  4 -4 -4 0 -.4" result="eye"/><feGaussianBlur in="eye" stdDeviation="2.5" result="eg"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/><feMergeNode in="eg"/><feMergeNode in="eg"/><feMergeNode in="eye"/></feMerge></filter>
+  <radialGradient id="moonG2" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
+  <radialGradient id="haloG"><stop offset="0" stop-color="#e8e0ff" stop-opacity=".4"/><stop offset="1" stop-color="#e8e0ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fireG"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="#ff2a2a" stop-opacity="1"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="seamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b2d" stop-opacity="0"/><stop offset=".45" stop-color="#0f0b2d"/><stop offset="1" stop-color="#0f0b2d" stop-opacity="0"/></linearGradient>
+  <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
+  <clipPath id="litClip"><path id="litPath2"/></clipPath>
+ </defs>
+ <rect y="-900" width="520" height="910" fill="#0f0b2d"/>${stars}
+ <image href="${M("sky_mountains")}" x="-20" y="0" width="560" height="242" preserveAspectRatio="none"/>
+ <rect y="-14" width="520" height="30" fill="url(#seamG)"/>
+ <g id="moonG"><circle id="halo" r="62" fill="url(#haloG)"/><circle r="22" fill="#1e1a40" stroke="#d8b26a55"/><path id="litPath" fill="url(#moonG2)"/>
+  <g clip-path="url(#litClip)" fill="#6b6556"><circle cx="-7" cy="-6" r="4" opacity=".22"/><circle cx="6" cy="5" r="5.5" opacity=".16"/><circle cx="-4" cy="10" r="2.6" opacity=".22"/><circle cx="10" cy="-9" r="2.2" opacity=".2"/><circle cx="-12" cy="4" r="1.8" opacity=".2"/></g></g>
+ <g id="clouds"><g class="cl" style="--d:95s;--o:-30s"><g transform="translate(0 6)">${cloud(150,.75)}</g></g><g class="cl" style="--d:130s;--o:-85s"><g transform="translate(0 44)">${cloud(200,.6)}</g></g><g class="cl" style="--d:160s;--o:-20s"><g transform="translate(0 -52)">${cloud(120,.5)}</g></g></g>
+ <rect id="danger" width="520" height="240" fill="url(#dangerG)"/>
+ ${prop("dead_tree",186,110,110,-6)}${prop("rocks",132,60,41,-4)}${prop("ruin_b",316,44,78,-6)}
+ ${prop("arch",350,170,128,-4)}
+ <circle id="dangerW" cx="${WOLF.x+WOLF.w/2}" cy="${GY-44}" r="40" fill="url(#dangerC)"/>
+ <g id="wolfHop"><g transform="translate(${(WOLF.x+WOLF.w).toFixed(1)} ${GY+4-WOLF.h}) scale(-1 1)"><g class="fbase"><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="wolfImg" filter="url(#shadowW)" href="${S("werewolf_map_0")}" width="${WOLF.w.toFixed(1)}" height="${WOLF.h}"/></g></g>
+ <image href="${M("ground_strip")}" x="-40" y="${GY-8}" width="820" height="132"/>
+ <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
+ <circle cx="52" cy="${GY-10}" r="30" fill="url(#fireG)" class="flick"/>
+ ${prop("lantern",2,44,64)}${prop("campfire",36,36,33)}${prop("signpost",100,40,52)}
+ ${prop("tomb_a",268,26,48)}${prop("tomb_b",296,20,33)}${prop("grass_a",168,30,24)}${prop("grass_b",246,26,27)}
+ <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>
+ <image href="${M("bush_a")}" x="-14" y="${240-46}" width="48" height="60"/><image href="${M("bush_b")}" x="482" y="${240-42}" width="52" height="50"/>`;
+ fitTrack()}
+let shownPhase=-1;
+function drawTrack(ph){
+ const prog=walk.on?walk.p:Math.min(1,dist/PATH),kx=PX0+PXW*prog,finX=posX(PATH-10),f=ph/4;
+ $("kn").setAttribute("transform",`translate(${kx.toFixed(1)} ${GY+4})`);$("knBody").setAttribute("transform",`translate(0 ${(walk.y||0).toFixed(1)})`);$("knSh").setAttribute("rx",(16*(1+(walk.y||0)/40)).toFixed(1));
+ $("knImg").setAttribute("href",S("knight_walk_"+(walk.on?walk.f:0)));
+ [...$("stones").children].forEach((r,i)=>{const x=STONES[i],fin=x>=finX,on=x<=kx;r.setAttribute("fill",on?(fin?"#ff8a5a":"#e8c46a"):(fin?"#6a2630":"#4a4760"))});
+ $("track").setAttribute("aria-label",`${Math.min(dist,PATH)} of ${PATH} travelled`);
+ if(ph!==shownPhase){shownPhase=ph;
+  const R0=22,rx=Math.abs(1-2*f)*R0,sweep=f<.5?0:1,d=f===0?"":`M0 ${-R0} A${R0} ${R0} 0 0 1 0 ${R0} A${rx.toFixed(2)} ${R0} 0 0 ${sweep} 0 ${-R0}Z`;
+  $("litPath").setAttribute("d",d);$("litPath2").setAttribute("d",d);$("halo").setAttribute("opacity",(.3+.7*f).toFixed(2));
+  $("danger").setAttribute("opacity",(.1+.3*f).toFixed(2));$("dangerW").setAttribute("opacity",(.4+.6*f).toFixed(2));$("dangerW").setAttribute("r",30+20*f)}}
+function refresh(){
+ const ph=phase(),b=bossFor(ph),full=ph===4,left=PER_PHASE-turns%PER_PHASE;
+ drawTrack(ph);
+ const m=$("moon");m.className="moonline"+(full?" full":"");
+ m.innerHTML=moonSvg(ph,34)+`<div class="mp"><b>${PHASES[ph]}</b><span class="small">${full?"The moon is full!":`New phase in ${left} move${left>1?"s":""}`}</span></div><div class="ws"><small>WEREWOLF</small><span>HP ${b.hp} · ATK ${b.atk}</span></div>`;
+ bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
+ $("stats").innerHTML=`<div class="stat frame"><b>${P.gold} G</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><div class="stat frame"><b>${P.xp}</b><span>XP</span></div>`;
+}
+$("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n}<small>${v[4]}</small></button>`).join("");
+
+// sheets
+function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="card frame">${html}</div>`;$("layer").append(d);return d}
+function message(title,text,btn="Continue",art,cls=""){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${art?(art[0]==="<"?art:`<div class="stage" style="height:160px"><img src="${art}" alt=""></div>`):""}<p>${esc(text)}</p><div class="row"><button class="gold">${esc(btn)}</button></div>`);
+ if(cls)d.firstChild.classList.add(cls);d.querySelector("button").onclick=()=>{d.remove();res()}})}
+// art for the sheets
+const phaseArt=ph=>{const b=bossFor(ph);return `<div class="art moonart${ph===4?" full":""}"><div class="bigmoon">${moonSvg(ph,104)}</div><b>${PHASES[ph]}</b><span>Werewolf · HP ${b.hp} · ATK ${b.atk}</span></div>`};
+const knightArt=(cls="")=>`<div class="art knart ${cls}"><img src="${S("knight_walk_0")}" alt="The knight"></div>`;
+const EYES0=[[129,56,2.6],[148,57,2.2]];
+function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${walk?`<div class="stage warm" style="height:150px"><img alt="Salesman" id="walk" src="${S("salesman_walk_0")}"></div>`:""}<p>${esc(text)}</p><div class="row"><button class="gold" data-v="1">${esc(yes)}</button><button data-v="">${esc(no)}</button></div>`);
+ let f=0;const t=walk&&setInterval(()=>{const w=d.querySelector("#walk");if(w)w.src=S("salesman_walk_"+(++f%4))},200);
+ d.querySelectorAll("button").forEach(b=>b.onclick=()=>{clearInterval(t);d.remove();res(!!b.dataset.v)})})}
+function shop(){return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);music("shop");let sel=null,say="Rare wares for a brave soul…",paid=false;
+ const stock=[...Object.entries(WEAPONS).filter(([,w])=>w.price).map(([n,w])=>[n,w,"w"]),...Object.entries(POTIONS).map(([n,p])=>[n,p,"p"])];
+ const find=n=>stock.find(z=>z[0]===n),owns=n=>find(n)[2]==="w"&&P.weapons.includes(n);
+ const buy=()=>{const[n,x,k]=find(sel);if(owns(n)||P.gold<x.price)return;P.gold-=x.price;paid=true;sfx("coin");
+  if(k==="w"){P.weapons.push(n);say=`The ${n} is yours. Equip it from your Inventory.`}else{P.items[n]++;say=`One ${n}. Mind you don't drop it.`}refresh();draw()};
+ const draw=()=>{const[, sx]=sel?find(sel):[];const label=!sel?"Buy":owns(sel)?"Owned":P.gold<sx.price?`Need ${sx.price} G`:`Buy · ${sx.price} G`;
+  d.innerHTML=`<div class="bsky">${stars()}</div>
+  <div class="shtop"><div class="bplate frame sp"><b class="engrave">SHOP</b></div><div class="bplate frame sp gp${paid?" paid":""}"><i></i><b>${P.gold} G</b></div></div>
+  <div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The salesman's stall"></div>
+  <div class="bpanel frame wares"><h3>WARES</h3>${stock.map(([n,x,k])=>{const own=owns(n),poor=!own&&P.gold<x.price;
+   return `<button class="ware${sel===n?" on":""}${own?" own":""}${poor?" poor":""}" data-w="${n}"><b>${n}</b><span class="dots"></span><em>${own?"Owned":x.price+" G"}</em></button>`}).join("")}</div>
+  <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
+  <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${label.startsWith("Buy ·")?"":"disabled"}>${label}</button></div>`;paid=false;
+  d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const n=b.dataset.w,[,x,k]=find(n);
+   if(sel===n&&!owns(n)&&P.gold>=x.price)return buy();   // a second tap buys, too
+   sel=n;say=owns(n)?"You already carry that one, friend.":P.gold<x.price?`${x.desc} Come back with more coin.`:(k==="w"?`ATK +${x.atk}${x.el==="silver"?", silver":""}. ${x.desc}`:x.desc);draw()});
+  d.querySelector("#buy").onclick=buy;
+  d.querySelector("#leave").onclick=()=>{music("path");d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
+function inventory(inBattle){return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
+ const draw=()=>{d.firstChild.innerHTML=`<h2 class="engrave">Inventory</h2><div class="rule"></div>
+  <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span></div>
+  <h3 class="sec">WEAPONS</h3>`+
+  P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${n}</b><span class="small">ATK +${w.atk}${w.el==="silver"?" · silver":w.el==="iron"?" · steel":""}</span></div>${on?'<span class="pill">Equipped</span>':inBattle?"":`<button data-e="${n}">Equip</button>`}</div>`}).join("")+
+  `<h3 class="sec">ITEMS</h3>`+Object.entries(P.items).map(([n,c])=>`<div class="item${c?"":" none"}"><div><b>${n} <em class="cnt">×${c}</em></b><span class="small">${POTIONS[n].desc}</span></div><button data-u="${n}" ${c?"":"disabled"}>Use</button></div>`).join("")+
+  `<div class="row" style="margin-top:14px"><button id="close">Close</button></div>`;
+  d.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{P.eq=b.dataset.e;sfx("ping",{vol:.25});draw();refresh()});
+  d.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const n=b.dataset.u,x=POTIONS[n];P.items[n]--;P.hp=Math.min(P.maxhp,P.hp+(x.hp||0));P.mp=Math.min(P.maxmp,P.mp+(x.mp||0));sfx("heal");refresh();
+   const t=`You use a ${n}.`+(x.hp?` HP ${P.hp}/${P.maxhp}.`:"")+(x.mp?` MP ${P.mp}/${P.maxmp}.`:"");if(inBattle){d.remove();res(t)}else draw()});
+  d.querySelector("#close").onclick=()=>{d.remove();res(null)}};draw()})}
+
+// battle
+// ---------------------------------------------------------------- battle feel
+// Every attack: wind-up, lunge at the camera, hit-stop on contact, then sparks, shake,
+// zoom, colour split and a flash on that same frame. Each enemy has its own colour and
+// one signature effect. Sparks and slashes are drawn on a low-res canvas so they share
+// the sprites' chunky pixels; fangs and claw marks are drawn sharp over everything.
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const THEME={Goblin:{c:"#ffc04a"},"Iron Hound":{c:"#ff3030",sig:"fangs",glow:1,ghosts:1},Werewolf:{c:"#b07cff",sig:"claws"},
+ Thief:{c:"#e6e9f2",sig:"stab"},Slime:{c:"#7dff8a"},"Wild Dog":{c:"#ff8a3a",sig:"fangs"}};
+const tween=(ms,f)=>new Promise(res=>{const t0=performance.now();const k=now=>{const x=Math.min(1,(now-t0)/ms);f(x);x<1?requestAnimationFrame(k):res()};requestAnimationFrame(k)});
+const ease={in:x=>x*x*x,out:x=>1-Math.pow(1-x,3)};
+
+// synthesized sound effects, on the same AudioContext as the howls
+let noiseBuf=null;
+function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.resume();const t=ctx.currentTime+(o.at||0);
+ if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const out=ctx.createGain();out.gain.value=o.vol??.5;let dest=ctx.destination;
+ if(o.pan!=null&&ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.value=o.pan;out.connect(pn);pn.connect(dest)}else out.connect(dest);
+ const env=(g,a,d,peak=1)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.001,t+a+d)};
+ const noise=(type,f0,f1,a,d,q=1,peak=1)=>{const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.Q.value=q;
+  fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+a+d);const g=ctx.createGain();env(g,a,d,peak);n.connect(fl);fl.connect(g);g.connect(out);n.start(t);n.stop(t+a+d+.05)};
+ const tone=(type,f0,f1,a,d,peak=1)=>{const os=ctx.createOscillator();os.type=type;os.frequency.setValueAtTime(f0,t);os.frequency.exponentialRampToValueAtTime(f1,t+a+d);
+  const g=ctx.createGain();env(g,a,d,peak);os.connect(g);g.connect(out);os.start(t);os.stop(t+a+d+.05)};
+ const note=(type,f,at,d,peak=.3)=>{const os=ctx.createOscillator(),g=ctx.createGain();os.type=type;os.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(peak,t+at+.01);g.gain.exponentialRampToValueAtTime(.001,t+at+d);os.connect(g);g.connect(out);os.start(t+at);os.stop(t+at+d+.05)};
+ ({whoosh:()=>noise("bandpass",400,2200,.12,.12,1.2,.8),
+   coin:()=>{note("triangle",1318,0,.12,.35);note("triangle",1760,.07,.3,.35)},
+   heal:()=>{[523,659,784,1047].forEach((f,i)=>note("sine",f,i*.07,.4,.22))},
+   win:()=>{[[659,0,.16],[784,.12,.16],[1047,.24,.5]].forEach(([f,a,d])=>{note("triangle",f,a,d,.28);note("sine",f/2,a,d,.12)})},
+   fanfare:()=>{[[392,0,.2],[523,.18,.2],[659,.36,.2],[784,.54,.9]].forEach(([f,a,d])=>{note("sawtooth",f,a,d,.1);note("triangle",f*2,a,d,.1)})},
+   lose:()=>{[[330,0,.5],[262,.3,.5],[196,.6,1]].forEach(([f,a,d])=>note("sine",f,a,d,.3))},
+   slash:()=>{noise("highpass",3000,6000,.005,.13,.7,.9);noise("bandpass",1800,900,.005,.09,2,.5)},
+   thud:()=>{tone("sine",120,38,.004,.28,1);noise("lowpass",500,90,.003,.12,1,.6)},
+   snap:()=>{tone("square",900,180,.002,.05,.5);noise("bandpass",2500,700,.002,.08,3,.9);tone("sine",90,40,.003,.18,.8)},
+   crunch:()=>{noise("bandpass",1200,300,.004,.22,.8,.9)},
+   growl:()=>{const os=ctx.createOscillator();os.type="sawtooth";os.frequency.setValueAtTime(70,t);os.frequency.linearRampToValueAtTime(55,t+.35);
+     const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=22;lg.gain.value=18;lfo.connect(lg);lg.connect(os.frequency);
+     const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.value=420;const g=ctx.createGain();env(g,.06,.32,.7);os.connect(fl);fl.connect(g);g.connect(out);[os,lfo].forEach(x=>{x.start(t);x.stop(t+.45)})},
+   riser:()=>{tone("sawtooth",120,900,.42,.04,.25);noise("bandpass",300,3000,.42,.04,2,.5)},
+   glass:()=>{for(let i=0;i<5;i++){const os=ctx.createOscillator(),g=ctx.createGain();os.type="sine";os.frequency.value=2400+Math.random()*3200;
+     g.gain.setValueAtTime(0,t+i*.018);g.gain.linearRampToValueAtTime(.25,t+i*.018+.003);g.gain.exponentialRampToValueAtTime(.001,t+i*.018+.25);os.connect(g);g.connect(out);os.start(t+i*.018);os.stop(t+.4)}
+     noise("highpass",4000,7000,.002,.2,.7,.6)},
+   boom:()=>{tone("sine",90,30,.005,.7,1);noise("lowpass",1200,60,.005,.6,.7,1)},
+   charge:()=>{tone("sawtooth",55,520,2.35,.015,.16);tone("square",110,1040,2.35,.015,.05);noise("bandpass",180,3600,2.35,.015,3,.55);tone("sine",36,70,2.35,.015,.6)},
+   thunder:()=>{noise("lowpass",4000,160,.004,1.7,.6,1);noise("bandpass",2400,500,.002,.35,1.5,.6);tone("sine",70,30,.01,1.2,.8)},
+   heart:()=>{tone("sine",62,38,.006,.22,.9);tone("sine",58,36,.3,.2,.6)},
+   rumble:()=>{noise("lowpass",200,80,.7,1.9,.8,.9);tone("sine",50,38,.6,2,.5)},
+   quake:()=>{tone("sine",64,26,.008,1.5,1);noise("lowpass",500,45,.008,1.3,.7,1);noise("bandpass",1500,300,.01,.5,.8,.4)},
+   roar:()=>{const a=ctx.createOscillator(),b=ctx.createOscillator(),lfo=ctx.createOscillator(),lg=ctx.createGain();a.type="sawtooth";b.type="square";
+     a.frequency.setValueAtTime(105,t);a.frequency.linearRampToValueAtTime(165,t+.45);a.frequency.linearRampToValueAtTime(85,t+1.9);b.frequency.setValueAtTime(52,t);b.frequency.linearRampToValueAtTime(42,t+1.9);
+     lfo.frequency.value=27;lg.gain.value=22;lfo.connect(lg);lg.connect(a.frequency);
+     const ws=ctx.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++)cv[i]=Math.tanh((i/128-1)*4);ws.curve=cv;
+     const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.setValueAtTime(500,t);fl.frequency.linearRampToValueAtTime(1500,t+.4);fl.frequency.linearRampToValueAtTime(380,t+1.9);
+     const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.12);g.gain.setValueAtTime(.45,t+1.1);g.gain.exponentialRampToValueAtTime(.001,t+2);
+     a.connect(ws);b.connect(ws);ws.connect(fl);fl.connect(g);g.connect(out);[a,b,lfo].forEach(x=>{x.start(t);x.stop(t+2.05)});noise("bandpass",900,450,.1,1.7,1.2,.3)},
+   brass:()=>{[196,247,294].forEach(f=>tone("sawtooth",f,f*1.01,.03,.35,.18))},
+   rip:()=>noise("bandpass",900,2600,.01,.16,1.5,.8),
+   ping:()=>tone("triangle",1400,1100,.004,.25,.4),
+   alert:()=>{note("square",988,0,.07,.14);note("square",1480,.08,.24,.14)},
+   clack:()=>{noise("bandpass",2600,1800,.002,.05,3,.6);tone("triangle",900,620,.002,.06,.25)},
+   start:()=>{note("sine",98,0,1.8,.32);note("triangle",392,.02,1.2,.12);note("triangle",587,.12,1.3,.1);note("sine",784,.22,1.6,.07);noise("lowpass",900,120,.02,1.2,.7,.3)}})[kind]?.()}
+
+// the score: a small synth band, one looping theme per place, crossfaded. Everything is
+// generated here on the sound effects' AudioContext, so there is nothing extra to download.
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const NOTE=s=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)};
+const CHORD=s=>{const m=/^([A-G][#b]?)(m?)$/.exec(s),r=NOTE(m[1]+"3");return(m[2]?[0,3,7]:[0,4,7]).map(x=>r+x)};
+const MELODY=s=>s.split("|").map(bar=>{let t=0;return bar.trim().split(/\s+/).map(k=>{const[n,l]=k.split(":"),e=n==="-"?null:[t,NOTE(n),+l];t+=+l;return e}).filter(Boolean)});
+const SCORE={ // bpm counts eighth-note steps as half beats; spb = steps per bar
+ title:{bpm:72,spb:8,ch:"Dm Bb F C Dm Bb Gm A",lead:"bell",parts:["pad","harp"],
+  mel:"D5:3 E5:1 F5:4|D5:6 C5:2|C5:3 D5:1 A4:4|G4:6 E4:2|D5:3 E5:1 F5:2 G5:2|A5:4 F5:2 D5:2|G5:2 F5:2 E5:2 D5:2|C#5:6 E5:2"},
+ path:{bpm:96,spb:8,ch:"Dm C Dm G Dm C Bb A",lead:"flute",parts:["softpad","pluck","bass","shaker"],rest:2,
+  mel:"A4:2 D5:2 E5:2 F5:2|E5:4 C5:2 G4:2|A4:3 D5:1 F5:2 A5:2|G5:4 B4:2 D5:2|F5:2 E5:2 D5:2 A4:2|G4:2 C5:2 E5:4|D5:3 C5:1 Bb4:2 F4:2|A4:6 -:2"},
+ battle:{bpm:150,spb:8,ch:"Am F G E Am F Dm E",lead:"square",parts:["drive","drums","stab"],
+  mel:"A4:1 C5:1 E5:1 A5:2 G5:1 E5:2|F5:2 E5:1 C5:1 A4:2 C5:2|D5:1 G5:1 B4:1 D5:1 G5:2 F5:1 D5:1|E5:3 G#5:1 B5:2 G#5:2|A4:1 C5:1 E5:1 A5:2 G5:1 E5:2|A5:2 G5:1 F5:1 E5:2 C5:2|D5:1 F5:1 A5:2 G5:1 F5:1 E5:2|E5:2 D5:1 C5:1 B4:2 G#4:2"},
+ boss:{bpm:132,spb:8,ch:"Dm Dm Eb Eb Bb Bb A A",lead:"saw",parts:["ostinato","heavy","choir"],
+  mel:"D5:6 F5:2|Eb5:4 D5:4|G5:6 F5:2|Eb5:4 Bb4:4|D5:4 F5:2 Bb5:2|A5:4 F5:4|E5:4 C#5:4|A4:8"},
+ shop:{bpm:116,spb:6,ch:"F C Dm Bb F C Bb C",lead:"musicbox",parts:["waltz"],
+  mel:"A5:2 C6:2 A5:2|G5:4 E5:2|F5:2 A5:2 F5:2|D5:4 F5:2|C5:2 F5:2 A5:2|G5:2 E5:2 C5:2|D5:2 F5:2 G5:2|E5:6"}};
+for(const k in SCORE){const d=SCORE[k];d.ch=d.ch.split(" ").map(CHORD);d.mel=MELODY(d.mel)}
+let mus=null,wantMus=null,mbus=null,mtimer=0;
+function musicBus(){if(mbus)return mbus;
+ if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const vol=ctx.createGain(),rev=ctx.createConvolver(),wet=ctx.createGain(),len=ctx.sampleRate*2.4|0,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+ rev.buffer=ir;vol.gain.value=.55;wet.gain.value=.32;vol.connect(ctx.destination);vol.connect(rev);rev.connect(wet);wet.connect(ctx.destination);
+ return mbus={vol}}
+// one voice: oscillator → (lowpass) → envelope
+function voice(out,type,m,t,a,hold,rel,v,o={}){const os=ctx.createOscillator(),g=ctx.createGain();os.type=type;os.frequency.value=mtof(m);if(o.det)os.detune.value=o.det;
+ let n=os;if(o.lp){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.lp;os.connect(f);n=f}
+ if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5;lg.gain.value=o.vib;l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+a+hold+rel+.1)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+hold);g.gain.exponentialRampToValueAtTime(.0005,t+a+hold+rel);
+ n.connect(g);g.connect(out);os.start(t);os.stop(t+a+hold+rel+.05)}
+function hit(out,kind,t,v){const g=ctx.createGain();g.connect(out);
+ if(kind==="kick"||kind==="tom"){const os=ctx.createOscillator(),f0=kind==="kick"?150:200,f1=kind==="kick"?42:90;os.frequency.setValueAtTime(f0,t);os.frequency.exponentialRampToValueAtTime(f1,t+.16);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+(kind==="kick"?.3:.4));os.connect(g);os.start(t);os.stop(t+.45);return}
+ const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();n.buffer=noiseBuf;n.loop=true;
+ f.type=kind==="snare"?"bandpass":"highpass";f.frequency.value=kind==="snare"?1900:7000;f.Q.value=kind==="snare"?.8:.7;const dur=kind==="snare"?.18:.045;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);n.connect(f);f.connect(g);n.start(t,Math.random()*.5);n.stop(t+dur+.02);
+ if(kind==="snare")voice(out,"triangle",55,t,.002,0,.09,v*.6)}
+// play one step of the theme: accompaniment parts, then the melody
+function step(M,t){const d=M.def,sp=60/d.bpm/2,s=M.step%d.spb,b=Math.floor(M.step/d.spb)%d.ch.length,loop=Math.floor(M.step/(d.spb*d.ch.length)),c=d.ch[b],r=c[0],o=M.g,bar=sp*d.spb;
+ const P={
+  pad:()=>{if(!s)c.forEach((m,i)=>{voice(o,"sawtooth",m+12,t,.7,bar-.7,1.4,.022,{lp:900,det:-7});voice(o,"sawtooth",m+12,t,.7,bar-.7,1.4,.022,{lp:900,det:7})});if(!s)voice(o,"sine",r-12,t,.3,bar-.3,1,.12)},
+  harp:()=>{const ar=[r,c[2],r+12,c[1]+12,c[2]+12,c[1]+12,r+12,c[2]];voice(o,"triangle",ar[s]+12,t,.004,0,1.1,.05)},
+  softpad:()=>{if(!s)c.forEach(m=>voice(o,"triangle",m+12,t,.35,bar*.75,.8,.03))},
+  pluck:()=>{const pat={0:r,2:c[1],3:c[2],4:r+12,6:c[2]};if(pat[s]!=null)voice(o,"triangle",pat[s]+12,t,.003,0,.45,.055,{lp:2600})},
+  bass:()=>{const pat={0:r,4:r+7,6:r};if(pat[s]!=null)voice(o,"triangle",pat[s]-12,t,.01,sp*1.2,.2,.16,{lp:500})},
+  shaker:()=>{if(s%2)hit(o,"hat",t,.035)},
+  drive:()=>{const pat=[0,0,12,0,0,12,0,10];voice(o,"square",r-24+pat[s],t,.004,sp*.45,.06,.05,{lp:700})},
+  drums:()=>{if(s===0||s===3||s===4)hit(o,"kick",t,.5);if(s===2||s===6)hit(o,"snare",t,.22);hit(o,"hat",t,s%2?.03:.05)},
+  stab:()=>{if(s===0||s===5)c.forEach(m=>voice(o,"sawtooth",m+12,t,.004,.06,.12,.022,{lp:1600}))},
+  ostinato:()=>{const pat=[0,0,12,0,1,0,12,3];voice(o,"sawtooth",r-24+pat[s],t,.004,sp*.5,.08,.06,{lp:520})},
+  heavy:()=>{if(s===0||s===3)hit(o,"kick",t,.6);if(s===4)hit(o,"snare",t,.26);if(b===7&&s>=4)hit(o,"tom",t,.35);if(s%2===0)hit(o,"hat",t,.025)},
+  choir:()=>{if(!s)c.forEach(m=>{voice(o,"sawtooth",m+12,t,.9,bar-.9,1.2,.018,{lp:750,det:-9,vib:8});voice(o,"sawtooth",m,t,.9,bar-.9,1.2,.014,{lp:600,det:9})})},
+  waltz:()=>{if(!s)voice(o,"triangle",r-12,t,.01,sp,.3,.15,{lp:600});if(s===2||s===4)c.forEach(m=>voice(o,"triangle",m+12,t,.004,0,.35,.042))}};
+ d.parts.forEach(p=>P[p]());
+ if(d.rest&&loop%d.rest===1)return;  // every other time round, the path tune leaves the melody out
+ for(const[at,m,l]of d.mel[b])if(at===s){const len=l*sp;
+  ({bell:()=>{voice(o,"sine",m,t,.005,0,len+1.2,.09);voice(o,"sine",m+12,t,.005,0,.6,.025)},
+    flute:()=>voice(o,"sine",m,t,.06,len*.75,.25,.085,{vib:10}),
+    square:()=>voice(o,"square",m,t,.005,len*.7,.08,.045,{lp:2400}),
+    saw:()=>{voice(o,"sawtooth",m,t,.08,len*.85,.3,.04,{lp:1700,vib:6});voice(o,"sawtooth",m-12,t,.08,len*.85,.3,.02,{lp:900})},
+    musicbox:()=>{voice(o,"sine",m,t,.003,0,1.1,.12);voice(o,"sine",m+24,t,.003,0,.3,.025)}})[d.lead]()}}
+function tickMusic(){if(!mus||!ctx||ctx.state!=="running")return;const now=ctx.currentTime;if(mus.t<now-.1)mus.t=now+.05;
+ while(mus.t<now+.3){step(mus,mus.t);mus.t+=60/mus.def.bpm/2;mus.step++}}
+// music(name) picks the theme for where the player is; it starts once sound is on. null fades out.
+function music(name,delay=0){wantMus=name;playMusic(name,delay)}
+function playMusic(name,delay=0){if(!soundOn||!ctx){if(mus)stopMusic();return}if(mus&&mus.name===name)return;stopMusic();if(!name)return;
+ const bus=musicBus(),g=ctx.createGain(),t=ctx.currentTime+.05+delay;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);g.connect(bus.vol);
+ mus={name,def:SCORE[name],g,step:0,t};if(!mtimer)mtimer=setInterval(tickMusic,60);tickMusic()}
+function stopMusic(){if(!mus)return;const g=mus.g,now=ctx.currentTime;mus=null;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+1);setTimeout(()=>g.disconnect(),1600)}
+
+function makeFX(card,stage,wrap,spr,name){
+ const th=THEME[name]||{c:"#ffd98a"};
+ // low-res pixel canvas over the stage
+ const pc=document.createElement("canvas");pc.className="pix";stage.append(pc);
+ const PX=3;const size=()=>{pc.width=Math.max(1,Math.round(stage.clientWidth/PX));pc.height=Math.max(1,Math.round(stage.clientHeight/PX))};size();
+ const g=pc.getContext("2d");let parts=[],running=false;
+ const loop=()=>{g.clearRect(0,0,pc.width,pc.height);parts=parts.filter(p=>p.draw(g)!==false);running=parts.length>0;if(running)requestAnimationFrame(loop)};
+ const add=p=>{parts.push(p);if(!running){running=true;requestAnimationFrame(loop)}};
+ const over=document.getElementById("over"),og=over.getContext("2d");
+ const fitOver=()=>{const dpr=devicePixelRatio||1;over.width=innerWidth*dpr;over.height=innerHeight*dpr;og.setTransform(dpr,0,0,dpr,0,0)};
+ const flashEl=document.getElementById("flash");
+ const center=()=>({x:pc.width/2,y:pc.height*.55});
+ const px=v=>Math.round(v/PX)*PX;  // shake in whole art pixels so nothing blurs
+
+ function sparks(n,col,x,y,speed=1.6,life=22){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(Math.random()*.8+.4)*speed*(pc.width/120);let X=x,Y=y,vx=Math.cos(a)*v,vy=Math.sin(a)*v,l=life*(.6+Math.random()*.6),L=l;
+  add({draw(c){X+=vx;Y+=vy;vy+=.06;vx*=.95;vy*=.95;c.fillStyle=l>L*.6?"#fff":col;c.fillRect(Math.round(X),Math.round(Y),l>L*.3?2:1,l>L*.3?2:1);return --l>0}})}}
+ function rays(n,col,x,y,len=1){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2;let l=7;add({draw(c){const r0=(7-l)*4,r1=r0+pc.width*.45*len*(l/7);c.strokeStyle=l>4?"#fff":col;c.lineWidth=1;c.beginPath();
+  c.moveTo(Math.round(x+Math.cos(a)*r0),Math.round(y+Math.sin(a)*r0));c.lineTo(Math.round(x+Math.cos(a)*r1),Math.round(y+Math.sin(a)*r1));c.stroke();return --l>0}})}}
+ function speedLines(col){const {x,y}=center();for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2;let l=12,r=pc.width*(.25+Math.random()*.2);add({draw(c){r+=pc.width*.05;c.strokeStyle=col;c.globalAlpha=l/12;c.beginPath();
+  c.moveTo(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r));c.lineTo(Math.round(x+Math.cos(a)*(r+pc.width*.12)),Math.round(y+Math.sin(a)*(r+pc.width*.12)));c.stroke();c.globalAlpha=1;return --l>0}})}}
+ function ring(col,delay=0){const {x,y}=center();let f=-delay;add({draw(c){f++;if(f<0)return true;const r=f*pc.width*.03;c.strokeStyle=col;c.globalAlpha=Math.max(0,1-f/16);c.lineWidth=f<5?2:1;c.beginPath();c.arc(Math.round(x),Math.round(y),r,0,7);c.stroke();c.globalAlpha=1;return f<16}})}
+ function arc(dir,big){const {x,y}=center();const R=pc.width*(big?.36:.28);let f=0;const a0=dir>0?-2.4:-.7,sw=dir>0?2.6:-2.6;
+  add({draw(c){f++;const k=Math.min(1,f/2.2),fade=f>2?Math.max(0,1-(f-2)/6):1;c.globalAlpha=fade;
+   for(const [w,col] of [[big?7:5,"#ff8a1f"],[big?4:3,"#ffd27a"],[1,"#fff"]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(Math.round(x),Math.round(y),R,a0,a0+sw*k,dir<0);c.stroke()}
+   c.globalAlpha=1;return f<9}})}
+ function shake(dir=0,amp=9,ms=260){if(RM)return;tween(ms,k=>{const a=amp*(1-k);card.style.translate=`${px((dir||Math.random()-.5)*a*(k<.15?2:Math.sin(k*40)))}px ${px((Math.random()-.5)*a)}px`}).then(()=>card.style.translate="")}
+ function zoom(z=1.07,ms=140){if(RM)return;stage.style.scale=z;setTimeout(()=>stage.style.scale="",ms)}
+ function chroma(ms=110){if(RM)return;card.style.filter="drop-shadow(3px 0 0 #ff003c99) drop-shadow(-3px 0 0 #00e5ff99)";setTimeout(()=>card.style.filter="",ms)}
+ function flash(col,peak=.55,ms=260){flashEl.style.transition="none";flashEl.style.background=col;flashEl.style.opacity=RM?peak*.4:peak;requestAnimationFrame(()=>requestAnimationFrame(()=>{flashEl.style.transition=`opacity ${ms}ms ease-out`;flashEl.style.opacity=0}))}
+ function number(text,col,at,big){const n=document.createElement("div");n.className="dmg"+(big?" big":"");n.textContent=text;n.style.color=col;
+  const cr=card.getBoundingClientRect(),r=at.getBoundingClientRect();n.style.left=(r.left-cr.left+r.width*(.5+(Math.random()-.5)*.3))+"px";n.style.top=(r.top-cr.top+card.scrollTop+r.height*.25)+"px";card.append(n);setTimeout(()=>n.remove(),950)}
+ // hit flash: a white copy of the sprite laid over it and faded in/out. The sprite's own
+ // filter is never touched (Safari can fail to repaint a filter that's switched back).
+ let wimg=null;
+ function whiteOut(ms=90){if(!spr)return;if(!wimg){wimg=document.createElement("img");wimg.alt="";wimg.className="whiteout";wrap.append(wimg)}
+  wimg.src=spr.src;wimg.style.height=spr.offsetHeight+"px";wimg.style.transition="none";wimg.style.opacity=.9;
+  clearTimeout(wimg._t);wimg._t=setTimeout(()=>{wimg.style.transition="opacity .12s";wimg.style.opacity=0},ms)}
+ const setW=(s,tx=0,ty=0,sx=s)=>{wrap.style.transform=`translate(${px(tx)}px,${px(ty)}px) scale(${sx},${s})`};
+
+ // overlay drawings: sharp, full resolution, above the menus
+ function overlay(drawFn,ms){fitOver();return tween(ms,k=>{og.clearRect(0,0,innerWidth,innerHeight);drawFn(og,k)}).then(()=>og.clearRect(0,0,innerWidth,innerHeight))}
+ function fangs(){const W=innerWidth,H=innerHeight,n=Math.max(6,Math.round(W/60)),tw=W/n;
+  return overlay((c,k)=>{const shut=Math.min(1,k/.18),hold=k<.6?1:1-(k-.6)/.4;const y=H*.5*ease.in(shut);c.globalAlpha=hold;
+   for(const top of [1,0]){const base=top?y-H*.5+H*.5*0:0;for(let i=0;i<n;i++){const x0=i*tw+(top?0:tw/2)-(top?0:tw);c.beginPath();
+    if(top){c.moveTo(x0,y-H*.5+H*.5);c.moveTo(x0,0);c.lineTo(x0+tw,0);c.lineTo(x0+tw/2,y*.98);c.closePath()}else{const yb=H-y;c.moveTo(x0,H);c.lineTo(x0+tw,H);c.lineTo(x0+tw/2,yb*1.02);c.closePath()}
+    const gr=c.createLinearGradient(0,top?0:H,0,top?y:H-y);gr.addColorStop(0,"#5a0d10");gr.addColorStop(.7,"#e9e2d0");gr.addColorStop(1,"#fff");c.fillStyle=gr;c.fill();c.strokeStyle="#1a0204";c.lineWidth=2;c.stroke()}}
+   c.globalAlpha=1},560)}
+ function claws(){const W=innerWidth,H=innerHeight;const marks=[0,1,2].map(i=>{const off=(i-1)*W*.16,pts=[];for(let j=0;j<=14;j++){const t=j/14;pts.push([W*.95-t*W*.9+off+(Math.random()-.5)*22,H*.08+t*H*.84+(Math.random()-.5)*22])}return pts});
+  [0,1,2].forEach(i=>sfx("slash",{at:i*.06,pan:.8-i*.8,vol:.45}));sfx("rip",{at:.05,vol:.4});
+  return overlay((c,k)=>{marks.forEach((pts,i)=>{const kk=Math.min(1,Math.max(0,(k-i*.07)/.14));if(kk<=0)return;const m=Math.max(1,Math.round(pts.length*kk));const fade=k<.55?1:1-(k-.55)/.45;
+   for(const [w,col,a] of [[30,"#5a0008",.5],[14,"#d2141e",.95],[4,"#ffd0c8",.9]]){c.globalAlpha=a*fade;c.strokeStyle=col;c.lineWidth=w*(1-.3*Math.abs(i-1));c.lineCap="round";c.lineJoin="round";c.beginPath();pts.slice(0,m).forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}})
+   c.globalAlpha=1},700)}
+ function stabLine(){const W=innerWidth,H=innerHeight;return overlay((c,k)=>{const kk=Math.min(1,k/.15),f=k<.5?1:1-(k-.5)/.5;c.globalAlpha=f;c.strokeStyle="#fff";c.lineWidth=4;c.beginPath();c.moveTo(W*.5,H*.35);c.lineTo(W*.5+(W*.1)*kk,H*.35+H*.3*kk);c.stroke();c.globalAlpha=1},360)}
+
+ let ghosts=[];
+ function makeGhosts(){if(!th.ghosts||!spr)return;ghosts=[1,2].map(i=>{const gimg=spr.cloneNode();gimg.removeAttribute("id");gimg.className="ghost";gimg.style.opacity=.3/i;wrap.append(gimg);return gimg})}
+ function dropGhosts(){ghosts.forEach(x=>x.remove());ghosts=[]}
+ if(th.glow)wrap.classList.add("glow");
+
+ return {
+  color:th.c,
+  // ---- enemy attacks you
+  async windup(){sfx("growl",{vol:.35});await tween(110,k=>setW(1-.08*Math.sin(k*Math.PI),0,px(4*Math.sin(k*Math.PI)),1+.06*Math.sin(k*Math.PI)))},
+  async lunge(){sfx("whoosh");speedLines(th.c);makeGhosts();const peak=RM?1.15:2;
+   await tween(220,k=>{const s=1+(peak-1)*ease.in(k);setW(s,0,px(10*k));ghosts.forEach((gi,i)=>{const lag=Math.max(0,k-.18*(i+1));gi.style.transform=`scale(${1+(peak-1)*ease.in(lag)})`})})},
+  async contact(dmg,big){ // hit-stop then everything on one frame
+   await wait(60);
+   if(th.sig==="fangs"){fangs();sfx("snap");sfx("crunch",{at:.04})}
+   else if(th.sig==="claws"){claws();sfx("thud",{at:.08})}
+   else if(th.sig==="stab"){stabLine();sfx("slash");sfx("thud",{at:.02})}
+   else{sfx("thud");sfx("slash",{vol:.3})}
+   const {x,y}=center();sparks(36,th.c,x,y*.9,1.8);rays(10,th.c,x,y);
+   flash("#ff1e1e",.38);shake(0,big?14:10);chroma();zoom(1.06);
+   number("-"+dmg,"#ff5a4a",card.querySelector("#pb"));
+   const pb=card.querySelector("#pb");pb.classList.remove("shake");void pb.offsetWidth;pb.classList.add("shake");
+   await wait(th.sig==="claws"?160:70)},
+  async whiff(){sfx("whoosh",{vol:.3})},
+  async recoil(){dropGhosts();const from=parseFloat((wrap.style.transform.match(/scale\(([\d.]+)/)||[0,1])[1]);
+   await tween(200,k=>setW(from+(1-from)*ease.out(k),0,0));wrap.style.transform=""},
+  // ---- you attack the enemy
+  async slash(dir,big,miss){arc(dir,big);sfx("slash",{pan:dir*.4});await wait(70);if(miss){sfx("whoosh",{vol:.3})}},
+  async orb(miss){sfx("riser");const {x,y}=center();let f=0;const trail=[];
+   // a miss curves off to one side and sails past the enemy, out of frame
+   const side=Math.random()<.5?-1:1,frames=miss?34:26;
+   add({draw(c){f++;const k=Math.min(1,f/frames);
+    const cx=miss?x+side*pc.width*.7*Math.pow(k,1.8)+Math.sin(f*.5)*pc.width*.02:x+Math.sin(f*.5)*pc.width*.03;
+    const cy=miss?pc.height*1.05-(pc.height*1.25)*ease.out(k):pc.height*1.05+(y-pc.height*1.05)*ease.out(k);trail.push([cx,cy]);if(trail.length>9)trail.shift();
+    trail.forEach(([tx,ty],i)=>{c.fillStyle=th.c;c.globalAlpha=i/trail.length*.6;const s=1+i/3;c.fillRect(Math.round(tx-s/2),Math.round(ty-s/2),Math.round(s),Math.round(s))});
+    c.globalAlpha=1;const r=4+Math.sin(f*.8),X0=Math.round(cx),Y0=Math.round(cy);
+    for(const [rr,col] of [[r+3,"#c2410c"],[r+1.5,"#ff8a1f"],[r,"#ffd27a"],[r*.45,"#fff"]]){c.fillStyle=col;c.beginPath();c.arc(X0,Y0,rr,0,7);c.fill()}return k<1}});
+   if(miss)setTimeout(()=>sfx("whoosh",{pan:side*.8,vol:.4}),300);
+   await wait(frames*16.7)},
+  async enemyHit(dmg,{kind="sword",weak=false,crit=false,big=false,dir=1}={}){
+   const spell=kind==="spell";await wait(spell?0:50);   // hit-stop
+   whiteOut(spell?260:90);const {x,y}=center();
+   if(spell){sparks(170,th.c,x,y,2.4,32);ring("#fff");ring(th.c,4);rays(18,"#fff",x,y,1.3);flash("#fff",.85,420);sfx("glass");sfx("boom");sfx("brass",{at:.06})}
+   else{sparks(big?50:32,"#ffb347",x,y,1.7);rays(big?12:8,"#ffd27a",x,y);flash("#fff",.3,180);sfx("thud")}
+   shake(dir,spell?16:(big?12:8));zoom(spell?1.1:1.06);chroma(spell?180:100);
+   number(weak?`${dmg}  ×2`:String(dmg),"#ffcf4a",stage,false);
+   if(weak){const w=document.createElement("div");w.className="weakfx";w.textContent=spell?"WEAK!  ×2 DAMAGE":"WEAK!";stage.append(w);setTimeout(()=>w.remove(),800)}
+   if(crit)sfx("ping");
+   await tween(spell?260:big?220:160,k=>setW(1,dir*(spell?26:big?20:12)*Math.sin(k*Math.PI),big||spell?-px(8*Math.sin(k*Math.PI)):0))},
+  async defeat(){whiteOut(260);const {x,y}=center();sparks(70,th.c,x,y,1.5,34);rays(14,"#fff",x,y,1.2);ring(th.c);sfx("boom",{vol:.35});
+   await wait(200);if(spr){spr.classList.remove("bob");spr.style.transition="opacity .7s ease-in,transform .7s ease-in,filter .7s";spr.style.filter="brightness(2.2) saturate(.3)";spr.style.opacity=0;spr.style.transform="translateY(16px) scale(.9)"}
+   if(wimg)wimg.style.opacity=0},
+  resize:size};
+}
+
+// a sprite drawn as a pure shade: black body, only the red eyes left burning
+function shadeOf(src,eyes){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,w,h),a=d.data,eye=document.createElement("canvas");eye.width=w;eye.height=h;const eg=eye.getContext("2d"),ed=eg.createImageData(w,h);
+ for(let k=0;k<a.length;k+=4){const r=a[k],gr=a[k+1],b=a[k+2];if(a[k+3]>200&&r>150&&gr<90&&b<90){ed.data.set([255,40,30,255],k)}a[k]=6;a[k+1]=3;a[k+2]=10}
+ g.putImageData(d,0,0);eg.putImageData(ed,0,0);if(eyes)for(const[x,y,r]of eyes){const gl=g.createRadialGradient(x,y,0,x,y,r*6);gl.addColorStop(0,"#ff4030");gl.addColorStop(.15,"#ff2a20cc");gl.addColorStop(.45,"#c0101033");gl.addColorStop(1,"#c0101000");g.fillStyle=gl;g.fillRect(x-r*6,y-r*6,r*12,r*12);g.fillStyle="#ffb0a0";g.fillRect(x-r/2,y-r/2,r,r)}g.save();g.shadowColor="#ff2020";for(const bl of[w/18,w/40,0]){g.shadowBlur=bl;g.drawImage(eye,0,0)}g.restore();res(c.toDataURL())};im.onerror=()=>res(src);im.src=src})}
+// the boss's power: a surging aura behind him, lightning from the sky, sparks crawling over him
+function storm(bi,im){const [bg,fg]=bi.querySelectorAll("canvas"),dpr=Math.min(2,devicePixelRatio||1);
+ const W=bi.clientWidth,H=bi.clientHeight;for(const c of[bg,fg]){c.width=W*dpr;c.height=H*dpr;c.getContext("2d").scale(dpr,dpr)}
+ const b=bg.getContext("2d"),f=fg.getContext("2d"),R=()=>{const r=im.getBoundingClientRect(),o=bi.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+ const rnd=(a,b)=>a+Math.random()*(b-a);let surge=1,bolts=[],sparks=[],t0=performance.now(),nextBolt=0,nextSurge=0;
+ const jag=(x1,y1,x2,y2,d)=>{let pts=[[x1,y1],[x2,y2]];for(let k=0;k<6;k++){const n=[];for(let i=0;i<pts.length-1;i++){const[a,c]=[pts[i],pts[i+1]];n.push(a,[(a[0]+c[0])/2+rnd(-d,d),(a[1]+c[1])/2+rnd(-d,d)*.3])}n.push(pts.at(-1));pts=n;d*=.55}return pts};
+ const line=(g,pts,col,w,blur)=>{g.save();g.strokeStyle=col;g.lineWidth=w;g.shadowColor=col;g.shadowBlur=blur;g.lineJoin="round";g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.restore()};
+ const loop=now=>{if(!bi.isConnected)return;const t=now-t0,r=R(),cx=r.x+r.w/2,cy=r.y+r.h*.48;
+  if(t>nextSurge){surge=rnd(1.5,2.3);nextSurge=t+rnd(280,650)}surge+=(1-surge)*.08;
+  b.clearRect(0,0,W,H);b.globalCompositeOperation="lighter";
+  for(let i=0;i<14;i++){const a=rnd(0,6.28),d=rnd(.15,.55)*r.w*surge,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*1.2,rad=rnd(.18,.4)*r.w*surge,g=b.createRadialGradient(x,y,0,x,y,rad);
+   g.addColorStop(0,`rgba(${rnd(150,200)|0},${rnd(70,120)|0},255,${.16*surge})`);g.addColorStop(1,"rgba(80,20,160,0)");b.fillStyle=g;b.fillRect(x-rad,y-rad,rad*2,rad*2)}
+  b.globalCompositeOperation="source-over";
+  if(t>nextBolt){const tx=cx+rnd(-.45,.45)*r.w,ty=r.y+rnd(.1,.6)*r.h;bolts.push({p:jag(tx+rnd(-80,80),-10,tx,ty,90),life:1});if(Math.random()<.5){const fl=$("flash");fl.style.transition="none";fl.style.background="#c9a8ff";fl.style.opacity=.35;requestAnimationFrame(()=>{fl.style.transition="opacity .25s";fl.style.opacity=0})}nextBolt=t+rnd(250,900)}
+  if(Math.random()<.55){const a=rnd(0,6.28),x=cx+Math.cos(a)*r.w*rnd(.3,.5),y=cy+Math.sin(a)*r.h*rnd(.3,.5),l=rnd(18,46),a2=a+rnd(1.2,2);sparks.push({p:jag(x,y,x+Math.cos(a2)*l,y+Math.sin(a2)*l,14),life:1})}
+  f.clearRect(0,0,W,H);
+  bolts=bolts.filter(o=>{line(f,o.p,`rgba(170,120,255,${o.life})`,6,24);line(f,o.p,`rgba(255,255,255,${o.life})`,2,6);o.life-=.09;return o.life>0});
+  sparks=sparks.filter(o=>{line(f,o.p,`rgba(200,170,255,${o.life})`,2.5,10);line(f,o.p,`rgba(255,255,255,${o.life})`,1,0);o.life-=.2;return o.life>0});
+  requestAnimationFrame(loop)};if(!RM)requestAnimationFrame(loop)}
+// battle backdrop. Stars: a few box-shadow layers, made once. Scenery: moon, mountains, forest,
+// mist, ground and a few props, laid out in the stage (see .scn)
+let starsHTML="";
+function stars(){if(!starsHTML){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
+ const set=(n,a,glow)=>Array.from({length:n},()=>{const x=R()*620|0,y=R()*560|0,o=a*(.45+R()*.55);
+  return `${x}px ${y}px rgba(255,247,226,${o.toFixed(2)})`+(glow?`,${x}px ${y}px ${glow}px rgba(190,205,255,${(o*.6).toFixed(2)})`:"")}).join(",");
+ starsHTML=`<div class="sk"><i style="box-shadow:${set(70,.75)}"></i><i style="box-shadow:${set(16,.95,3)}"></i><i style="box-shadow:${set(7,1,5)}"></i></div>`}
+ return starsHTML}
+const RUN='<button class="run" data-a="flee"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 2l6 6-6 6M12 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>RUN</b><small>Flee</small></button>';
+function scenery(th){const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
+ const pr=(n,st)=>`<img class="pr" src="${M(n)}" style="${st}" alt="">`;
+ const motes=(n,k,lo,hi)=>Array.from({length:n},()=>`<i class="mo ${k}" style="left:${r(3,97).toFixed(1)}%;bottom:calc(var(--hz) + ${r(lo,hi)|0}px);animation-duration:${r(5,9).toFixed(1)}s;animation-delay:${(-r(0,9)).toFixed(1)}s"></i>`).join("");
+ const moon=th==="elite"?"":`<div class="mn${ph===4?" full":""}">${moonSvg(ph,60)}</div>`;
+ const props={
+  night:pr("dead_tree","left:-12%;bottom:calc(var(--hz) - 20px);height:44%")+pr("rocks","right:3%;bottom:calc(var(--hz) - 16px);height:11%")+motes(9,"ff",-50,120),
+  elite:pr("ruin_b","left:-1%;bottom:calc(var(--hz) - 16px);height:40%")+pr("ruin_a","right:-3%;bottom:calc(var(--hz) - 16px);height:34%")+motes(12,"em",-70,20),
+  boss:pr("ruin_b","left:-5%;bottom:calc(var(--hz) - 16px);height:38%")+pr("tomb_a","left:21%;bottom:calc(var(--hz) - 8px);height:11%")+pr("arch","right:-16%;bottom:calc(var(--hz) - 18px);height:50%")+motes(12,"pm",-70,60),
+  shop:motes(7,"ff",-20,120)}[th];
+ return `<div class="scn s-${th}">${moon}<i class="gl"></i><i class="mt"></i>${th==="elite"?"":'<i class="fr"></i>'}<i class="fl"></i><i class="mi"></i>${props}</div>`}
+function battle(name,E,isBoss){return new Promise(done=>{
+ const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
+ const tag=isBoss?'<em class="btag boss">BOSS</em>':E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
+ const d=document.createElement("div");d.className="bscreen t-"+th;$("layer").append(d);const c=d;music(isBoss?null:"battle");
+ const pot=P.items.Potion||0;
+ c.innerHTML=`<div class="bsky">${th==="elite"?'<div class="rays"></div>':stars()}</div>
+  <div class="bplate frame"><div class="nm"><b class="engrave">${isBoss?"WEREWOLF":esc(name).toUpperCase()}</b>${tag}</div><div class="bar" id="eb"></div></div>
+  <div class="stage" id="st">${scenery(th)}<div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
+  <div class="bmid"><div class="mrow"><div class="bpanel frame"><div class="log" id="log"></div></div>${flee?RUN:""}</div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
+  <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small>${esc(P.eq)}</small></button><button data-a="fire"><b class="engrave">SPELL</b><small>Fireball · ${FIRE.mp} MP</small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm">Potion ×${pot} · Ether ×${P.items.Ether||0}</small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Halve damage</small></button></div>`;
+ let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,charged=false,over=false,pose=null;
+ const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
+ const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name);
+ const write=(t,cls="")=>{const e=document.createElement("div");e.className=cls;e.textContent=t;log.append(e);log.scrollTop=log.scrollHeight};
+ const bars=()=>{bar(c.querySelector("#eb"),ehp,E.hp,"HP","var(--hp)");const it=c.querySelector("#itm");if(it)it.textContent=`Potion ×${P.items.Potion||0} · Ether ×${P.items.Ether||0}`;bar(c.querySelector("#pb"),P.hp,P.maxhp,"HP","var(--hp)");bar(c.querySelector("#mb"),P.mp,P.maxmp,"MP","var(--mp)")};
+ const lock=l=>btns.forEach(b=>b.disabled=l);
+ // idle unless acting: play a short pose sequence, then back to the idle frame
+ // the frame it rests on between actions: the Slime stays split once hurt until it merges back
+ let restSrc=E.idle;const setRest=src=>{restSrc=src;if(!pose&&spr)spr.src=src};
+ const play=(imgs,total=700)=>{if(!spr||!imgs)return;imgs=[].concat(imgs);const tok=pose={};const each=total/imgs.length;
+  imgs.forEach((src,i)=>setTimeout(()=>{if(pose===tok)spr.src=src},each*i));setTimeout(()=>{if(pose===tok){spr.src=restSrc;pose=null}},total)};
+ const heroFlash=()=>{const st=c.querySelector("#st"),f=document.createElement("div");f.style.cssText="position:absolute;inset:0;background:radial-gradient(circle,#fff6d0cc,#f2c45a55 40%,transparent 70%);pointer-events:none;transition:opacity .5s";st.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=0));setTimeout(()=>f.remove(),600)};
+ const result=(title,sub,cls)=>{const r=document.createElement("div");r.className="result "+cls;r.innerHTML=`<b class="${cls==="win"?"engrave":""}">${title}</b>${sub?`<span>${sub}</span>`:""}`;c.querySelector("#st").append(r)};
+ const finish=async(r,ms)=>{over=true;lock(true);
+  if(r==="win"){music(null);const g=E.gold+stolen;result(isBoss?"THE WEREWOLF FALLS":"VICTORY",[g?`+${g} G`:"",`+${E.xp} XP`].filter(Boolean).join("  ·  "),"win");sfx("win");pose={};if(spr)spr.src=restSrc;await fx.defeat()}
+  else if(r==="lose"){music(null);c.classList.add("ko");result("YOU COLLAPSE…","","lose");sfx("lose")}
+  else if(r==="flee")result("GOT AWAY!","","flee");
+  else if(r==="escaped")result("THE THIEF ESCAPED",`−${stolen} G`,"lose");
+  await wait(ms);d.classList.add("out");await wait(320);d.remove();done(r)};
+ function hit(dmg,el,weapon,o={}){
+  if(el==="fire")burned=true;let weak=false,crit=false;
+  if(weapon&&E.armor){dmg=Math.max(1,dmg-E.armor);write(`Its armor plating blunts the blow (-${E.armor}).`)}
+  if(el&&E.weak.includes(el)){dmg*=2;weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[el]:E.wt;if(wt)write(wt,"weak")}
+  else if(r100()<=10){dmg=Math.floor(dmg*1.5);crit=true;write(`Critical hit! ${dmg} damage!`,"crit")}
+  else write(`You deal ${dmg} damage.`);
+  ehp-=dmg;if(E.hurt&&ehp>0){if(E.trait==="regen"){pose=null;setRest(E.hurt)}else play(E.hurt,600)}
+  setTimeout(bars,60);
+  return fx.enemyHit(dmg,{kind:el==="fire"&&!weapon?"spell":"sword",weak,crit,big:o.big||crit,dir:o.dir||1})}
+ async function afterPlayer(){await wait(700);bars();
+  if(ehp<=0){write(`The ${name} is defeated! +${E.gold} G, +${E.xp} XP`,"crit");if(stolen)write(`You take back the ${stolen} G it stole!`,"crit");P.gold+=E.gold+stolen;P.xp+=E.xp;return finish("win",1700)}
+  await wait(400);enemyTurn()}
+ async function strike(bonus,imgs,text,miss=25,final=true){
+  const missed=r100()<=miss;
+  await fx.windup();
+  if(imgs)play(imgs,900);
+  await fx.lunge();
+  if(missed){fx.whiff();write(`The ${name} attacks… and misses!`)}
+  else{let dmg=E.atk+bonus+rint(-2,3);if(guarding){dmg=Math.ceil(dmg/2);write("Your guard absorbs half the blow.","crit")}P.hp-=dmg;write((text||"The {n} hits you for {d}!").replace("{n}",name).replace("{d}",dmg),"bad");bars();await fx.contact(dmg,bonus>0)}
+  await fx.recoil();
+  bars();refresh();
+  if(P.hp<=0){write("You collapse…","bad");return finish("lose",1600)}
+  if(final)lock(false)}
+ async function enemyTurn(){
+  if(isBoss&&!enraged&&ehp<=E.hp/2){enraged=true;E={...E,atk:E.atk+E.enrage};write("The Werewolf's eyes burn red. It transforms into a frenzy!","weak");howl("transform");play(E.intro,1500)}
+  eturns++;
+  if(E.trait==="regen"){if(burned)write("The scorched slime can't pull itself back together!","crit");else if(ehp<E.hp){const h=Math.min(6,E.hp-ehp);ehp+=h;setRest(E.idle);play(E.regen.slice(1),900);write(`The slime oozes back together (+${h} HP).`);burned=false;bars();await wait(1100);return strike(0,E.attack)}burned=false;bars()}
+  else if(E.trait==="steal"&&P.gold>0&&r100()<=30){
+   if(r100()<=25){play(E.hurt,700);write("The Thief grabs for your coin purse… you slap its hand away!","crit")}
+   else{play(E.steal,1200);const a=Math.min(P.gold,rint(10,25));P.gold-=a;stolen+=a;refresh();write(`The Thief snatches ${a} G from your purse! Beat it to get it back.`,"weak");
+    if(r100()<=THIEF_ESCAPE){await wait(1300);write(`The Thief bolts into the trees with your ${stolen} G!`,"bad");pose={};
+     if(spr){spr.classList.remove("bob");spr.src=E.steal[1];spr.style.transition="transform 1s ease-in";requestAnimationFrame(()=>spr.style.transform="translateX(120vw)")}
+     return finish("escaped",1800)}}
+   return lock(false)}
+  else if(E.trait==="double_bite"&&r100()<=25){write("The Wild Dog lunges twice!","weak");await strike(0,E.bite,null,25,false);if(P.hp>0){await wait(800);strike(0,E.bite)}return}
+  else if(E.trait==="furnace"){
+   if(charged){charged=false;return strike(12,E.attack,"FURNACE LUNGE! The hound slams into you for {d}!",10)}
+   if(eturns%3===0){charged=true;write("The hound's furnace core glows white-hot… it's about to lunge!","weak");play(E.charge,1200);return lock(false)}}
+  if(E.bomb&&r100()<=E.bomb.chance){play(S("goblin_bombprep"),900);write(`The ${name} lights a bomb!`,"weak");await wait(900);return strike(E.bomb.bonus,S("goblin_throw"),"BOOM! The bomb explodes for {d}!",10)}
+  strike(0,enraged?E.slash:E.attack)}
+ c.onclick=async ev=>{const a=ev.target.closest("[data-a]")?.dataset.a;if(!a||over||ev.target.closest("[data-a]").disabled)return;if(a!=="item")guarding=false;
+  if(a==="guard"){lock(true);guarding=true;write("You raise your shield and brace.");await wait(500);return enemyTurn()}
+  if(a==="atk"){lock(true);const w=WEAPONS[P.eq];write(`You swing your ${P.eq}…`);if(r100()<=8){await fx.slash(1,false,true);write("You miss!","bad")}else{await fx.slash(1);await hit(BASE_ATK+w.atk,w.el,true);
+   // secret: the Hero Sword sometimes strikes twice (never shown in the shop)
+   if(w.double&&ehp>0&&r100()<=w.double){await wait(120);write("The Hero Sword blazes with light… it strikes again!","crit");heroFlash();await fx.slash(-1,true);await hit(BASE_ATK+w.atk,w.el,true,{big:true,dir:-1})}}
+  afterPlayer()}
+  if(a==="fire"){if(P.mp<FIRE.mp)return write("Not enough MP!","bad");lock(true);P.mp-=FIRE.mp;write("You cast Fireball!");const landed=r100()<=FIRE.hit;await fx.orb(!landed);if(landed)await hit(FIRE.dmg,"fire");else write("The fireball goes wide!","bad");afterPlayer()}
+  if(a==="item"){const t=await inventory(true);bars();if(t){lock(true);write(t);afterPlayer()}}
+  if(a==="flee"){lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};
+ write(isBoss?"The Werewolf blocks the path!":`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
+ bars();
+ if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
+ // boss intro: a line in the dark, the silhouette, the howl, then the title card
+ lock(true);const bi=document.createElement("div");bi.className="bintro";
+ bi.innerHTML=`<div class="bbg">${stars()}${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>Under the ${PHASES[phase()].replace(" Moon","").toLowerCase()} moon,<br>something stirs at the end of the path…</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">THE WEREWOLF</b><span>Guardian of the Path</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
+ const em=bi.querySelector("em"),im=bi.querySelector(":scope>img"),bn=bi.querySelector(".banner");
+ // the shape in the dark, lit by lightning, standing still; it crouches, then rears up and howls:
+ // the screen quakes, shock rings roll out, rocks rain down and the title slams in
+ const flashB=(col,o)=>{const fl=$("flash");fl.style.transition="none";fl.style.background=col;fl.style.opacity=RM?o*.4:o;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .35s ease-out";fl.style.opacity=0}))};
+ const quake=(amp,ms)=>{if(RM)return;bi.style.scale="1.06";tween(ms,k=>{const a=amp*Math.pow(1-k,1.4);bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`;bi.style.rotate=`${((Math.random()-.5)*a*.08).toFixed(2)}deg`}).then(()=>{bi.style.translate=bi.style.rotate=bi.style.scale=""})};
+ const rings=()=>{if(RM)return;const r=im.getBoundingClientRect(),o=bi.getBoundingClientRect();for(let i=0;i<3;i++){const g=document.createElement("i");g.className="bring";g.style.left=(r.left-o.left+r.width*.63)+"px";g.style.top=(r.top-o.top+r.height*.1)+"px";g.style.animationDelay=i*.16+"s";bi.append(g);setTimeout(()=>g.remove(),1400)}};
+ const rocks=()=>{if(RM)return;for(let i=0;i<28;i++){const d=document.createElement("i"),z=2+Math.random()*5|0;d.className="bdeb";d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--r:${Math.random()*720-360}deg;animation-duration:${.9+Math.random()*1.1}s;animation-delay:${Math.random()*1.2}s`;bi.append(d);setTimeout(()=>d.remove(),2600)}
+  const u=document.createElement("i");u.className="bdust";bi.append(u);setTimeout(()=>u.remove(),1500)};
+ const lit="brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b070ff)";
+ const bg=bi.querySelector(".bbg"),dark=bi.querySelector(".bdark"),aura=bi.querySelector(".baura"),gc=bi.querySelector(".bgath");
+ // gathering energy: motes streak in from the dark and sink into him, faster and faster
+ let gathering=false;const gather=()=>{if(RM)return;gathering=true;const dpr=Math.min(2,devicePixelRatio||1),W=bi.clientWidth,H=bi.clientHeight;gc.width=W*dpr;gc.height=H*dpr;const g=gc.getContext("2d");g.scale(dpr,dpr);
+  let ps=[],t0=performance.now();const loop=now=>{if(!bi.isConnected)return;g.clearRect(0,0,W,H);if(!gathering){return}
+   const k=Math.min(1,(now-t0)/2400),r=im.getBoundingClientRect(),o=bi.getBoundingClientRect(),cx=r.left-o.left+r.width/2,cy=r.top-o.top+r.height*.45;
+   for(let i=0;i<1+k*7;i++){const a=Math.random()*6.283,d=Math.max(W,H)*(.45+Math.random()*.35);ps.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,v:2+Math.random()*2})}
+   g.lineCap="round";ps=ps.filter(q=>{const dx=cx-q.x,dy=cy-q.y,l=Math.hypot(dx,dy);if(l<14)return false;q.v*=1.07+k*.05;const st=Math.min(l,q.v);const px=q.x,py=q.y;q.x+=dx/l*st;q.y+=dy/l*st;
+    g.strokeStyle=l<80?"#fff":"#c9a8ff";g.globalAlpha=Math.min(1,.35+k);g.lineWidth=l<80?2:1.5;g.beginPath();g.moveTo(px-dx/l*st*1.5,py-dy/l*st*1.5);g.lineTo(q.x,q.y);g.stroke();return true});g.globalAlpha=1;
+   requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+ // a tremor that grows (rise) or dies away
+ let trem=0;const tremor=(from,to,ms)=>{if(RM)return Promise.resolve();bi.style.scale="1.05";const id=++trem;return tween(ms,k=>{if(id!==trem)return;const a=from+(to-from)*k;bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`})};
+ const still=()=>{trem++;bi.style.translate=bi.style.rotate=bi.style.scale=""};
+ // tap to skip, once he has been seen
+ let skipped=false,skipNow;const skipP=new Promise(r=>skipNow=r);const W8=async ms=>{await Promise.race([wait(ms),skipP]);if(skipped)throw"skip"};
+ const onTap=e=>{e.preventDefault();skipped=true;skipNow()};
+ (async()=>{try{
+  im.src=await shadeOf(E.idle,EYES0);await wait(80);em.style.opacity=1;sfx("rumble",{vol:.45});
+  bi.addEventListener("pointerdown",onTap);await W8(1500);
+  // 1. a shape in the dark
+  im.style.opacity=1;sfx("growl",{vol:.5});tremor(2,0,900).then(still);await W8(1000);
+  // 2. lightning: the ruins, and him, standing there
+  em.style.opacity=0;im.src=E.idle;im.style.filter=lit;dark.style.transition="none";dark.style.opacity=.15;flashB("#d8c8ff",.75);sfx("thunder",{vol:.6});quake(6,380);
+  await W8(120);dark.style.transition="opacity 1.4s";dark.style.opacity=.55;await W8(900);
+  // 3. he gathers his power
+  sfx("charge",{vol:.55});sfx("growl",{vol:.6,at:.3});gather();aura.classList.add("grow");dark.style.opacity=.72;
+  if(!RM){im.style.transition="filter 2.4s ease-in,transform 2.4s ease-in";im.style.transform="translateY(4%) scale(1.04,.92)"}
+  im.style.filter="brightness(1.25) drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px #c080ff) drop-shadow(0 0 40px #8040ff)";
+  tremor(0,5,2400);await W8(2400);
+  // 4. silence
+  gathering=false;aura.classList.replace("grow","suck");still();bi.style.scale="";dark.style.transition="opacity .25s";dark.style.opacity=.93;
+  im.style.transition="filter .25s";im.style.filter="brightness(.35) drop-shadow(0 0 2px #b070ff)";await W8(450);sfx("heart",{vol:.7});await W8(650);
+  // 5. the howl
+  im.style.transition="";im.src=E.intro;im.style.filter=lit;howl("power");sfx("roar",{vol:.55});sfx("quake",{vol:.9});sfx("thunder",{vol:.5});
+  dark.style.transition="none";dark.style.opacity=0;flashB("#fff",.95);aura.classList.replace("suck","burst");storm(bi,im);rings();rocks();quake(17,2800);bi.classList.add("roar");
+  if(!RM){im.style.transform="scale(1.16)";await W8(220);im.style.transform="scale(1.06)"}
+  await W8(800);rings();await W8(300);
+  bn.classList.add("in");await W8(200);sfx("thud",{vol:1});sfx("boom",{vol:.6});flashB("#ff3a2a",.35);quake(11,450);
+  await W8(1500);bi.classList.remove("roar");im.src=E.idle;im.style.transform="none";dark.style.transition="opacity 1s";dark.style.opacity=.3;await W8(900);
+ }catch(e){if(e!=="skip")console.error(e)}
+  gathering=false;bi.removeEventListener("pointerdown",onTap);bi.style.opacity=0;await wait(skipped?300:600);bi.remove();lock(false);music("boss")})()})}
+
+async function fight(name,E,isBoss){const r=await battle(name,E,isBoss);refresh();
+ if(r==="lose"){await message("Defeated","You were struck down.\nYou wake up back at the start of the path.\n(You keep your gold and gear.)","Try again",knightArt("down"),"losecard");reset()}if(!(isBoss&&r==="win"))music("path");return r}
+function reset(full){if(full)newPlayer();P.hp=P.maxhp;P.mp=P.maxmp;dist=0;turns=0;$("status").textContent="You're on the path. What do you do?";refresh()}
+let busy=false;
+async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
+ try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();
+  // roll the stretch ahead first, so cinematic mode can show what's coming (same odds as before)
+  const now=Math.min(1,dist/PATH),meetShop=r100()<=sh,meetMon=r100()<=enc,newPhase=phase()>old;
+  const phaseMsg=async()=>{if(!newPhase)return;if(OPT.fig)await hopWolf();if(phase()===4)howl("power");await message("A New Phase","A howl echoes down the path.\nThe Werewolf grows stronger…","Continue",phaseArt(phase()))};
+  if(OPT.cine){await phaseMsg();await cinematic(n,was,now,meetShop?"shop":meetMon||dist>=PATH?"monster":"none");walk.on=false;drawTrack(phase())}
+  else{await walkTo(was,now);await phaseMsg()}
+  if(meetShop&&await ask("A Wandering Salesman","A hooded salesman waves you over.\nLook at his wares?","Shop","Keep walking",true))await shop();
+  if(meetMon){const names=Object.keys(MONSTERS),w=names.map(m=>MONSTERS[m].rarity||3);let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;
+   // running away sends you back to where this move started: no ground gained
+   if(await fight(names[i],{...MONSTERS[names[i]]})==="flee"){dist=Math.max(0,dist-dd);$("status").textContent="You ran back the way you came.";refresh()}}
+  if(dist>=PATH&&P.hp>0){const shade=await shadeOf(BOSS.idle,EYES0);await message("The End of the Path",`Up ahead there is a figure in the darkness…\n\nIT'S A WEREWOLF!\nIt's a ${PHASES[phase()]} tonight.`,"Fight!",`<div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div>`);
+   if(await fight("Werewolf",bossFor(phase()),true)==="win"){sfx("fanfare");music("title",1.8);await message("Victory!",`With the end of the path in sight, you trek on to the neighboring village.\n\nYou won the Demo!\n${P.gold} G · ${P.xp} XP`,"Play again",knightArt("win"),"wincard");reset(true);music("path")}}
+ }finally{busy=false;ms.forEach(b=>b.disabled=false)}}
+$("moves").onclick=e=>{const b=e.target.closest("[data-m]");if(b)move(b.dataset.m)};
+$("inv").onclick=()=>inventory(false);
+$("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
+// loading screen: every picture (and the fonts) is in before the intro starts, so nothing pops in
+const ASSETS=[...new Set([...Object.values(MONSTERS),BOSS].flatMap(m=>[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat()).filter(Boolean)
+ .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("salesman_walk_"+i)]),S("werewolf_map_0"),S("salesman_portrait_0"),
+  ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M)))];
+const keep=[];  // hold on to the loaded images so the browser keeps them decoded
+function preload(){const n=ASSETS.length+1;let k=0;
+ const tick=()=>{const p=Math.round(++k/n*100)+"%";$("lfill").style.width=p;$("lpct").textContent=p};
+ const one=u=>new Promise(ok=>{const im=new Image();keep.push(im);im.onload=()=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(ok);im.onerror=()=>{console.warn("missing",u);ok()};im.src=u}).then(tick);
+ const fonts=(document.fonts?Promise.all(["900 1em Cinzel","700 1em Cinzel","400 1em 'Alegreya Sans'","700 1em 'Alegreya Sans'"].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(tick);
+ return Promise.race([Promise.all([...ASSETS.map(one),fonts]),wait(25000)])}
+// a short skippable walkthrough of the main screen: a spotlight on each part, with a card explaining it
+const TUT=[["#track","The path","Lead your knight from the camp to the ruined arch. A boss guards each stretch of the path, and this one belongs to the Werewolf."],
+ ["#moon","The moon","Every 3 moves the moon grows fuller, and the Werewolf grows stronger with it. Don't dawdle."],
+ ["#moves","Moving","Walk is safe but slow. Jog and Run cover more ground, but you'll meet more monsters. Run from a fight and you lose the ground that move gained."],
+ ["#hpbar,#stats","Your knight","Watch your HP. Winning fights earns gold and XP, and MP powers your Fireball."],
+ ["#inv","Inventory","Drink potions here, and equip the weapons you buy from the wandering salesman."],
+ ["#menu","The menu","Turn on Cinematic mode or Figurine mode here, or see this guide again."]];
+const tutSeen=()=>{try{return localStorage.getItem("thepath.tutorial")==="done"}catch(e){return false}};
+let tutOpen=false;
+function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
+ d.className="tut";d.id="tut";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","How to play");
+ d.innerHTML=`<i class="hole"></i><div class="tcard frame" aria-live="polite"><h3></h3><p></p><div class="trow"><span class="tn"></span><button class="tskip">Skip</button><button class="gold tnext">Next</button></div></div>`;
+ document.body.append(d);app.inert=true;
+ const hole=d.querySelector(".hole"),card=d.querySelector(".tcard"),next=d.querySelector(".tnext");
+ const place=()=>{const rs=[...document.querySelectorAll(TUT[k][0])].map(e=>e.getBoundingClientRect()),p=6;
+  const L=Math.min(...rs.map(r=>r.left))-p,T=Math.min(...rs.map(r=>r.top))-p,R=Math.max(...rs.map(r=>r.right))+p,B=Math.max(...rs.map(r=>r.bottom))+p;
+  Object.assign(hole.style,{left:L+"px",top:T+"px",width:R-L+"px",height:B-T+"px"});
+  const ch=card.offsetHeight;card.style.top=(innerHeight-B>ch+24?B+12:Math.max(12,T-ch-12))+"px"};
+ const show=()=>{const[,h,t]=TUT[k];card.querySelector("h3").textContent=h;card.querySelector("p").textContent=t;card.querySelector(".tn").textContent=`${k+1} / ${TUT.length}`;
+  next.textContent=k===TUT.length-1?"Let's go":"Next";place();next.focus({preventScroll:true})};
+ const done=()=>{removeEventListener("resize",place);document.removeEventListener("keydown",key);d.remove();app.inert=false;tutOpen=false;try{localStorage.setItem("thepath.tutorial","done")}catch(e){}res()};
+ const key=e=>{if(e.key==="Escape")done()};
+ next.onclick=()=>{if(++k>=TUT.length)done();else show()};d.querySelector(".tskip").onclick=done;
+ addEventListener("resize",place);document.addEventListener("keydown",key);show()})}
+// options, saved on this device
+const OPT={cine:false,fig:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem("thepath.options")||"{}"))}catch(e){}
+const applyOpts=()=>{$("track").classList.toggle("fig",!!OPT.fig);try{localStorage.setItem("thepath.options",JSON.stringify(OPT))}catch(e){}};applyOpts();
+function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k]}" data-o="${k}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`;
+ const d=sheet(`<h2 class="engrave">Menu</h2><div class="rule"></div><div class="opts">${sw("cine","Cinematic mode","Every move plays out as a short scene: your knight heads off and you see what he runs into.")}${sw("fig","Figurine mode","The knight and the Werewolf are game pieces that hop along the map.")}
+  <button data-o="help"><span><b>How to play</b><small>Show the guide again.</small></span></button></div><div class="row"><button class="gold" data-o="close">Done</button></div>`);
+ d.onclick=e=>{const b=e.target.closest("[data-o]");if(!b){if(e.target===d)d.remove();return}const o=b.dataset.o;
+  if(o==="close")d.remove();else if(o==="help"){d.remove();tutorial()}else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
+ d.querySelector("[data-o=close]").focus({preventScroll:true})}
+$("menu").onclick=()=>{if(!busy)menu()};
+// cinematic mode: the knight walks (or runs) off the right edge, then runs on to the next stretch of path:
+// a red "!" for a monster, the salesman walking up for the shop, and for an empty stretch he just keeps going
+const PROPSETS=[[["dead_tree",-1.35,.95],["rocks",.8,.3],["grass_a",-.3,.2],["grass_b",1.15,.22]],
+ [["tomb_a",-1.05,.45],["tomb_b",.85,.32],["rocks",-.6,.22],["grass_b",.3,.2]],
+ [["ruin_b",-1.3,1.05],["ruin_a",.72,.85],["grass_a",-.35,.2]]];
+const propsAt=p=>PROPSETS[p<.34?0:p<.7?1:2].map(([n,x,h])=>`<img class="ip" src="${M(n)}" alt="" style="left:calc(50% + var(--kh)*${x});bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*${h})">`).join("");
+function cinematic(move,from,to,ev){return new Promise(res=>{
+ const d=document.createElement("div"),run=move!=="Walk",kh=Math.min(innerHeight*.21,innerWidth*.4),off=innerWidth/2+kh*.9;let gone=false;
+ d.className="intro cine s1 s2 walk";d.id="cine";d.setAttribute("aria-label","The knight "+move.toLowerCase()+"s on");
+ d.innerHTML=`<div class="ibg"></div>${stars()}<i class="iglow"></i><i class="icm"></i><i class="imt"></i><i class="ifr"></i><i class="imi"></i><i class="ignd"></i><div class="cprops">${propsAt(from)}</div>
+  <div class="csl" data-f="0" hidden>${[0,1,2,3].map(f=>`<img class="s${f}" src="${S("salesman_walk_"+f)}" alt="">`).join("")}<div class="cbub"><i class="coin">G</i>Wares!</div></div>
+  <div class="ikn" data-f="0">${[0,1,2,3].map(f=>`<img class="k${f}" src="${S("knight_walk_"+f)}" alt="">`).join("")}<i class="cbang">!</i></div><i class="ivig"></i><i class="ccut"></i><p class="iskip">Tap to skip</p>`;
+ document.body.append(d);
+ const kn=d.querySelector(".ikn"),sl=d.querySelector(".csl"),cut=d.querySelector(".ccut");
+ const cyc=(el,ms,fs)=>{clearInterval(el._t);let i=0;el.dataset.f=fs[0];if(!RM)el._t=setInterval(()=>el.dataset.f=fs[++i%fs.length],ms)};
+ const still=el=>{clearInterval(el._t);el.dataset.f=0};
+ const mv=(el,a,b,ms,easing="linear")=>el.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:RM?0:ms,easing,fill:"forwards"}).finished.catch(()=>{});
+ const finish=()=>{if(gone)return;gone=true;still(kn);still(sl);document.removeEventListener("keydown",key);d.classList.add("cout");setTimeout(()=>d.remove(),300);res()};
+ const key=e=>{e.preventDefault();finish()};d.addEventListener("pointerdown",finish);document.addEventListener("keydown",key);
+ (async()=>{
+  if(!RM){cyc(kn,run?85:140,[1,2,3]);await mv(kn,0,off,run?750:1100,"ease-in");if(gone)return;  // 1. off the right edge
+   cut.classList.add("on");await wait(320);if(gone)return}
+  d.querySelector(".cprops").innerHTML=propsAt(to);cut.classList.remove("on");
+  if(ev==="none"){cyc(kn,85,[1,2,3]);await mv(kn,-off,off,1500);if(RM)await wait(500);return finish()}  // 2. nothing here: straight through
+  cyc(kn,85,[1,2,3]);await mv(kn,-off,ev==="shop"?-kh*.45:-kh*.1,900,"ease-out");still(kn);if(gone)return;
+  if(ev==="monster"){d.querySelector(".cbang").classList.add("on");sfx("alert");if(!RM)kn.animate([{translate:"0 0"},{translate:"0 -12px"},{translate:"0 0"}],{duration:260,easing:"ease-out"});await wait(900)}
+  else{sl.hidden=false;cyc(sl,200,[0,1,2,3]);await mv(sl,off,kh*.72,1100,"ease-out");still(sl);if(gone)return;d.querySelector(".cbub").classList.add("on");sfx("coin");await wait(1000)}
+  finish()})()})}
+async function boot(){const el=$("load"),t0=performance.now();document.querySelector(".app").inert=true;await preload();
+ intro().then(()=>{if(!tutSeen())tutorial()});if(performance.now()-t0>300){await wait(250);el.classList.add("gone");await wait(650)}el.remove()}
+// title screen: the knight walks onto the forest path, then the title and Play. A tap skips ahead;
+// Play flies the title up into the header while the knight walks on and the rest fades away.
+let closeIntro=()=>{};
+function intro(){return new Promise(res=>{
+ const app=document.querySelector(".app"),logo=$("logo"),d=document.createElement("div");
+ let wantSound=true,timer=0,i=0,gone=false,fr=0;
+ d.className="intro";d.id="intro";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","The Path: Origins");
+ const r=(a,b)=>a+Math.random()*(b-a),img=(c,n)=>`<img class="${c}" src="${M(n)}" alt="">`;
+ const flies=Array.from({length:9},()=>`<i class="mo ff" style="left:${r(4,96).toFixed(1)}%;top:calc(var(--g) - var(--kh)*${r(.08,1.3).toFixed(2)});animation-duration:${r(5,9).toFixed(1)}s;animation-delay:${(-r(0,9)).toFixed(1)}s"></i>`).join("");
+ d.innerHTML=`<div class="ibg"></div>${stars()}<i class="iglow"></i><i class="icm"></i><i class="imt"></i><i class="ifr"></i><i class="imi"></i><i class="ignd"></i>
+  ${img("ip lan","lantern")}${img("ip sign","signpost")}${img("ip gr1","grass_a")}${img("ip gr2","grass_b")}<i class="ilamp"></i>
+  <div class="ikn" data-f="0">${[0,1,2,3].map(f=>`<img class="k${f}" src="${S("knight_walk_"+f)}" alt="">`).join("")}</div>
+  ${img("ib a","bush_a")}${img("ib b","bush_b")}<div class="iff">${flies}</div><i class="ivig"></i>
+  <div class="ititle">${logo.outerHTML.replace(' id="logo"',"").replace('<h1','<div').replace('</h1>','</div>')}</div>
+  <div class="iplay"><button id="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Play</button>
+   <button class="isnd" id="isnd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound on</span></button></div>
+  <p class="iskip">Tap to skip</p>`;
+ document.body.append(d);app.inert=true;logo.style.visibility="hidden";
+ const kn=d.querySelector(".ikn"),play=d.querySelector("#play"),snd=d.querySelector("#isnd");
+ // walking frames 1-3 like on the map; frame 0 is standing
+ const stride=on=>{clearInterval(fr);let f=1;kn.dataset.f=on&&!RM?1:0;if(on&&!RM)fr=setInterval(()=>kn.dataset.f=f=f%3+1,140)};
+ const steps=[[200,()=>d.classList.add("s1")],[400,()=>d.classList.add("s2")],[900,()=>{d.classList.add("walk");stride(true)}],[3500,()=>stride(false)],
+  [3550,()=>d.classList.add("s3")],[4300,()=>{d.classList.add("s4");setTimeout(()=>gone||play.focus({preventScroll:true}))}]];
+ let t0=0;const tick=()=>{while(i<steps.length&&performance.now()-t0>=steps[i][0])steps[i++][1]();if(i<steps.length)timer=setTimeout(tick,40)};
+ const skip=()=>{if(i>=steps.length)return;clearTimeout(timer);d.classList.add("done");while(i<steps.length)steps[i++][1]()};
+ music("title");const unlock=()=>{if(wantSound&&!soundOn)setSound(true)};  // a tap or key is a gesture: sound (and the title theme) can start
+ d.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))skip()});d.addEventListener("click",e=>{if(!e.target.closest("button"))unlock()});
+ const key=e=>{unlock();if(i<steps.length&&!e.repeat){e.preventDefault();skip()}};document.addEventListener("keydown",key);
+ snd.onclick=()=>{wantSound=!wantSound;snd.setAttribute("aria-pressed",wantSound);snd.querySelector("span").textContent=wantSound?"Sound on":"Sound off";if(wantSound)setSound(true);else if(soundOn)setSound(false)};
+ const end=()=>{if(gone)return;gone=true;clearTimeout(timer);clearInterval(fr);document.removeEventListener("keydown",key);d.remove();app.inert=false;logo.style.visibility="";res()};
+ closeIntro=end;
+ play.onclick=async()=>{if(gone||d.classList.contains("out"))return;play.disabled=true;
+  music("path");if(wantSound&&setSound(true))sfx("start");
+  // fly the big title into the header logo; measure both at rest (a skip or a quick tap can land mid fade-in)
+  const big=d.querySelector(".ititle .logo"),lk=big.querySelector(".lk");d.classList.remove("done");big.style.transition="none";big.style.transform="none";
+  if(!RM){const a=lk.getBoundingClientRect(),b=logo.querySelector(".lk").getBoundingClientRect();
+   lk.style.transformOrigin="0 0";lk.style.transition="transform .9s cubic-bezier(.6,0,.2,1)";
+   lk.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}
+  d.classList.add("go","out");stride(true);
+  await wait(RM?300:950);end()};
+ // wait for the fonts (briefly) so the title doesn't change typeface as it fades in
+ Promise.race([document.fonts?document.fonts.ready:0,wait(1200)]).then(()=>{t0=performance.now();tick()})})}
+buildTrack();newPlayer();reset();boot();
+}
+</script>
+</body>
+</html>
