@@ -174,8 +174,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .sprw img.mirr{transform:scaleX(-1);animation:none;filter:hue-rotate(165deg) saturate(1.2) drop-shadow(0 0 7px #c9b8ffaa)!important}
 .helmfly{position:absolute!important;left:50%;top:14%;width:52px;z-index:5;animation:helmfly 1.4s cubic-bezier(.3,.2,.7,1) forwards}@keyframes helmfly{30%{transform:translate(60px,-50px) rotate(160deg)}to{transform:translate(130px,230px) rotate(520deg);opacity:0}}
 .bscreen.hollow .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 50% 60%,#8a3cff55,transparent 75%);animation:flick 2s ease-in-out infinite;pointer-events:none}
-.vmap .vl.spent{opacity:.5;filter:grayscale(1) brightness(.7)}.vmap .vb.spent img{filter:grayscale(1) brightness(.5)}
-.chpic{text-align:center;margin:2px 0 -4px}.chpic img{height:96px;filter:drop-shadow(0 0 14px #ffd27a55)}
+.vmap .vl.spent{opacity:.55;filter:grayscale(1) brightness(.7)}
 .ghosts img{filter:grayscale(.8) brightness(1.15) drop-shadow(0 0 6px #9fd8ff);opacity:.75}
 .bscreen.haunt .sprw{opacity:.72;filter:grayscale(.65) brightness(1.15) drop-shadow(0 0 14px #9fd8ff)}.bscreen.haunt .bintro>img{opacity:.8}
 .bscreen.haunt .btag{background:#3a6f96;box-shadow:inset 0 0 0 1px #c9ecff88}
@@ -213,8 +212,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .bscreen .acts button small{font:500 14px "Alegreya Sans";color:var(--mute);letter-spacing:0}
 .bscreen .acts button:first-child{border-color:#e0943a;background:linear-gradient(#5a3c22,#2a1c12)}
 .shopv{gap:10px}.shtop{display:flex;justify-content:space-between;align-items:flex-start}
-:is(.shopv,.vil,.toss,.cups) .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}:is(.shopv,.vil,.toss,.cups) .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
-:is(.shopv,.vil,.toss,.cups) .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}:is(.shopv,.vil,.toss,.cups) .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
+:is(.shopv,.vil,.cards,.cups) .bplate.sp{width:auto;padding:10px 18px;flex-direction:row;align-items:center}:is(.shopv,.vil,.cards,.cups) .sp b{font:700 24px Cinzel,serif;letter-spacing:.14em}
+:is(.shopv,.vil,.cards,.cups) .gp b{font:700 20px "Alegreya Sans";color:var(--ink)}:is(.shopv,.vil,.cards,.cups) .gp i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c08a2a);box-shadow:inset 0 0 0 2px #8a5a14;margin-right:8px}
 .stall{position:relative;flex:1 1 auto;min-height:150px}:is(.shopv,.cups) .stall{flex:0 0 auto;height:108px;min-height:0}.stall img{position:absolute;image-rendering:pixelated;bottom:6%}
 .stall .st{left:50%;translate:-50% 0;bottom:0;height:100%;max-width:100%;object-fit:contain;image-rendering:auto}
 .wares{padding:10px 10px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.merch h4{margin:0 0 6px;font:700 13px "Alegreya Sans";letter-spacing:.2em;color:var(--gold)}
@@ -417,38 +416,54 @@ html.tall .tagline{display:block}
 .wares .wlist{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:2px}
 .wares h5{margin:10px 0 2px;font:700 11px "Alegreya Sans";letter-spacing:.2em;color:#8f86b4;text-transform:uppercase}
 
-.vil{gap:8px}
-.vmapw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
-.vmap{position:relative;width:100%;height:100%;--k:1;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9a24a55,0 6px 20px #0008;container-type:inline-size}
-.bscreen.vil{max-width:min(820px,100%)}
-.vgnd{position:absolute;inset:0;width:100%;height:100%}
-.vmap .vd,.vmap .vb{position:absolute;display:block;height:auto}
-.vmap .vb{padding:0;border:0;background:none;box-shadow:none;min-height:0;pointer-events:none}
-.vmap .vb img,.vmap .vd{width:100%;display:block;filter:drop-shadow(0 4px 3px #0007) brightness(.93)}
-.vmap .vb img{pointer-events:auto;transition:transform .15s}
-.vmap .vb:active img,.vmap .vb.hot img{transform:scale(1.06) translateY(-2%);filter:drop-shadow(0 0 8px #ffd27a) brightness(1.05)}
-.vmap .vl{position:absolute;z-index:200;translate:-50% -40%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
+.vil{gap:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.bscreen.vil{max-width:min(820px,100%)}.bscreen.vil>.vmapw{position:absolute;inset:0;z-index:0;overflow:hidden;display:flex;justify-content:center;align-items:center;background:#1c2416}
+.vmapw::before{content:"";position:absolute;inset:-30px;background:url(village/rooms/map.webp) center/cover;filter:blur(18px) brightness(.55)}
+.vmap{position:relative;flex:none;width:100%;height:100%;container-type:inline-size}.vmap>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vmap.nt>img{-webkit-mask:linear-gradient(transparent,#000 7%,#000 95%,transparent);mask:linear-gradient(transparent,#000 7%,#000 95%,transparent)}.vmap.ns>img{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.vmap .vb{position:absolute;padding:0;border:0;background:none;box-shadow:none;min-height:0;border-radius:18px}
+.vmap .vb::after{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(closest-side,#ffe6a0aa,#ffc85a44 60%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .15s}.vmap .vb:active::after,.vmap .vb.hot::after{opacity:1}
+.vglow{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);mix-blend-mode:screen;pointer-events:none;animation:flick 2.2s ease-in-out infinite}
+.vtop{display:flex;gap:8px;align-items:center}.vil .vtop .bplate.sp{padding:8px 12px}.vil .vtop .sp b{font-size:17px;letter-spacing:.08em}.vil .vtop .gp i{width:16px;height:16px;margin-right:6px}.vil .vtop .vit{flex:1;grid-template-columns:1fr;gap:4px;min-width:0}.vil .vtop .bar{box-shadow:0 1px 5px #000a}
+.gp b{white-space:nowrap}.vgap{flex:1;pointer-events:none}.bscreen.vil>.vgap{z-index:0}.vil .vsay{align-self:center;padding:5px 14px;border-radius:99px;background:#1a1530e6}
+/* rooms: the painting fills the screen, then slides up so its best part shows above the panels. --f: how far down the picture that part is */
+.room{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;background:#140d12;pointer-events:none}.room img{width:100%;height:100%;object-fit:cover;display:block;transform:translateY(calc(var(--c,128px) - var(--f)*100%))}
+.room::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 180px,#140d12e6 290px,#140d12 420px)}
+.enter .room img,.roomlay.first .room img{animation:pan .6s .5s ease-in-out backwards}.enter .room::after,.roomlay.first .room::after{animation:rfd .5s .55s backwards}
+@keyframes pan{from{transform:none}}@keyframes rfd{from{opacity:0}}@keyframes rup{from{opacity:0;transform:translateY(40px)}}
+.shopv.enter>.wares,.shopv.enter>.merch,.shopv.enter>.shrow{animation:rup .4s .6s ease-out backwards}.shopv .stall.open{height:126px}html.short .shopv .stall.open{height:112px}
+.roomlay{position:fixed;inset:0;z-index:5;max-width:560px;margin:0 auto;box-shadow:0 0 0 9999px #02040bf2}.roomlay .room{--c:135px}
+.sheet.inr{background:none;backdrop-filter:none}.sheet.inr .card{max-height:70%}.roomlay.first~.sheet.inr .card{animation:up .35s .65s ease-out backwards}
+.roomlay.full .room img{transform:none;animation:none}.roomlay.full .room::after{background:linear-gradient(#0000 60%,#140d12cc)}
+.scn.arn{-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%)}.bscreen .stage:has(.arn)::after{box-shadow:none;border:0;background:radial-gradient(closest-side,#2a180a99,#2a180a55 60%,transparent)}.scn.arn img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;filter:brightness(.88)}
+/* the card game */
+.cards .room img{transform:translateY(calc(128px - var(--f)*100%))}.cards .room::after{background:linear-gradient(#140d1266,#140d12d9 220px)}
+.mc{position:relative;display:block;padding:0;min-height:0;border-radius:8px;border:2px solid #8a6a34;background:linear-gradient(#352a58,#171230);box-shadow:0 4px 10px #000a;overflow:hidden;text-align:center;color:var(--ink)}
+.mc.crown{border-color:#ffd27a;background:linear-gradient(#5a2330,#220c18)}.mc .n{position:absolute;left:0;top:0;z-index:2;min-width:27px;height:27px;padding:0 5px;font:900 19px/27px Cinzel,serif;color:#ffe9b0;background:#0a0b24e0;border-radius:0 0 8px 0}.mc.crown .n::after{content:"♛";font-size:13px;margin-left:3px;color:#ffd27a}
+.mc img{position:absolute;left:4%;width:92%;top:20%;height:76%;object-fit:contain;object-position:50% 100%}
+.mc.big{width:132px;height:192px}.mc.big img{top:12%;height:47%}.mc.big b.t{position:absolute;left:4px;right:4px;top:61%;font:700 14px/1.1 Cinzel,serif}.mc.big small{position:absolute;left:6px;right:6px;top:71%;font:500 13px/1.15 "Alegreya Sans",sans-serif;color:#d9cfee;letter-spacing:0}
+.mc.back{border-color:#8a6a34;background:repeating-linear-gradient(45deg,#4a1a2a 0 6px,#6a2438 6px 12px)}.mc.back::after{content:"";position:absolute;inset:12%;border:2px solid #c9a24a99;border-radius:5px}
+.cgopp{display:flex;align-items:center;gap:6px}.cgopp .mc.back{width:26px;height:38px;border-radius:4px;border-width:1px}.cgopp img.who{width:44px;height:50px;object-fit:cover;object-position:top;border:1px solid var(--gold2);background:#3a2456;border-radius:4px}.cgw{margin-left:auto;text-align:right;font:700 14px Cinzel,serif;color:#f3dfa6}.cgw i{font-style:normal;font-size:20px;letter-spacing:3px;color:#ffd27a}
+.cgmid{flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;gap:16px}.cgslot{width:132px;height:192px;border-radius:8px;border:2px dashed #c9a24a55;display:grid;place-items:center;font:600 14px "Alegreya Sans";color:#cfc6e6}.cgmid .mc{animation:cdl .25s ease-out;transition:filter .3s,transform .3s,box-shadow .3s}.cgmid .mc.won{transform:translateY(-6px) scale(1.04);box-shadow:0 0 22px #ffd27a}.cgmid .mc.lost{filter:grayscale(.8) brightness(.55)}@keyframes cdl{from{transform:translateY(-24px) rotate(-6deg);opacity:0}}
+.cginfo{min-height:62px;padding:8px 12px;text-align:center;font:500 16px/1.25 "Alegreya Sans"}.cginfo b{font:700 16px Cinzel,serif;color:#f3dfa6}
+.cghand{display:flex;justify-content:center;gap:6px;min-height:112px;align-items:flex-end}.cghand .mc{flex:0 1 68px;height:100px;transition:transform .15s}.cghand .mc.on{transform:translateY(-10px);border-color:#fff3c4;box-shadow:0 0 14px #ffd27a}.cghand .mc:disabled{opacity:.6}
+.vmap .vl{position:absolute;z-index:3;translate:-50% -50%;padding:3px 8px 2px;min-height:0;border-radius:6px;background:#1a1530e6;border:1px solid #c9a24a;box-shadow:0 2px 6px #000a;text-align:center;line-height:1.05;white-space:nowrap}
 .vmap .vl b{display:block;font:700 clamp(11px,3.6cqw,17px) Cinzel,serif;letter-spacing:.06em;color:#f3dfa6}
 .vmap .vl small{display:block;font:500 clamp(10px,2.8cqw,13px) "Alegreya Sans";color:#cfc6e6;margin:0}
 .bplate .nm.long{gap:6px}.bplate .nm.long b{font-size:clamp(12px,4.5cqw,20px);letter-spacing:0}
 .bplate .nm .blv{font:700 12px Cinzel,serif;color:var(--gold);letter-spacing:.05em}
 .vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:#2a1d0ae6}
-.vdusk{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(#10123a59,#10123a1f 40%,#0000 70%),radial-gradient(60% 40% at 50% 58%,#ffb35a1f,#0000)}
 .vrow button small{display:block}
 .vsay{margin:0;text-align:center;font:italic 500 16px/1.3 "Alegreya Sans";color:#cfc6e6}
 .vrow button{flex:1;min-height:48px;position:relative;padding:6px 4px}.vrow button b{font:700 15px Cinzel,serif;letter-spacing:.05em}
 .wtabs{flex:none!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wtabs::-webkit-scrollbar{display:none}.wtabs button{flex:1 0 auto!important;padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
-.vmap .vb[data-v=witch] img,.witchpic img:first-child{filter:hue-rotate(235deg) saturate(1.3) brightness(.85) drop-shadow(0 0 7px #7dff9a66)}
-.witchpic .pot{height:46px;margin-left:-6px;filter:hue-rotate(80deg) saturate(1.6) drop-shadow(0 0 10px #7dff9a88)}.wsay{text-align:center;font-style:italic;min-height:2.6em;margin:8px 0}
+.wsay{text-align:center;font-style:italic;min-height:2.6em;margin:8px 0}
 .wslots{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.wslots i{font:700 22px Cinzel,serif;color:var(--gold)}.wslot{flex:1;min-height:52px;border-style:dashed;opacity:.75;font-size:15px}.wslot.on{border-style:solid;opacity:1}
 .wfl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.wfl button{min-height:52px;padding:6px 8px;text-align:left}.wfl button:disabled{opacity:.5}.wfl b{display:block;font:700 14px Cinzel,serif}.wfl small{display:block;font:400 13px/1.2 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}
 .herbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.herbs button{min-height:50px;padding:6px 8px;text-align:left}.herbs button:first-child{grid-column:1/-1;min-height:44px}.herbs b{display:block;font:700 14px Cinzel,serif}.herbs small{display:block;font:400 13px/1.2 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}.herbs .on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .cndl{display:flex;justify-content:center;gap:16px;margin:10px 0 12px}.cndl i{width:9px;height:24px;border-radius:2px 2px 1px 1px;background:linear-gradient(#e9e0c8,#a89a78);position:relative;opacity:.45}.cndl i.lit{opacity:1}.cndl i.lit::before{content:"";position:absolute;left:0;top:-13px;width:9px;height:13px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,#9fd8ff 55%,#4a90ff);box-shadow:0 0 12px 3px #9fd8ff88}
 .pills.rp{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.tfield{position:relative;flex:1;min-height:0;margin:8px 0;border-radius:6px;overflow:hidden;border:1px solid #c9a24a55;touch-action:none;background:#0d0b20}.tfield #tg{position:absolute;top:1%;height:17%;translate:-50% 0;z-index:2}.tfield #tk{position:absolute;bottom:4%;height:17%;translate:-50% 0;z-index:2}.tfield #tk.hurt{animation:tkh .2s 4}@keyframes tkh{50%{opacity:.25}}
-.tt{position:absolute;left:0;top:0;width:28px;height:28px;z-index:3;font:28px/28px serif;color:#ff5a6a;text-align:center;font-style:normal}.tt.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f2c45a 45%,#a8741c);box-shadow:0 0 8px #f2c45a88,inset 0 0 0 2px #c98f2a}.tt.bomb{border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6a80,#1c1a28 60%);box-shadow:0 0 0 2px #ff5a3a,0 0 10px #ff5a3a}.tt.bomb::after{content:"";position:absolute;right:1px;top:-6px;width:8px;height:8px;border-radius:50%;background:#ffd25a;box-shadow:0 0 8px 2px #ff9a3a}
-.thint{position:absolute;left:0;right:0;top:55%;text-align:center;font-size:18px;color:#fff;text-shadow:0 1px 4px #000;z-index:4}.thearts{flex:1;align-self:center;font-size:26px;color:#ff5a6a;letter-spacing:4px}
-.ctab{position:relative;flex:1;min-height:220px;max-height:340px;margin:10px 0;border-radius:8px;background:linear-gradient(#3a2413,#241509);border:1px solid #c9a24a66;box-shadow:inset 0 0 40px #000a}.cup{position:absolute;bottom:26%;width:26%;aspect-ratio:.85;translate:-50% 0;padding:0;border:0;background:none;box-shadow:none;transition:left ease-in-out,transform .28s;min-height:0}.cup i{position:absolute;inset:0;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);background:linear-gradient(90deg,#7a5216,#f2cf7a 30%,#d8a548 60%,#6a4610)}.cup.up{transform:translateY(-62%) rotate(-10deg)}.cup.live i{filter:brightness(1.15)}.ccoin{position:absolute;bottom:27%;width:30px;height:30px;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f2c45a 45%,#a8741c);opacity:0}
+.ctab{position:relative;flex:1;min-height:220px;max-height:360px;margin:10px 0;border-radius:8px;background:linear-gradient(#3a2413,#241509);border:1px solid #c9a24a66;box-shadow:inset 0 0 40px #000a}.cup{position:absolute;bottom:26%;width:26%;aspect-ratio:.85;translate:-50% 0;padding:0;border:0;background:none;box-shadow:none;transition:left ease-in-out,transform .28s;min-height:0}.cup i{position:absolute;inset:0;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);background:linear-gradient(90deg,#7a5216,#f2cf7a 30%,#d8a548 60%,#6a4610)}.cup.up{transform:translateY(-62%) rotate(-10deg)}.cup.live i{filter:brightness(1.15)}.ccoin{position:absolute;bottom:27%;width:30px;height:30px;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f2c45a 45%,#a8741c);opacity:0}
 .devt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.devt button{min-height:44px;font-size:14px}
 </style>
 <script>
@@ -1350,6 +1365,12 @@ function gainXP(n){P.xp+=n;let up=0;while(P.xp>=XP_NEED(P.lv)){P.xp-=XP_NEED(P.l
 $("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n}<small>${v[4]}</small></button>`).join("");
 
 // sheets
+// the painted insides of the Village. [picture, how far down it the best part is]
+const RM_=n=>"village/rooms/"+n+".webp",ROOMS={weapons:.52,armor:.56,acc:.42,misc:.52,skills:.47,witch:.6,church:.5,games:.52,rest:.5,arena:.4};
+const roomArt=k=>`<div class="room" style="--f:${ROOMS[k]}"><img src="${RM_(k)}" alt=""></div>`;
+// step into a room: it stays behind every sheet until the returned function is called
+function enterRoom(k,full){const d=document.createElement("div");d.className="roomlay first"+(full?" full":"");d.innerHTML=roomArt(k);$("layer").append(d);setTimeout(()=>d.classList.remove("first"),1200);return()=>d.remove()}
+const roomSheet=html=>{const d=sheet(html);d.classList.add("inr");return d};
 function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="card frame">${html}</div>`;$("layer").append(d);return d}
 function message(title,text,btn="Continue",art,cls=""){return new Promise(res=>{const d=sheet(`<h2 class="engrave">${esc(title)}</h2><div class="rule"></div>${art?(art[0]==="<"?art:`<div class="stage" style="height:160px"><img src="${art}" alt=""></div>`):""}<p>${esc(text)}</p><div class="row"><button class="gold">${esc(btn)}</button></div>`);
  if(cls)d.firstChild.classList.add(cls);d.querySelector("button").onclick=()=>{d.remove();res()}})}
@@ -1386,7 +1407,7 @@ function don(n,k){if(k==="w"){const was=P.eq;P.eq=n;return was}
 const SALESMAN=[["Sword","w"],["Longsword","w"],["Silver Sword","w"],["Hero Sword","w"],["Potion","p"],["Ether","p"]];
 // (experiment) something for every stat
 const SALESMAN_WIDE=[["Sword","w"],["Silver Sword","w"],["Thief's Pair","w"],["Oak Staff","w"],["Spiked Shield","g"],["Grudge Stone","g"],["Feather","g"],["Potion","p"]];
-function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1;if(P.skills.includes("Haggle")){haggle=r100()<=75?.8:1.1;o={...o,say:haggle<1?"Fine, fine! Everything a fifth off. You'll ruin me.":"You want to talk PRICES? Everything just went up."}}return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv";$("layer").append(d);music("shop");let sel=null,say=o.say||"Rare wares for a brave soul…",paid=false,tab=0,flt="";
+function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1;if(P.skills.includes("Haggle")){haggle=r100()<=75?.8:1.1;o={...o,say:haggle<1?"Fine, fine! Everything a fifth off. You'll ruin me.":"You want to talk PRICES? Everything just went up."}}return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night shopv"+(o.room?" enter":"");$("layer").append(d);let rm=null;if(o.room){const t=document.createElement("div");t.innerHTML=roomArt(o.room);rm=t.firstChild;setTimeout(()=>d.classList.remove("enter"),1300)}music("shop");let sel=null,say=o.say||"Rare wares for a brave soul…",paid=false,tab=0,flt="";
  const kind=n=>stock.find(z=>z[0]===n)[1];
  const buy=()=>{const k=kind(sel),pr=price(sel,k);if(owns(sel,k)||P.gold<pr)return;P.gold-=pr;paid=true;sfx("coin");
   if(k==="w"){P.weapons.push(sel);say=`The ${sel} is yours. Equip it now, if you like.`}
@@ -1412,12 +1433,13 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1
    if(sel===n&&!owns(n,k)&&P.gold>=pr)return buy();   // a second tap buys, too
    sel=n;say=owns(n,k)?(inUse(n,k)?"You already have that one, friend.":`Yours already. ${forYou(n,k)}`):forYou(n,k)+(P.gold<pr?" Come back with more coin.":"");draw()})};
  const draw=()=>{const k=sel&&kind(sel),pr=sel&&price(sel,k);const label=!sel?"Buy":owns(sel,k)?(k==="s"?"Learned":inUse(sel,k)?(k==="w"?"Equipped":"Worn"):k==="w"?"Equip":"Wear"):P.gold<pr?`Need ${pr} G`:`Buy · ${pr} G`;
-  d.innerHTML=`<div class="bsky">${stars()}</div>
+  if(rm&&rm.isConnected)d.classList.remove("enter");
+  d.innerHTML=`${rm?"":`<div class="bsky">${stars()}</div>`}
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">${esc(title)}</b></div><div class="bplate frame sp gp${paid?" paid":""}"><i></i><b>${P.gold} G</b></div></div>
-  <div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The merchant's stall"></div>
+  ${rm?'<div class="stall open"></div>':`<div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The merchant's stall"></div>`}
   <div class="bpanel frame wares">${groups.length>1?`<div class="wtabs">${groups.map((g,i)=>`<button data-tab="${i}"${i===tab?' class="on"':""}>${esc(g.name)}</button>`).join("")}</div>`:""}<div class="wbody">${body()}</div></div>
   <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
-  <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${/^(Buy ·|Equip$|Wear$)/.test(label)?"":"disabled"}>${label}</button></div>`;paid=false;
+  <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${/^(Buy ·|Equip$|Wear$)/.test(label)?"":"disabled"}>${label}</button></div>`;if(rm)d.prepend(rm);paid=false;
   const wl=d.querySelector(".wlist");if(draw.top)wl.scrollTop=draw.top;
   const reb=()=>{d.querySelector(".wbody").innerHTML=body();bindWares();bindF()};
   const bindF=()=>d.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;sfx("ping",{vol:.15});reb()});
@@ -1816,7 +1838,7 @@ function stars(){if(!starsHTML){let s=11;const R=()=>(s=s*16807%2147483647)/2147
  starsHTML=`<div class="sk"><i style="box-shadow:${set(70,.75)}"></i><i style="box-shadow:${set(16,.95,3)}"></i><i style="box-shadow:${set(7,1,5)}"></i></div>`}
  return starsHTML}
 const RUN='<button class="run" data-a="flee"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 2l6 6-6 6M12 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>RUN</b><small>Flee</small></button>';
-function scenery(th){if(here().scenery)return here().scenery(th);const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
+function scenery(th){if(RUSH)return `<div class="scn arn"><img src="${RM_("arena")}" alt=""></div>`;if(here().scenery)return here().scenery(th);const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
  const pr=(n,st)=>`<img class="pr" src="${M(n)}" style="${st}" alt="">`;
  const motes=(n,k,lo,hi)=>Array.from({length:n},()=>`<i class="mo ${k}" style="left:${r(3,97).toFixed(1)}%;bottom:calc(var(--hz) + ${r(lo,hi)|0}px);animation-duration:${r(5,9).toFixed(1)}s;animation-delay:${(-r(0,9)).toFixed(1)}s"></i>`).join("");
  const moon=th==="elite"?"":`<div class="mn${ph===4?" full":""}">${moonSvg(ph,60)}</div>`;
@@ -2393,31 +2415,20 @@ function reset(full){if(full)newPlayer();shopMet=disguised=false;P.hp=P.maxhp;P.
 // a rest stop between paths: five stores, a campfire, and your knight's stats and skills
 const CORE=["Crushing Blow","Finisher","War Cry","Shadowstep","Flurry","Vital Strike","Meteor","Magic Shield","Icicle","Blood Strike","Second Wind","Payback","Iron Stance","Counter","Shield Bash"];
 const STORES=[
- {id:"misc",name:"MISC",tag:"Potions & buffs",say:"Tonics, draughts, and something for the road.",stock:()=>[["@Potions"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&!POTIONS[n].buff&&!POTIONS[n].thr).map(n=>[n,"p"]),["@Buffs"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].buff).map(n=>[n,"p"]),["@Throwing"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].thr).map(n=>[n,"p"])]},
+ {id:"misc",name:"POTIONS",tag:"Potions & buffs",say:"Tonics, draughts, and something for the road.",stock:()=>[["@Potions"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&!POTIONS[n].buff&&!POTIONS[n].thr).map(n=>[n,"p"]),["@Buffs"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].buff).map(n=>[n,"p"]),["@Throwing"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].thr).map(n=>[n,"p"])]},
  {id:"weapons",name:"WEAPONS",tag:"Blades, bows, staffs",say:"Pick one up. See how it sits in your hand.",stock:()=>{const B=["Sword","Longsword","Silver Sword","Hero Sword"];return [["@Basics"],...B.map(n=>[n,"w"]),["@Special"],...Object.keys(WEAPONS).filter(n=>WEAPONS[n].price&&!WEAPONS[n].road&&!B.includes(n)).map(n=>[n,"w"])]}},
  {id:"skills",name:"SKILLS",tag:"Skills & spells",say:"Anyone can learn anything here. Some just come easier.",stock:()=>{const of=(...l)=>Object.keys(SKILLS).filter(n=>l.includes(SKILLS[n].shelf)).map(n=>[n,"s"]);return [["@Basics"],...CORE.map(n=>[n,"s"]),...of("Basics"),["@Elements"],...Object.keys(SKILLS).filter(n=>!SKILLS[n].shelf&&!CORE.includes(n)&&n!=="Fireball").map(n=>[n,"s"]),...of("Elements"),["@Magic"],...of("Magic"),["@Combos"],...of("Combos"),["@Twists"],...of("Twists"),["@Fists"],...of("Fists"),["@Flasks"],...of("Flasks"),["@Tricks"],...of("Tricks"),["@Strange"],...of("Strange","Friends"),["@Road"],...of("Road")]}},
  {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>[["@Armor"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="armor").map(n=>[n,"g"]),["@Shields"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="shield"&&!GEAR[n].road).map(n=>[n,"g"])]},
- {id:"acc",name:"ACCESSORIES",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>{const all=Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare&&!GEAR[n].road),F=["Hand Wraps","Brass Knuckles","Boxing Gloves","Spiked Bracers","Champion's Belt"],D=["Cork Charm","Tavern Ring","Bottomless Mug","Drinking Horn","Strange Cork","Party Hat"];return [["@Charms"],...all.filter(n=>!F.includes(n)&&!D.includes(n)).map(n=>[n,"g"]),["@Empty hands"],...F.map(n=>[n,"g"]),["@Drinking"],...D.map(n=>[n,"g"])]}}];
+ {id:"acc",name:"TRINKETS",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>{const all=Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare&&!GEAR[n].road),F=["Hand Wraps","Brass Knuckles","Boxing Gloves","Spiked Bracers","Champion's Belt"],D=["Cork Charm","Tavern Ring","Bottomless Mug","Drinking Horn","Strange Cork","Party Hat"];return [["@Charms"],...all.filter(n=>!F.includes(n)&&!D.includes(n)).map(n=>[n,"g"]),["@Empty hands"],...F.map(n=>[n,"g"]),["@Drinking"],...D.map(n=>[n,"g"])]}}];
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
-// [picture, centre x %, bottom y % of the map, width %, what tapping does, label, small line, label spot if not under it]
-const V=n=>"village/"+n+".png",VMAP=[
- ["hall",19,23,25,'data-v="games"',"GAMES","The hall"],["church",82,22,27,'data-v="church"',"EXTRAS","The church"],["gate",50,14,30,'data-v="on"',"ONWARD","The road on"],
- ["cottage_b",33,40,21,'data-s="skills"',"SKILLS","The trainer"],["apothecary",68,41,26,'data-s="misc"',"POTIONS","Apothecary"],
- ["cottage_a",50,58,19,'data-v="witch"',"WITCH","Brewing"],["smithy",27,63,27,'data-s="weapons"',"WEAPONS","Blacksmith"],["inn",73,63,28,'data-v="rest"',"REST","The inn"],
- ["campfire",50,73,9],["trader",33,85,27,'data-s="acc"',"TRINKETS","Rings & charms"],["tailor",67,85,27,'data-s="armor"',"ARMOR","Armor & shields"],
- ["sign",8,97,9,'data-v="paths"',"‹ PATHS","Other levels",[23,95]]];
-function villageMap(){const AR=362/510;
- const ground=`<svg class="vgnd" viewBox="0 0 362 510" preserveAspectRatio="none" aria-hidden="true"><defs>
-  <filter id="vgr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .2  0 0 0 0 .06  0 0 0 -1.4 1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-  <radialGradient id="vpl"><stop offset="0" stop-color="#9c8058"/><stop offset=".8" stop-color="#8a6d47"/><stop offset="1" stop-color="#8a6d4700"/></radialGradient></defs>
-  <rect width="362" height="510" fill="#4a7a38"/><ellipse cx="60" cy="140" rx="90" ry="60" fill="#3f6c30"/><ellipse cx="300" cy="420" rx="90" ry="70" fill="#41702f"/><ellipse cx="200" cy="270" rx="140" ry="60" fill="#538540"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="vrd" d="M181 60V150M181 440C150 470 70 480 20 505"/><ellipse id="vring" cx="181" cy="295" rx="118" ry="150"/>
-  <use href="#vrd" stroke="#5c4428" stroke-width="27"/><use href="#vring" stroke="#5c4428" stroke-width="27"/><use href="#vrd" stroke="#8d714a" stroke-width="21"/><use href="#vring" stroke="#8d714a" stroke-width="21"/></g>
-  <ellipse cx="181" cy="300" rx="62" ry="78" fill="url(#vpl)"/><rect width="362" height="510" filter="url(#vgr)" opacity=".55"/></svg>`;
- const box=([n,cx,by,w])=>`left:calc(${cx}% - ${w/2}% * var(--k));width:calc(${w}% * var(--k));bottom:${100-by}%`;
- const labels=VMAP.filter(x=>x[4]).map(([n,cx,by,w,a,l,sm,at])=>`<button class="vl" ${a} style="left:${at?at[0]:cx}%;top:${at?at[1]:by}%"><b>${l}</b><small>${sm}</small></button>`).join("");
- const pics=VMAP.map(x=>{const [n,cx,by,w,a]=x;return a?`<button class="vb" ${a} style="${box(x)};z-index:${by|0}" aria-hidden="true" tabindex="-1"><img src="${V(n)}" alt=""></button>`:`<img class="vd" src="${V(n)}" alt="" style="${box(x)};z-index:${by|0}">`}).join("");
- return `<div class="vmapw"><div class="vmap">${ground}${labels}${pics}<i class="vdusk"></i></div></div>`}
+// the map is one painting. Each place: [what tapping does, left, top, right, bottom (in the painting's own 756×1344), label, small line, label x, y]
+const VMAP=[['data-v="games"',25,120,325,365,"GAMES","The hall",175,357],['data-v="church"',395,75,750,400,"EXTRAS","The church",612,357],['data-v="on"',318,95,442,272,"ONWARD","The road on",380,258],
+ ['data-s="skills"',22,385,362,612,"SKILLS","The trainer",232,556],['data-s="misc"',428,385,752,640,"POTIONS","Apothecary",556,566],['data-v="witch"',262,575,472,786,"WITCH","Brewing",388,800],
+ ['data-s="weapons"',8,645,318,922,"WEAPONS","Blacksmith",150,905],['data-v="rest"',476,645,752,892,"REST","The inn",612,878],['data-s="acc"',8,924,345,1142,"TRINKETS","Rings & charms",208,1112],['data-s="armor"',445,924,752,1170,"ARMOR","Armor & shields",566,1126],
+ ['data-v="paths"',0,1143,270,1300,"‹ PATHS","Other levels",178,1192]];
+const VGLOW=[[375,900,150,"#ff9a3a99"],[108,802,120,"#ff7a2a88"],[388,752,110,"#5aff8a77"]];
+function villageMap(){const X=n=>(n/7.56).toFixed(2)+"%",Y=n=>(n/13.44).toFixed(2)+"%";
+ return `<div class="vmapw"><div class="vmap"><img src="${RM_("map")}" alt="">${VGLOW.map(([x,y,w,c])=>`<i class="vglow" style="left:${X(x)};top:${Y(y)};width:${X(w)};--c:${c}"></i>`).join("")}${VMAP.map(([a,l,t,rr,b])=>`<button class="vb" ${a} style="left:${X(l)};top:${Y(t)};width:${X(rr-l)};height:${Y(b-t)}" aria-hidden="true" tabindex="-1"></button>`).join("")}${VMAP.map(z=>`<button class="vl" ${z[0]} style="left:${X(z[7])};top:${Y(z[8])}"><b>${z[5]}</b><small>${z[6]}</small></button>`).join("")}</div></div>`}
 const LEVELS=[{n:1,place:"forest"},{n:2,place:"volcano",locked:()=>!P.wins},{n:3,place:"castle",locked:()=>!P.dwins},{n:4,place:"theater",secret:()=>!P.jfound&&!P.jwins}].map(l=>({...l,name:LVL[l.place].name,boss:"the "+LVL[l.place].boss}));
 // warm up a path's pictures before you first walk it (at most 10 s)
 const warmed={};function warmLevel(key){const L=LVL[key];if(!L.assets||!L.assets.length||warmed[key])return Promise.resolve();warmed[key]=1;
@@ -2437,9 +2448,10 @@ async function ghostFight(l){await warmLevel(l.place);const gold0=P.gold;const w
  await message(r==="win"?"At Rest":"You Wake in a Pew",r==="win"?`The ghost of ${l.boss} bows its head, and is gone.\n${P.ghosts[l.place]?"Its candle burns a little brighter.":"On the altar, a candle lights itself."}`:"Somebody has put a blanket over you.\nNothing was lost. The ghost is still here, if you want it.","Continue",knightArt(r==="win"?"win":"down"),r==="win"?"wincard":"");
  if(r!=="win")return;P.ghosts[l.place]=(P.ghosts[l.place]||0)+1;refresh();
  if(LEVELS.every(x=>P.ghosts[x.place])&&!P.gear.includes("The Last Candle")){P.gear.push("The Last Candle");refresh();sfx("fanfare");await message("Every Candle Lit","Four small flames, and nobody left to be afraid of.\nWhen you turn to go, there is a fifth. It's burning for you.\n\nThe Last Candle (accessory): a little of everything. When you should fall, it goes out instead.","Take it",knightArt("win"),"wincard")}}
-async function church(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm"),theater:CAS("jester_idle")};
+async function church(){const out=enterRoom("church");try{await church_()}finally{out()}}
+async function church_(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm"),theater:CAS("jester_idle")};
  while(true){const n=STATS.reduce((a,[k])=>a+P.st[k]-1,0),gs=LEVELS.filter(l=>LVL[l.place].wins()>0);
-  const v=await new Promise(res=>{const d=sheet(`<h2 class="engrave">The Church</h2><div class="rule"></div><div class="chpic"><img src="${V("church")}" alt=""></div>
+  const v=await new Promise(res=>{const d=roomSheet(`<h2 class="engrave">The Church</h2><div class="rule"></div>
    <h3 class="sec">START AGAIN</h3><div class="opts"><button data-c="respec"${n?"":" disabled"}><span><b>Respec</b><small>${n?`Take back all ${n} stat point${n>1?"s":""}. It's free.`:"You have no spent points to take back."}</small></span></button></div>
    <h3 class="sec">GHOSTS</h3>${gs.length?`<p class="small">Stronger than they ever were alive. They pay in gold, and losing costs you nothing.</p><p class="cndl" aria-label="Candles lit">${LEVELS.map(l=>`<i class="${P.ghosts[l.place]?"lit":""}"></i>`).join("")}</p><div class="opts endl ghosts">${gs.map(l=>`<button data-c="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>${LVL[l.place].boss}</b><small>LV ${P.lv} · +${ghostPay(l)} G${P.ghosts[l.place]?` · At rest ×${P.ghosts[l.place]}`:""}</small></span></button>`).join("")}</div>`:`<p class="small">The pews are empty. Beat a boss, and its ghost will find its way here.</p>`}
    <div class="row"><button class="gold" data-c="leave">Leave</button></div>`);
@@ -2452,9 +2464,9 @@ async function church(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_i
 // two flasks into the pot, and a pinch of something. What you've made before is written on the wall
 async function witch(){let a=null,b=null,h="none",say="Two flasks in, one flask out. Try not to breathe the green one.";
  const base=()=>Object.entries(P.items).filter(([n,c])=>c>0&&POTIONS[n].price),left=n=>P.items[n]-(a===n)-(b===n);
- return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc","witch");
+ const out=enterRoom("witch");return new Promise(res=>{const d=roomSheet("");d.firstChild.classList.add("invc","witch");
  const draw=()=>{const nm=a&&b?mixName(a,b,h):null,known=nm&&P.brews[nm],cost=HERBS[h].g,sl=(n,k)=>`<button class="wslot${n?" on":""}" data-out="${k}">${n?esc(n):"Pick a flask"}</button>`,top=d.scrollTop;
-  d.firstChild.innerHTML=`<h2 class="engrave">The Witch</h2><div class="rule"></div><div class="chpic witchpic"><img src="${V("cottage_a")}" alt=""><img class="pot" src="${V("campfire")}" alt=""></div>
+  d.firstChild.innerHTML=`<h2 class="engrave">The Witch</h2><div class="rule"></div>
   <p class="wsay" aria-live="polite">${esc(say)}</p><div class="wslots">${sl(a,"a")}<i>+</i>${sl(b,"b")}</div>
   <div class="item brewed${nm?" eq":" none"}"><div><b>${known?esc(nm):nm?"???":"Nothing yet"}</b><span class="small">${known?esc(POTIONS[nm].desc):nm?"You've never made this one.":"Put in two flasks."}</span></div><button class="gold" data-brew="1" ${nm&&P.gold>=cost?"":"disabled"}>${nm&&P.gold<cost?`Need ${cost} G`:cost?`Brew · ${cost} G`:"Brew"}</button></div>
   <h3 class="sec">YOUR FLASKS</h3>${base().length?`<div class="wfl">${base().map(([n])=>`<button data-in="${esc(n)}" ${left(n)>0&&!(a&&b)?"":"disabled"}><b>${esc(n)} <em class="cnt">×${left(n)}</em></b><small>${esc(POTIONS[n].desc.replace(/^Throw it\. /,""))}</small></button>`).join("")}</div>`:'<p class="small">You have nothing to put in the pot.</p>'}
@@ -2462,8 +2474,8 @@ async function witch(){let a=null,b=null,h="none",say="Two flasks in, one flask 
   ${Object.keys(P.brews).length?`<h3 class="sec">ON THE WALL</h3><p class="small">${P.recipes.length?`Strange ones found: ${P.recipes.length} of ${Object.keys(SECRETS).length}`:"Some pairs make something nobody expects."}</p>`+Object.entries(P.brews).map(([n,[x,y,z]])=>`<div class="item"><div><b>${esc(n)}</b><span class="small">${esc(x)} + ${esc(y)}${z&&z!=="none"?` + ${HERBS[z].n}`:""}</span></div></div>`).join(""):""}
   <div class="row"><button data-buy="1">Buy flasks</button><button class="gold" data-x="1">Leave</button></div>`;d.scrollTop=top};
  d.onclick=async e=>{const t=e.target.closest("button");if(!t||t.disabled)return;const z=t.dataset;
-  if(z.x){d.remove();return res()}
-  if(z.buy){d.style.display="none";const st=STORES[0];await shop({title:st.name,stock:st.stock(),say:st.say,after:"title"});d.style.display=""}
+  if(z.x){d.remove();out();return res()}
+  if(z.buy){d.style.display="none";const st=STORES[0];await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id});d.style.display=""}
   if(z.in){if(!a)a=z.in;else b=z.in;sfx("clack",{vol:.3})}if(z.out==="a"){a=b;b=null}if(z.out==="b")b=null;if(z.h){h=z.h;sfx("ping",{vol:.15})}
   if(z.brew){const s=secretOf(a,b),nw=!P.brews[mixName(a,b,h)],n=learnBrew(a,b,h),q=h==="yolk"?2:1;P.gold-=HERBS[h].g;P.items[a]--;P.items[b]--;P.items[n]=(P.items[n]||0)+q;if(!POTIONS[n].mix)P.brews[n]=[a,b,h];
    sfx("glass",{vol:.4});sfx("riser",{vol:.35});if(s&&!P.recipes.includes(s)){P.recipes.push(s);sfx("fanfare",{vol:.5});say=`She stops stirring. "Where did you learn that?" You made ${n}!`}else say=nw?`It bubbles, thinks about it, and settles. ${n}${q>1?", twice":""}.`:`Another ${n}${q>1?". Two of them":""}.`;
@@ -2471,47 +2483,75 @@ async function witch(){let a=null,b=null,h="none",say="Two flasks in, one flask 
   draw()};draw()})}
 // ---------------------------------------------------------------- the Games hall
 const bestOfGame=(k,v)=>{const was=P.best[k]||0;if(v>was)P.best[k]=v;return v>was};
-async function games(){while(true){const v=await new Promise(res=>{const row=(k,t,s,u)=>`<button data-c="${k}"><span><b>${t}</b><small>${s}${P.best[k]?` · Best: ${P.best[k]} ${u}`:""}</small></span></button>`;
-  const d=sheet(`<h2 class="engrave">The Games Hall</h2><div class="rule"></div><div class="chpic"><img src="${V("hall")}" alt=""></div><div class="opts">${row("rush","Minion Rush","One fight after another. How far can you get?","waves")}${row("toss","Goblin Toss","He throws coins. He also throws bombs.","coins")}${row("cups","Three Cups","Keep your eye on the coin.","in a row")}</div><div class="row"><button class="gold" data-c="leave">Leave</button></div>`);
+async function games(){const out=enterRoom("games");try{while(true){const v=await new Promise(res=>{const row=(k,t,s,u)=>`<button data-c="${k}"><span><b>${t}</b><small>${s}${P.best[k]?` · Best: ${P.best[k]} ${u}`:""}</small></span></button>`;
+  const d=roomSheet(`<h2 class="engrave">The Games Hall</h2><div class="rule"></div><div class="opts">${row("rush","Minion Rush","One fight after another. How far can you get?","waves")}${row("cards","Claws & Crowns","Five cards each. The big number wins, mostly.","wins in a row")}${row("cups","Three Cups","Keep your eye on the coin.","in a row")}</div><div class="row"><button class="gold" data-c="leave">Leave</button></div>`);
   d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();res(b.dataset.c)}});
-  if(v==="leave")return;await({rush:minionRush,toss:goblinToss,cups:threeCups})[v]()}}
+  if(v==="leave")return;await({rush:minionRush,cards:cardGame,cups:threeCups})[v]()}}finally{out()}}
 // Minion Rush: smaller, faster fights back to back. Your wounds stay with you, the pot grows, and after each one you pick a help or walk away with it
 const BOONS=[["heal","A Bandage",()=>`Heal ${Math.round(P.maxhp*.35)} HP`,()=>P.hp=Math.min(P.maxhp,P.hp+Math.round(P.maxhp*.35))],["mana","A Deep Breath",()=>"All of your mana back",()=>P.mp=P.maxmp],
  ["cry","A Loud Crowd",()=>"Hit harder from now on",()=>RUSH.cry*=1.14],["dodge","A Clear Head",()=>"Dodge more from now on",()=>RUSH.dodge+=7],["bar","A Borrowed Shield",()=>`Soaks up the next ${30+P.lv*6} damage`,()=>RUSH.bar+=30+P.lv*6],
  ["pot","A Side Bet",()=>"The pot grows by a third",()=>RUSH.pot=Math.round(RUSH.pot*1.34)],["brew","A Free Drink",()=>"Two Potions, for this rush",()=>P.items.Potion=(P.items.Potion||0)+2]];
 async function minionRush(){const was={hp:P.hp,mp:P.mp,items:{...P.items}},lands=["forest",...(P.wins?["volcano"]:[]),...(P.dwins?["castle"]:[]),...(P.jwins?["theater"]:[])];
- let wave=0,lost=false;RUSH={cry:1,dodge:0,bar:0,pot:0};P.hp=P.maxhp;P.mp=P.maxmp;
+ let wave=0,lost=false;const out=enterRoom("arena",1);RUSH={cry:1,dodge:0,bar:0,pot:0};P.hp=P.maxhp;P.mp=P.maxmp;
  try{while(true){wave++;const land=lands[Math.floor((wave-1)/2)%lands.length],elite=wave%5===0;
    const l=Object.keys(MONSTERS).filter(n=>(MONSTERS[n].lvl||"forest")===land&&!!MONSTERS[n].elite===elite&&!MONSTERS[n].gate),n=l[rint(0,l.length-1)],m=monFor(n);
    await warmLevel(land);arena=land;const lap=1+.07*(wave-1),e={...m,hp:Math.round(m.hp*(elite?.6:.5)*lap),atk:Math.round(m.atk*.85*lap),gold:0,xp:Math.ceil(m.xp/2)};lastUp=0;
    const r=await battle(n,e,false);arena=null;refresh();
    if(r==="lose"){lost=true;wave--;break}if(r==="flee"){wave--;break}
    if(r==="win"){RUSH.pot+=(8+3*wave+2*P.lv)*(elite?3:1);if(lastUp){sfx("fanfare");await message("Level Up!",`You reached level ${P.lv}.\nYour wounds close, and you have ${P.pts} points to spend.`,"Spend points",knightArt("win"),"wincard");await character()}}
-   const pick=[...BOONS].sort(()=>Math.random()-.5).slice(0,3),c=await new Promise(res=>{const d=sheet(`<h2 class="engrave">Wave ${wave} Cleared</h2><div class="rule"></div><div class="pills rp"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>Pot ${RUSH.pot} G</span></div><p class="small" style="text-align:center">Pick one and keep going, or take the pot and leave. Fall, and you only keep half.</p><div class="opts">${pick.map((b,i)=>`<button data-c="${i}"><span><b>${b[1]}</b><small>${b[2]()}</small></span></button>`).join("")}</div><div class="row"><button class="gold" data-c="out">Take ${RUSH.pot} G</button></div>`);
+   const pick=[...BOONS].sort(()=>Math.random()-.5).slice(0,3),c=await new Promise(res=>{const d=roomSheet(`<h2 class="engrave">Wave ${wave} Cleared</h2><div class="rule"></div><div class="pills rp"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>Pot ${RUSH.pot} G</span></div><p class="small" style="text-align:center">Pick one and keep going, or take the pot and leave. Fall, and you only keep half.</p><div class="opts">${pick.map((b,i)=>`<button data-c="${i}"><span><b>${b[1]}</b><small>${b[2]()}</small></span></button>`).join("")}</div><div class="row"><button class="gold" data-c="out">Take ${RUSH.pot} G</button></div>`);
     d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();res(b.dataset.c)}});
    if(c==="out")break;pick[+c][3]();sfx("ping",{vol:.3})}}
  finally{arena=null;const g=RUSH?Math.round(RUSH.pot*(lost?.5:1)):0;RUSH=null;P.gold+=g;P.items=was.items;P.hp=Math.min(was.hp,P.maxhp);P.mp=Math.min(was.mp,P.maxmp);const top=bestOfGame("rush",wave);refresh();music("title");
-  await message(lost?"Carried Out":"You Walk Out",`${wave} wave${wave===1?"":"s"} cleared.${top&&wave?" Your best yet!":""}\n+${g} G\n\nYour potions are back in your bag.`,"Continue",knightArt(lost?"down":"win"),lost?"":"wincard")}}
-// Goblin Toss: slide the knight under the coins, and out from under the bombs
-function goblinToss(){return new Promise(res=>{const d=document.createElement("div");d.className="bscreen t-night toss";
- d.innerHTML=`<div class="shtop"><div class="bplate frame sp"><b class="engrave">GOBLIN TOSS</b></div><div class="bplate frame sp gp"><i></i><b id="tc">0</b></div></div><div class="tfield" id="tf">${scenery("night")}<img id="tg" src="${S("goblin_throw")}" alt=""><img id="tk" src="${S("knight_walk_0")}" alt=""><div class="thint">Slide your finger to move</div></div><div class="row"><b id="th" class="thearts" aria-label="lives"></b><button id="tq">Stop</button></div>`;$("layer").append(d);
- const f=d.querySelector("#tf"),g=d.querySelector("#tg"),k=d.querySelector("#tk"),things=[];let W=0,H=0,kx=.5,gx=.5,tx=.3,t0=0,last=0,next=900,coins=0,lives=3,over=false,safe=0;
- const hud=()=>{d.querySelector("#tc").textContent=coins;d.querySelector("#th").textContent="♥".repeat(lives)+"♡".repeat(3-lives)};hud();
- const mv=e=>{const r=box(f);kx=Math.max(.06,Math.min(.94,(e.clientX/(window.ZS||1)-r.left)/r.width));d.querySelector(".thint")?.remove()};f.addEventListener("pointerdown",mv);f.addEventListener("pointermove",mv);
- const key=e=>{if(e.key==="ArrowLeft")kx=Math.max(.06,kx-.08);if(e.key==="ArrowRight")kx=Math.min(.94,kx+.08)};document.addEventListener("keydown",key);
- const end=async()=>{if(over)return;over=true;document.removeEventListener("keydown",key);const top=bestOfGame("toss",coins),pay=Math.round(coins*(1+P.lv*.15));P.gold+=pay;refresh();await wait(500);d.remove();music("title");await message(lives?"Time to Go":"Boom",`You caught ${coins} coin${coins===1?"":"s"}.${top&&coins?" Your best yet!":""}\n+${pay} G`,"Continue",knightArt(lives?"win":"down"));res()};
- d.querySelector("#tq").onclick=end;music("battle");
- const tick=now=>{if(over)return;if(!t0){t0=last=now}const dt=Math.min(50,now-last)/1000,t=(now-t0)/1000;last=now;W=f.clientWidth;H=f.clientHeight;const sp=1+t/22;
-  if(Math.abs(tx-gx)<.02)tx=.08+Math.random()*.84;gx+=Math.sign(tx-gx)*Math.min(Math.abs(tx-gx),dt*.42*sp);next-=dt*1000;
-  if(next<=0){next=Math.max(260,820/sp)*(.8+Math.random()*.4);const r=Math.random(),q=r<Math.min(.55,.28+t*.006)?"bomb":r>.975&&lives<3?"heart":"coin",e=document.createElement("i");e.className="tt "+q;if(q==="heart")e.textContent="♥";f.append(e);things.push({e,q,x:gx,y:.17,v:.34*sp*(.85+Math.random()*.3),dx:(Math.random()-.5)*.16});if(!RM)g.animate([{rotate:"0deg"},{rotate:"-12deg"},{rotate:"0deg"}],160)}
-  for(let i=things.length-1;i>=0;i--){const o=things[i];o.y+=o.v*dt;o.x=Math.max(.04,Math.min(.96,o.x+o.dx*dt));o.e.style.transform=`translate(${(o.x*W-14).toFixed(1)}px,${(o.y*H-14).toFixed(1)}px)`;
-   if(o.y>.8&&o.y<.95&&Math.abs(o.x-kx)*W<34){if(o.q==="bomb"){if(now<safe)continue;lives--;safe=now+900;sfx("boom",{vol:.4});k.classList.add("hurt");setTimeout(()=>k.classList.remove("hurt"),800)}else if(o.q==="heart"){lives++;sfx("heal",{vol:.5})}else{coins++;sfx("coin",{vol:.4})}hud();o.e.remove();things.splice(i,1);if(!lives){end();return}}
-   else if(o.y>1.02){o.e.remove();things.splice(i,1)}}
-  g.style.left=gx*100+"%";k.style.left=kx*100+"%";if(t>=60){end();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+  await message(lost?"Carried Out":"You Walk Out",`${wave} wave${wave===1?"":"s"} cleared.${top&&wave?" Your best yet!":""}\n+${g} G\n\nYour potions are back in your bag.`,"Continue",knightArt(lost?"down":"win"),lost?"":"wincard");out()}}
+// Claws & Crowns: five cards each, one a round. The bigger number wins, unless the small print says otherwise. Whoever wins plays first next, face up.
+// [number, picture, small print, a boss?, when it joins the deck]. Beat a boss, and its card (and its road's) starts turning up
+const CARDS={Slime:[1,()=>S("slime_idle"),"Beats any boss."],Goblin:[2,()=>S("goblin_idle"),"If it loses, it blows up. Nobody scores."],"Wild Dog":[3,()=>S("dog_idle"),"+3 if you lost the last round."],Thief:[4,()=>S("thief_idle"),"Win, and steal a point too."],
+ "Lost Knight":[5,()=>S("knight_walk_0"),"Wins ties."],"Iron Hound":[7,()=>S("hound_sheet_0"),""],Werewolf:[6,()=>S("werewolf_0"),"+1 for every round gone by.",1,()=>P.wins],
+ "Ember Bat":[4,()=>VOL("bat"),"Takes 2 off the other card.",0,()=>P.wins],"Fire Imp":[6,()=>VOL("imp"),"",0,()=>P.wins],"Magma Slime":[4,()=>VOL("magma_slime"),"+3 if it's played first.",0,()=>P.wins],"Lava Hound":[8,()=>VOL("lava_hound"),"",0,()=>P.wins],
+ Dragon:[10,()=>VOL("dragon_idle"),"Asleep in round one.",1,()=>P.dwins],"Gloam Stalker":[4,()=>CAS("shade"),"+4 against a boss.",0,()=>P.dwins],Dreadguard:[7,()=>CAS("bulwark"),"",0,()=>P.dwins],
+ "Black Knight":[9,()=>CAS("helm"),"A bigger card only ties him.",1,()=>P.kwins],Jester:[0,()=>CAS("jester_idle"),"Any number, 1 to 12.",1,()=>P.jwins]};
+// who wins when a meets b? g: {round, first (0 or 1), lost:[a lost last, b lost last]}. A card is {n, r (the Jester's roll)}
+function cardClash(a,b,g){const boss=c=>!!CARDS[c.n][3],val=(c,o,i)=>{let v=CARDS[c.n][0];if(c.n==="Werewolf")v+=g.round-1;if(c.n==="Wild Dog"&&g.lost[i])v+=3;if(c.n==="Magma Slime"&&g.first===i)v+=3;if(c.n==="Gloam Stalker"&&boss(o))v+=4;if(c.n==="Dragon"&&g.round===1)v=0;if(c.n==="Jester")v=c.r;if(o.n==="Ember Bat")v=Math.max(0,v-2);return v};
+ const v=[val(a,b,0),val(b,a,1)],c=[a,b];let w=v[0]>v[1]?0:v[1]>v[0]?1:-1,t="";
+ const sl=c.findIndex((x,i)=>x.n==="Slime"&&boss(c[1-i]));
+ if(sl>=0){w=sl;t=`The ${c[1-sl].n} slips on the Slime!`}
+ else if(w<0){const k=c.findIndex(x=>x.n==="Lost Knight");if(k>=0&&c[1-k].n!=="Lost Knight"){w=k;t="A tie, and the Lost Knight wins those."}}
+ else if(c[1-w].n==="Black Knight"){w=-1;t="The Black Knight will not fall. It's a tie."}
+ if(w>=0&&c[1-w].n==="Goblin"){w=-1;t="The Goblin goes up in smoke. Nobody scores."}
+ return {w,v,t,steal:w>=0&&c[w].n==="Thief"}}
+function cardDeck(){const d=[];for(const n in CARDS){const c=CARDS[n];if(c[4]&&!c[4]())continue;d.push(n);if(!c[3])d.push(n)}return d.map(n=>({n,r:n==="Jester"?rint(1,12):0,k:Math.random()})).sort((a,b)=>a.k-b.k)}
+// his choice: what each card is likely to do, and keep the big ones for later when a small one will do. seen: your card, if you went first
+function cardPick(hand,seen,g){const pool=seen?[seen]:Object.keys(CARDS).filter(n=>!CARDS[n][4]||CARDS[n][4]()).map(n=>({n,r:6}));
+ let best=0,top=-99;hand.forEach((c,i)=>{const s=pool.reduce((a,o)=>{const x=cardClash(c,o,g);return a+(x.w===0?1+(x.steal?.5:0):x.w===1?-1:0)},0)/pool.length-.05*(c.n==="Jester"?7:CARDS[c.n][0])*(g.round<5)+Math.random()*.12;if(s>top){top=s;best=i}});return best}
+async function cardGame(){let run=0;while(true){
+ const bet=await new Promise(res=>{const d=roomSheet(`<h2 class="engrave">Claws & Crowns</h2><div class="rule"></div><p>Five cards each, one a round. The big number wins, but read the small print.\nWhoever wins a round plays first in the next one, face up.</p><p class="small" style="text-align:center">Beat a boss on the road, and its card joins the deck. Win, and he doubles your gold.</p><div class="row">${[10,25,50].map(n=>`<button class="gold" data-c="${n}" ${P.gold<n?"disabled":""}>${n} G</button>`).join("")}<button data-c="0">Leave</button></div>`);
+  d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(+b.dataset.c)}});if(!bet)return;P.gold-=bet;refresh();
+ const deck=cardDeck(),mine=deck.splice(0,5),his=deck.splice(0,5),pts=[0,0],g={round:1,first:1,lost:[false,false]};   // side 0 is you, side 1 is him
+ const d=document.createElement("div");d.className="bscreen t-night cards";d.innerHTML=`${roomArt("games")}<div class="shtop"><div class="bplate frame sp"><b class="engrave" id="cgr"></b></div><div class="bplate frame sp gp"><i></i><b>${bet} G</b></div></div><div class="cgopp"></div><div class="cgmid"></div><div class="bpanel frame cginfo" id="cgi" aria-live="polite"></div><div class="cghand"></div><div class="row" id="cgb"></div>`;$("layer").append(d);music("shop");
+ const q=x=>d.querySelector(x),num=(c,v)=>v!==undefined?v:c.n==="Jester"?"?":CARDS[c.n][0],card=(c,big,v,x="")=>{const z=CARDS[c.n];return `class="mc${z[3]?" crown":""}${big?" big":""}${x}" aria-label="${esc(c.n)}, ${num(c,v)}. ${esc(z[2])}"><b class="n">${num(c,v)}</b><img src="${z[1]()}" alt="">${big?`<b class="t">${esc(c.n)}</b><small>${esc(z[2])}</small>`:""}`};
+ const say=(t,html)=>q("#cgi")[html?"innerHTML":"textContent"]=t;
+ const top=()=>{q("#cgr").textContent=`ROUND ${Math.min(5,g.round)}/5`;q(".cgopp").innerHTML=`<img class="who" src="${S("salesman_portrait_0")}" alt="">${his.map(()=>'<i class="mc back"></i>').join("")}<div class="cgw">Merchant <i>${pts[1]}</i><br>You <i>${pts[0]}</i></div>`};
+ const mid=(a,b,r)=>q(".cgmid").innerHTML=[[b,1,"His card"],[a,0,"Your card"]].map(([c,i,t])=>c?`<div ${card(c,1,r?r.v[i]:undefined,r?r.w===i?" won":r.w>=0?" lost":"":"")}</div>`:`<div class="cgslot">${t}</div>`).join("");
+ const hand=on=>q(".cghand").innerHTML=mine.map((c,i)=>`<button data-i="${i}" ${on?"":"disabled "}${card(c)}</button>`).join("");
+ const choose=()=>new Promise(res=>{let sel=-1;hand(true);q("#cgb").innerHTML='<button class="gold" id="cgp" disabled>Pick a card</button>';
+  const pick=i=>{if(i===sel)return go();sel=i;sfx("ping",{vol:.15});q(".cghand").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",j===i));const z=CARDS[mine[i].n];say(`<b>${esc(mine[i].n)} · ${num(mine[i])}${z[3]?" · Boss":""}</b><br>${esc(z[2]||"No small print. Just a big number.")}`,1);const b=q("#cgp");b.disabled=false;b.textContent=`Play the ${mine[i].n}`};
+  const go=()=>{q(".cghand").onclick=null;q("#cgb").innerHTML="";const c=mine.splice(sel,1)[0];hand(false);res(c)};
+  q(".cghand").onclick=e=>{const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i)};q("#cgp").onclick=go});
+ const flip=x=>({round:x.round,first:1-x.first,lost:[x.lost[1],x.lost[0]]});
+ while(g.round<=5){let a=null,b=null;top();mid();hand(false);
+  if(g.first===1){say(g.round===1?"He goes first.":"He won that one, so he goes first.");await wait(700);b=his.splice(cardPick(his,null,flip(g)),1)[0];sfx("clack",{vol:.3});top();mid(null,b);say("Your answer?");a=await choose()}
+  else{say(g.round===1?"You go first.":"You won that one, so you go first.");a=await choose();mid(a,null);sfx("clack",{vol:.3});say("He looks at his cards…");await wait(900);b=his.splice(cardPick(his,a,flip(g)),1)[0]}
+  sfx("clack",{vol:.3});top();mid(a,b);await wait(650);
+  const r=cardClash(a,b,g);mid(a,b,r);if(r.w>=0){pts[r.w]++;if(r.steal&&pts[1-r.w]>0){pts[1-r.w]--;pts[r.w]++;r.t="The Thief slips away with an extra point!"}g.first=r.w}g.lost=[r.w===1,r.w===0];sfx(r.w===0?"coin":r.w===1?"thud":"ping",{vol:.35});
+  top();say(`${r.t?r.t+" ":""}${r.w===0?"Your round.":r.w===1?"His round.":r.t?"":"A tie. Nobody scores."}`);g.round++;
+  await new Promise(res=>{q("#cgb").innerHTML=`<button class="gold" id="cgn">${g.round>5?"Finish":"Next round"}</button>`;q("#cgn").onclick=res})}
+ const w=pts[0]>pts[1]?1:pts[0]<pts[1]?-1:0;if(w>0){P.gold+=bet*2;run++;sfx("fanfare",{vol:.5})}else{if(!w)P.gold+=bet;else{run=0;sfx("lose",{vol:.4})}}const best=w>0&&bestOfGame("cards",run);refresh();d.remove();music("title");
+ await message(w>0?"You Win":w<0?"He Wins":"A Draw",`${pts[0]} to ${pts[1]}.${best&&run>1?` ${run} in a row, your best yet!`:""}\n${w>0?`+${bet} G`:w<0?`"Pleasure doing business."\n−${bet} G`:"You take your gold back."}`,"Continue",knightArt(w<0?"down":"win"),w>0?"wincard":"")}}
 // Three Cups: put gold down, follow the coin. Every right guess is worth more and moves faster
 async function threeCups(){const bet=await new Promise(res=>{const d=sheet(`<h2 class="engrave">Three Cups</h2><div class="rule"></div><div class="stage warm" style="height:150px"><img alt="Salesman" src="${S("salesman_walk_0")}"></div><p>"One coin, three cups. Tell me where it went.\nEvery time you're right, it's worth more. Miss, and it's mine."</p><div class="row">${[10,25,50].map(n=>`<button class="gold" data-c="${n}" ${P.gold<n?"disabled":""}>${n} G</button>`).join("")}<button data-c="0">Leave</button></div>`);
   d.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.remove();res(+b.dataset.c)}});if(!bet)return;P.gold-=bet;refresh();
- const d=document.createElement("div");d.className="bscreen t-night cups";d.innerHTML=`<div class="bsky">${stars()}</div><div class="shtop"><div class="bplate frame sp"><b class="engrave">THREE CUPS</b></div><div class="bplate frame sp gp"><i></i><b id="cw">${bet}</b></div></div><div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt=""></div><p class="vsay" id="cs">Watch closely…</p><div class="ctab" id="ct"><i class="ccoin"></i>${[0,1,2].map(i=>`<button class="cup" data-i="${i}" aria-label="Cup"><i></i></button>`).join("")}</div><div class="row" id="cr"></div>`;$("layer").append(d);
+ const d=document.createElement("div");d.className="bscreen t-night cups";d.innerHTML=`${roomArt("games")}<div class="shtop"><div class="bplate frame sp"><b class="engrave">THREE CUPS</b></div><div class="bplate frame sp gp"><i></i><b id="cw">${bet}</b></div></div><div class="stall"></div><p class="vsay" id="cs">Watch closely…</p><div class="ctab" id="ct"><i class="ccoin"></i>${[0,1,2].map(i=>`<button class="cup" data-i="${i}" aria-label="Cup"><i></i></button>`).join("")}</div><div class="row" id="cr"></div>`;$("layer").append(d);
  const cups=[...d.querySelectorAll(".cup")],coin=d.querySelector(".ccoin"),say=t=>d.querySelector("#cs").textContent=t,at=[0,1,2],X0=i=>16.7+33.3*i,put=(c,ms)=>{cups[c].style.transitionDuration=ms+"ms";cups[c].style.left=X0(at[c])+"%"};cups.forEach((_,i)=>put(i,0));
  let n=0,win=bet,out=false;
  while(!out){const c=rint(0,2),ms=Math.max(130,520*Math.pow(.84,n)),sw=4+n*2;coin.style.left=X0(at[c])+"%";coin.style.opacity=1;cups[c].classList.add("up");await wait(900);cups[c].classList.remove("up");await wait(320);coin.style.opacity=0;
@@ -2532,26 +2572,25 @@ async function oddPrize(){const w=P.lastWin;P.lastWin=null;if(!w)return;const pl
  if(pl==="castle"&&w.ph>=4)await give("Black Sword","The helmet was hollow. There was nothing left of him but this.\nIt changes shape when you pick it up.")}
 let leaveVillage=null;
 function village(){return new Promise(res=>{leaveVillage=res;P.place="village";refresh();music("title");
+ (async()=>{for(const k in ROOMS)await new Promise(ok=>{const im=new Image();keep.push(im);im.onload=im.onerror=ok;im.src=RM_(k)})})();   // so the rooms are ready when you walk in
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
- let draw=say=>{d.innerHTML=`<div class="bsky">${stars()}</div>
-  <div class="shtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
-  <div class="vit"><div class="bar" id="vhp"></div><div class="bar" id="vmp"></div></div>
-  <p class="vsay">${esc(say||"Tap a building to go in.")}</p>
-  ${villageMap()}
+ let draw=say=>{d.innerHTML=`  ${villageMap()}<div class="vtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="vit"><div class="bar" id="vhp"></div><div class="bar" id="vmp"></div></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
+  ${say?`<p class="vsay">${esc(say)}</p>`:""}<div class="vgap"></div>
   <div class="row vrow"><button data-v="me" class="${P.pts?"pts":""}"><b class="engrave">KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} pt${P.pts>1?"s":""}`:""}</small></button><button data-v="bag"><b class="engrave">BAG</b><small>Gear & items</small></button><button data-v="menu"><b class="engrave">MENU</b><small>Options</small></button></div>`;
   // the game is "over": Onward looks dead. It isn't
   if(P.kwins)d.querySelectorAll('[data-v="on"]').forEach(b=>{b.classList.add("spent");const sm=b.querySelector("small");if(sm)sm.textContent="The end"});
   bar(d.querySelector("#vhp"),P.hp,P.maxhp,"HP","var(--hp)");bar(d.querySelector("#vmp"),P.mp,P.maxmp,"MP","var(--mp)")};
  d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;try{const v=b.dataset.v;
-  if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");if(v!=="rest")await wait(RM?0:180)}}
-  if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title"});draw()}
+  if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");await wait(RM?0:180)}}
+  if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id});draw()}
   else if(v==="me"){await character();draw()}
   else if(v==="bag"){await inventory();draw()}
   else if(v==="church"){await church();draw()}
   else if(v==="witch"){await witch();draw()}
   else if(v==="games"){await games();draw()}
   else if(v==="menu"){menu();}
-  else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");if(knows("Campfire Song"))P.rested=1;refresh();draw(P.rested?"You rest at the inn, and the whole room learns your song. You feel ready for anything.":"You rest at the inn. Your wounds close and your mind clears.");d.querySelector('.vb[data-v="rest"]')?.classList.add("hot");setTimeout(()=>d.querySelector(".vb.hot")?.classList.remove("hot"),250)}
+  else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");if(knows("Campfire Song"))P.rested=1;refresh();const out=enterRoom("rest",1);
+   await new Promise(ok=>{const q=roomSheet(`<h2 class="engrave">The Inn</h2><div class="rule"></div><p>${P.rested?"You rest by the fire, and the whole room learns your song.\nYou feel ready for anything.":"You rest by the fire.\nYour wounds close and your mind clears."}</p><div class="row"><button class="gold" id="up">Head out</button></div>`);q.querySelector("#up").onclick=()=>{q.remove();ok()}});out();draw()}
   else if(v==="on"&&P.kwins){if(await ask("The Road On","Past the castle there is only fog.\nYou beat the game. There is nothing out there.","Set out","Stay")){await jesterCall();d.remove();return res()}draw()}
   else if(v==="on"){const nx=P.dwins?"castle":"volcano";if(await ask("The Road On",P.dwins?"Past the mountain, black towers stand against the sky.\nThe road was built for someone who never came home.":"Past the village, the path climbs toward a smoking volcano.\nSomething huge sleeps up there.","Set out","Stay")){
    await goPath(nx);d.classList.add("out");await wait(300);d.remove();return res()}draw()}
@@ -2559,7 +2598,7 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
    await goPath(L.place);d.classList.add("out");await wait(300);d.remove();return res()}}
  }finally{delete d.dataset.busy;d.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot"))}};
  const fit=()=>{const w=d.querySelector(".vmapw"),m=d.querySelector(".vmap");if(!w||!m)return;const W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;
-  let mw=W,mh=H;if(W/H>.92)mw=H*.92;else if(W/H<.5)mh=W/.5;m.style.width=mw+"px";m.style.height=mh+"px";m.style.setProperty("--k",Math.min(1,mh*.71/mw).toFixed(3))};
+  const mh=Math.min(H,W/.52),mw=mh*.5625;m.style.width=mw+"px";m.style.height=mh+"px";m.classList.toggle("nt",mh<H-2);m.classList.toggle("ns",mw<W-2)};
  const ro=new ResizeObserver(fit);const watch=()=>{const w=d.querySelector(".vmapw");if(w){ro.disconnect();ro.observe(w);fit()}};
  const draw0=draw;draw=(...a)=>{draw0(...a);watch()};new MutationObserver(()=>{if(!d.isConnected)ro.disconnect()}).observe($("layer"),{childList:true});
  draw()})}
@@ -2615,7 +2654,7 @@ $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;to
 // loading screen: every picture (and the fonts) is in before the intro starts, so nothing pops in
 const ASSETS=[...new Set([...Object.values(MONSTERS).filter(m=>!m.lvl),BOSS].flatMap(m=>[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat()).filter(Boolean)
  .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("salesman_walk_"+i)]),S("werewolf_map_0"),S("salesman_portrait_0"),
-  ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M)))];
+  ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M),RM_("map")))];
 const keep=[];  // hold on to the loaded images so the browser keeps them decoded
 function preload(){const n=ASSETS.length+1;let k=0;
  const tick=()=>{const p=Math.round(++k/n*100)+"%";$("lfill").style.width=p;$("lpct").textContent=p};
