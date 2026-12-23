@@ -789,6 +789,9 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 .fz-ok{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));width:min(300px,calc(100% - 40px));margin-left:calc(min(300px,100% - 40px)/-2);min-height:52px}
 .fz.t3 .fz-name{font-size:33px;color:#fff3cf}.fz.t3 .fz-name.long{font-size:25px}
 @media(prefers-reduced-motion:reduce){.fz,.fz *{animation:none!important;transition:none!important}}
+/* choose how he looks */
+.chr .lvl .por{cursor:pointer}.por u{position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:#2a1a10e6;border:1px solid #d8ac6a;color:#ffe2a4;font:700 12px/18px sans-serif;text-align:center;text-decoration:none}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.looks button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;min-height:0;overflow:hidden}.looks i{display:block;width:100%;height:112px;position:relative;overflow:hidden;border-radius:6px;background:radial-gradient(circle at 50% 40%,#6a6f80,#23222c)}.looks img{position:absolute;height:300px;left:50%;top:-6px;margin-left:-124px;max-width:none}.looks button:not(.on) img{filter:brightness(.62) saturate(.7)}.looks .on{outline:2px solid #e0a04c;outline-offset:-2px}html.short .looks i{height:88px}
 </style>
 <script>
 // the game is laid out for a 390×735 phone screen and scaled to fit whatever screen it's on
@@ -1637,7 +1640,7 @@ let P,dist,turns;
 // elites) and by how things stood when you chose it: well, hurt (under HP_HURT), or answering a heavy blow
 const HP_HURT=.4,newHabits=()=>({small:{well:{},hurt:{},heavy:{}},big:{well:{},hurt:{},heavy:{}}});
 const habit=(foe,mood,move)=>{const h=P.habits[foe][mood];h[move]=(h[move]||0)+1};
-function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,lv:1,pts:0,st:{str:1,int:1,dex:1,con:1,def:1},
+function newPlayer(){P={look:"plain",maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,lv:1,pts:0,st:{str:1,int:1,dex:1,con:1,def:1},
  weapons:["Rusty Dagger"],gear:[],wear:{armor:null,shield:null,acc1:null,acc2:null},items:{Potion:1,Ether:0},eq:"Rusty Dagger",
  skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{},made:{},found:[],used:[],chosen:0,elost:{},kpity:0};unmake()}
 // what your stats and gear add up to. Points above the starting 1 are what count.
@@ -1769,7 +1772,7 @@ function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||
  const base=P;for(const[n,[a,b,h]]of Object.entries(z.P.brews||{}))if(POTIONS[a]&&POTIONS[b]&&!POTIONS[n])POTIONS[n]=mixOf(a,b,h);
  unmake();for(const[n,[t,a,b]]of Object.entries(z.P.made||{}))if(TBL(t)[a]&&(t==='e'?RUNES[b]:TBL(t)[b]))putIn(n,t,made(t,a,b));
  P={...base,...z.P,st:{...base.st,...z.P.st},wear:{...base.wear,...z.P.wear},items:{...base.items,...z.P.items}};
- if(z.P.chosen===undefined)P.chosen=1;
+ if(z.P.chosen===undefined)P.chosen=1;if(!z.P.look)P.look=P.wins?"plume":"plain";
  P.weapons=P.weapons.filter(n=>WEAPONS[n]&&n!=="Bare Hands");for(const n in P.items)if(!POTIONS[n])delete P.items[n];P.gear=P.gear.filter(n=>GEAR[n]);P.skills=P.skills.filter(n=>SKILLS[n]);P.slots=P.slots.map(n=>SKILLS[n]?n:null);
  if(!WEAPONS[P.eq])P.eq="Rusty Dagger";for(const k in P.wear)if(P.wear[k]&&!GEAR[P.wear[k]])P.wear[k]=null;
  dist=z.dist|0;turns=z.turns|0;
@@ -2140,8 +2143,11 @@ const slot=(n,k,c="")=>`<i class="sl ${c}"${n?` data-tier="${tierOf(n,k)}"`:""}>
 let uiRoom="";
 // which frame a menu gets: the room you're in, else the road you're on, else the plain one
 const uiTheme=t=>UIOPEN[t]?t:UIOPEN[uiRoom]?uiRoom:arena&&UIOPEN[arena]?arena:P.place!=="village"&&UIOPEN[P.place]?P.place:"gen";
-// he sets out in plain steel. The plume, the fur and the glowing flask come after the Werewolf
-const kFrame=i=>S((P.wins?"knight_walk_":"knight_start_")+i),kPic=()=>`ui/knight_${P.wins?"plume":"plain"}.webp`;const preUi=k=>{for(const p of ["f_","p_"]){const i=new Image();i.src="ui/"+p+k+".webp";keepUi.push(i)}},keepUi=[];
+// the knight on the path and in the menus wears the look you picked
+const kFrame=i=>S((P.look==="plume"?"knight_walk_":"knight_start_")+i),kPic=(l=P.look)=>`ui/knight_${l==="plume"?"plume":"plain"}.webp`;
+// two looks for the same knight. Only looks: they change nothing else, and you can swap whenever you like
+const LOOKS=[["plain","Plain Steel"],["plume","Plumed"]],lookPick=()=>`<div class="looks" role="group" aria-label="Your look">${LOOKS.map(([k,t])=>{const on=k===(P.look||"plain");return `<button data-look="${k}" class="${on?"on":""}" aria-pressed="${on}"><i><img src="${kPic(k)}" alt=""></i><b>${t}</b></button>`}).join("")}</div>`;
+const wearLook=(k,d)=>{if(P.look===k)return;P.look=k;sfx("clack",{vol:.25});drawTrack(phase());save();setTimeout(()=>{const e=d.querySelector(`[data-look="${k}"] img`);if(e)uiAnim(e,[{transform:"scale(.9) translateY(8px)",filter:"brightness(2)"},{transform:"scale(1.05)",filter:"brightness(1.2)",offset:.6},{transform:"none",filter:"none"}],{duration:300,easing:"ease-out"})})};const preUi=k=>{for(const p of ["f_","p_"]){const i=new Image();i.src="ui/"+p+k+".webp";keepUi.push(i)}},keepUi=[];
 const uiSpring="cubic-bezier(.25,1.55,.45,1)",uiOut="cubic-bezier(.16,.84,.3,1)";
 const uiAnim=(e,k,o)=>{try{return e.animate(k,{fill:"backwards",...o})}catch(x){return null}};
 // little things thrown off the frame: sparks, petals, leaves, stars
@@ -2464,15 +2470,18 @@ function character(){return new Promise(res=>{const d=sheet("");d.firstChild.cla
  const eff={str:()=>`Weapon hits ${wDmg()}`,int:()=>`Spells +${spellBonus()} · Max MP ${P.maxmp}`,dex:()=>`Dodge ${dodgeCh()<0?"−":"+"}${Math.abs(dodgeCh())}% · Crit ${critCh()}%`,con:()=>`Max HP ${P.maxhp}`,def:()=>`Blows −${armorDef()} · Guard ${guardPct()}%`};
  const draw=()=>{const need=XP_NEED(P.lv);
   d.firstChild.innerHTML=`<h2 class="engrave">Your Knight</h2><div class="rule"></div>
-  <div class="lvl"><i class="por"><img src="${kPic()}" alt=""></i><b>Level ${P.lv}</b><div class="bar xpb"><i style="width:${Math.round(P.xp/need*100)}%"></i><span>XP ${P.xp}/${need}</span></div></div>
+  <div class="lvl"><i class="por" aria-hidden="true"><img src="${kPic()}" alt=""><u>⇄</u></i><b>Level ${P.lv}</b><div class="bar xpb"><i style="width:${Math.round(P.xp/need*100)}%"></i><span>XP ${P.xp}/${need}</span></div></div>
   <p class="ptsl">${P.pts?`<b>${P.pts}</b> point${P.pts>1?"s":""} to spend`:"No points to spend. Level up to earn more."}</p>
   <div class="stl">${STATS.map(([k,l])=>`<div class="item"><div><b>${l} <em class="cnt">${P.st[k]}</em></b><span class="small">${eff[k]()}</span></div><button data-m="${k}" aria-label="${l} down" ${P.st[k]>was[k]?"":"disabled"}>−</button><button class="gold" data-p="${k}" aria-label="${l} up" ${P.pts?"":"disabled"}>+</button></div>`).join("")}</div>
   <h3 class="sec">SKILL SLOTS</h3>${P.slots.map((n,i)=>`<div class="item${n?" eq":" none"}">${slot(n,"s")}<div><b>${n?esc(n):"Empty slot"}</b><span class="small">${n?`${bestWith(n)} ${esc(SKILLS[n].desc)}`:"Equip a skill below."}</span></div>${n&&inVil?`<button data-x="${i}">Remove</button>`:""}</div>`).join("")}
   ${P.skills.some(n=>!P.slots.includes(n))?`<h3 class="sec">KNOWN SKILLS</h3>`+P.skills.filter(n=>!P.slots.includes(n)).map(n=>`<div class="item">${slot(n,"s")}<div><b>${esc(n)}</b><span class="small">${bestWith(n)} ${esc(SKILLS[n].desc)}</span></div>${SKILLS[n].path?'<span class="pill">On</span>':inVil?`<button data-k="${esc(n)}" ${P.slots.includes(null)?"":"disabled"}>Equip</button>`:""}</div>`).join(""):""}
   ${inVil?"":`<p class="small" style="text-align:center">Skills are swapped in the Village.</p>`}
+  <h3 class="sec">YOUR LOOK</h3>${lookPick()}
   <div class="row" style="margin-top:14px"><button id="close" class="gold">Done</button></div>`;
   d.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(!P.pts)return;if(inVil){keepShare(()=>{P.pts--;P.st[k]++});sfx("ping",{vol:.3});draw();return refresh()}P.pts--;P.st[k]++;const h=P.maxhp,m=P.maxmp;recalc();P.hp+=P.maxhp-h;P.mp+=P.maxmp-m;sfx("ping",{vol:.3});draw();refresh()});
   d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const k=x.dataset.m;if(P.st[k]<=was[k])return;if(inVil){keepShare(()=>{P.pts++;P.st[k]--});draw();return refresh()}P.pts++;P.st[k]--;const h=P.maxhp,m=P.maxmp,hp=P.hp,mp=P.mp;recalc();P.hp=Math.max(1,hp-(h-P.maxhp));P.mp=Math.max(0,mp-(m-P.maxmp));draw();refresh()});
+  d.querySelector(".por").onclick=()=>{wearLook(P.look==="plume"?"plain":"plume",d);draw()};
+  d.querySelectorAll("[data-look]").forEach(x=>x.onclick=()=>{wearLook(x.dataset.look,d);draw()});
   d.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{P.slots[+x.dataset.x]=null;draw();refresh()});
   d.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=x.dataset.k;sfx("ping",{vol:.25})}draw();refresh()});
   d.querySelector("#close").onclick=()=>{d.remove();res()}};draw()})}
@@ -4481,10 +4490,11 @@ const NONE="Nothing",START={w:["Iron Sword","Hunting Knife","Apprentice's Wand",
 function firstPick(){return new Promise(res=>{let w=null,k=null;const d=sheet("");d.firstChild.classList.add("invc","first");
  const st=(...l)=>`<span class="bubs">${l.filter(x=>STATN[x]).map(x=>`<span class="bub">${STATN[x]}</span>`).join("")||'<span class="bub">ANY</span>'}</span>`,b=(a,n,on,t,x)=>`<button data-${a}="${esc(n)}" class="${on?"on":""}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(t)}</small>${x}</button>`;
  const draw=()=>{const top=d.firstChild.scrollTop;d.firstChild.innerHTML=`<h2 class="engrave">What Will You Take?</h2><div class="rule"></div>
+  <h3 class="sec">YOUR LOOK</h3>${lookPick()}
   <h3 class="sec">ONE WEAPON</h3><div class="wfl">${START.w.map(n=>n===NONE?b("w",n,n===w,"Just your Rusty Dagger.",""):b("w",n,n===w,WEAPONS[n].desc,st(...Object.keys(WEAPONS[n].sc)))).join("")}</div>
   <h3 class="sec">ONE SKILL</h3><div class="wfl">${START.s.map(n=>n===NONE?b("s",n,n===k,"You'll learn as you go.",""):b("s",n,n===k,SKILLS[n].desc,st(SKILLS[n].st,SKILLS[n].st2))).join("")}</div>
   <div class="row"><button class="gold" id="go1" ${w&&k?"":"disabled"}>${w&&k?"Set out":!w&&!k?"Pick one of each":w?"Now pick a skill":"Now pick a weapon"}</button></div>`;d.firstChild.scrollTop=top};
- d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;if(q.dataset.w)w=q.dataset.w;if(q.dataset.s)k=q.dataset.s;
+ d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;if(q.dataset.look){wearLook(q.dataset.look,d);return draw()}if(q.dataset.w)w=q.dataset.w;if(q.dataset.s)k=q.dataset.s;
   if(q.id==="go1"){const none=w===NONE;P.weapons=[...(none?[]:[w]),"Rusty Dagger"];P.eq=none?"Rusty Dagger":w;P.skills=k===NONE?[]:[k];P.slots=[P.skills[0]||null,null,null,null];P.chosen=1;recalc();refresh();sfx("riser",{vol:.3});d.remove();return res()}
   sfx(q.dataset.w?"clack":"ping",{vol:.25});draw()};draw()})}
 function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
