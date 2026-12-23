@@ -62,7 +62,7 @@ function makeFX(card,stage,wrap,spr,name,src){
   // ---- it attacks you
   async windup(kind,imgs,o={}){kind=HIT[kind]?kind:HIT[th.sig]?th.sig:"slash";imgs=[].concat(imgs||[]);const quick=!o.heavy&&performance.now()-lastFoe<1100,n=moveOf(name,kind,o.as,o.heavy,boss);
    start(ACTS[n]?n:"f_lunge",{kind,heavy:!!o.heavy,big:!!o.big,gate:true,quick,flip:Math.random()<.35,pal:o.violet&&!/ice|splash|arrow/.test(kind)?PAL.violet:palOf(HIT[kind].pal),strike:imgs.at(-1),ready:imgs.length>1?imgs[0]:null},true);
-   sfx("growl",{vol:.35});if(kind==="bolt"||kind==="dark"||kind==="fire")sfx("riser",{vol:.3,at:Math.max(0,(S.h-S.t)/1000-.5)});await until(()=>!S.act||S.t>=S.h-200)},
+   sfx("growl",{vol:.35});if(n==="f_breath")for(const[a,v]of[["whoosh",.6],["rumble",.5]])sfx(a,{vol:v,at:Math.max(0,(S.h-S.t-290)/1000)});if(kind==="bolt"||kind==="dark"||kind==="fire")sfx("riser",{vol:.3,at:Math.max(0,(S.h-S.t)/1000-.5)});await until(()=>!S.act||S.t>=S.h-200)},
   async lunge(){sfx("whoosh");await until(()=>!S.act||S.t>=S.h-2)},
   async contact(dmg,big){if(live()){S.miss=false;S.gate=false}lastFoe=performance.now();
    for(const[n,v,at=0]of{slash:[["slash",.6],["thud",.6,.02]],stab:[["slash",.6],["thud",.6,.02]],fangs:[["snap",.8],["crunch",.6,.04]],claws:[["slash",.45],["slash",.45,.06],["rip",.4,.05],["thud",.6,.08]],smash:[["thud",.8],["boom",.3]],arrow:[["snap",.5],["thud",.6,.05]],splash:[["thud",.5],["crunch",.3,.05]],magma:[["thud",.5],["whoosh",.4]],fire:[["whoosh",.6],["rumble",.4]],boom:[["boom",.6]],ice:[["glass",.6]],bolt:[["thunder",.6]],dark:[["riser",.3],["thud",.7]]}[S.kind]||[["thud",.6]])sfx(n,{vol:v,at});

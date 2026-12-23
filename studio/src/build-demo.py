@@ -31,7 +31,7 @@ cast("hound","forest",230,dict(idle=sp("hound_sheet_0"),a=sp("hound_sheet_1"),b=
 cast("wolf","forest",262,dict(idle=sp("werewolf_0"),howl=sp("werewolf_1"),slash=sp("werewolf_2")),dict(idle="idle",howl="howl"))
 for k,f,h in(("imp","imp",205),("bat","bat",190),("magma","magma_slime",190),("lava","lava_hound",235)):cast(k,"volcano",h,dict(idle=vo(f)),dict(idle="idle"))
 cast("cultist","volcano",225,dict(idle=vo("cultist_0"),a=vo("cultist_1"),b=vo("cultist_2")),dict(idle="idle",ready="a"))
-cast("dragon","volcano",285,dict(idle=vo("dragon_idle"),roar=vo("dragon_roar"),breath=vo("dragon_breath")),dict(idle="idle"))
+cast("dragon","volcano",285,dict(idle=vo("dragon_idle"),roar=vo("dragon_roar"),breath=vo("dragon_breath")),dict(idle="idle",howl="roar"))
 for k,f,h in(("squire","soldier",220),("archer","archer",220),("stalker","shade",220),("wraith","wraith",225),("dread","bulwark",245),("sentinel","twinshield",230),("warden","elite",262)):cast(k,"castle",h,dict(idle=ca(f)),dict(idle="idle"))
 B="black_knight_"
 cast("knight","castle",262,dict(idle=ca(B+"helmet"),slash=ca(B+"slash"),staff=ca(B+"staff"),bow=ca(B+"bow"),over=ca(B+"overdrive")),dict(idle="idle"),314)
