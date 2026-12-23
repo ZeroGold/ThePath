@@ -651,7 +651,7 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 .sheet .brewed button.gold{border-image-width:11px 18px;padding:4px 16px;font-size:15px;letter-spacing:0;white-space:nowrap;flex:none}
 .shopv .shtop .work{padding:4px 24px;white-space:nowrap;letter-spacing:0}
 .tells b{flex:none}.tells small{flex:1;min-width:0}
-.fr .ttl[style*="--ts: 13;"]{left:26%;right:26%}
+.fr .ttl[style*="--ts: 13;"]{left:29%;right:29%}
 /* the small pills of what a thing grows with */
 .sheet .card .bub{background:#fff3d655;border:1px solid #8a643a;color:var(--mute)}:is([data-th=castle],[data-th=volcano]) .bub:not(.me){background:#0003!important;border-color:#ffffff44!important}
 /* labels under his slots */
@@ -666,6 +666,13 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 .vmap .vl{background:linear-gradient(#fff2,#fff0 40%),linear-gradient(#5f3c20f2,#38200ff2);border-color:#1f1209;box-shadow:inset 0 0 0 1px #c08a4a,0 2px 6px #000a}.vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:linear-gradient(#fff2,#fff0 40%),linear-gradient(#4d5a35f2,#29331ff2)}.vmap .vl b{color:#ffe6ac}.vmap .vl small{color:#ecd9b4}
 .tut .tcard{color:#2f1c0d;background:none;border:0 solid transparent;border-image:url(ui/p_gen.webp) 40 fill/26px stretch;box-shadow:none;padding:20px 22px 18px}.tut .tcard::before,.tut .tcard::after{display:none}.tut h3{color:#6b360a}.tut p{color:#2f1c0d}.tut .tn{color:#4e341f}.tut .tskip{color:#4e341f}
 .tut .tcard .gold{min-height:46px;color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 22px stretch;border-radius:0;box-shadow:none;padding:6px 24px}
+/* the games' own buttons: the same wood and gold */
+.cards .cginfo{color:#f8e6bf;border:1px solid #1f1209;background:linear-gradient(#3b2415f2,#24150cf2);box-shadow:inset 0 0 0 1px #c08a4a,0 3px 8px #000a}.mini:not(.howl) .vsay{background:#1c0f08d9;color:#ffeccb}
+:is(.cards,.mini:not(.howl)) :is(.row,.mbt) button:not(.gold){color:#f8e6bf;background:linear-gradient(#fff2,#fff0 40%),linear-gradient(#7a4f2c,#4c2d17);border:1px solid #1f1209;box-shadow:inset 0 0 0 1px #c08a4a,inset 0 0 0 2px #1f1209aa,0 2px 0 #1f1209,0 3px 5px #0006}
+:is(.cards,.mini) :is(.row,.mbt) button.gold{color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 24px stretch;border-radius:0;box-shadow:none}
+:is(.cards,.mini) :is(.row,.mbt) button.gold:disabled{opacity:.8;filter:grayscale(.85)}
+.mini .mbt button .engrave{background:none;color:#ffe9b8;-webkit-text-fill-color:#ffe9b8;text-shadow:0 2px 2px #0009}
+.mini:not(.howl) .mbt button.on:not(.gold){border-color:#ffd27a;box-shadow:inset 0 0 0 2px #ffd27a}.mini:not(.howl) .mbt button.no:not(.gold){border-color:#e05050;box-shadow:inset 0 0 0 3px #e05050}
 /* on the smallest screens everything is drawn at 4/5, so a finger needs 50 */
 html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-height:50px}.chr .stl .item button:not(.gold){min-width:50px}html.short .opts:not(.endl)>button{min-height:50px}.tut .trow button{min-height:50px}
 .first .wfl button:has(.sl) .bubs{grid-column:1/-1;margin-top:4px;align-self:end}.first .wfl button:has(.sl){grid-template-rows:auto 1fr auto}
