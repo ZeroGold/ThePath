@@ -460,6 +460,7 @@ html.tall .tagline{display:block}
 .wsay{text-align:center;font-style:italic;min-height:2.6em;margin:8px 0}
 .wslots{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.wslots i{font:700 22px Cinzel,serif;color:var(--gold)}.wslot{flex:1;min-height:52px;border-style:dashed;opacity:.75;font-size:15px}.wslot.on{border-style:solid;opacity:1}
 .wfl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.wfl button{min-height:52px;padding:6px 8px;text-align:left}.wfl button:disabled{opacity:.5}.wfl b{display:block;font:700 14px Cinzel,serif}.wfl small{display:block;font:400 13px/1.2 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}
+.wfl .on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.fnd{text-align:center}.stall .work{position:absolute;right:10px;bottom:8px;margin:0;width:auto;min-height:44px;padding:8px 16px;font-size:16px}
 .herbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.herbs button{min-height:50px;padding:6px 8px;text-align:left}.herbs button:first-child{grid-column:1/-1;min-height:44px}.herbs b{display:block;font:700 14px Cinzel,serif}.herbs small{display:block;font:400 13px/1.2 "Alegreya Sans",sans-serif;color:var(--mute);letter-spacing:0}.herbs .on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .cndl{display:flex;justify-content:center;gap:16px;margin:10px 0 12px}.cndl i{width:9px;height:24px;border-radius:2px 2px 1px 1px;background:linear-gradient(#e9e0c8,#a89a78);position:relative;opacity:.45}.cndl i.lit{opacity:1}.cndl i.lit::before{content:"";position:absolute;left:0;top:-13px;width:9px;height:13px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,#9fd8ff 55%,#4a90ff);box-shadow:0 0 12px 3px #9fd8ff88}
 .pills.rp{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -732,7 +733,7 @@ const BANK={
  Swap:["any","Strange","c5",40,"trick","Trade your health and mana.",x=>{const h=P.hp/P.maxhp,m=P.mp/P.maxmp;P.hp=Math.max(1,Math.round(P.maxhp*m));P.mp=Math.round(P.maxmp*h);x.say("For a second you don't know which way is up.")}],
  "Glass Cannon":["any","Strange","o",50,"buff","Deal far more damage, and take far more too.",x=>{x.B.glass=1;x.say("Everything is so bright. Everything is so thin.","weak")}],
  "Wait For It":["any","Strange","c4",40,"guard","Skip this turn, and act twice on the next.",x=>{x.B.extraAt=x.B.turn;x.say("Wait for it…","")}],
- "Beginner's Luck":["any","Strange","c1",35,"hit","Stronger the simpler your gear is.",x=>{const v=(WEAPONS[P.eq].price||(WEAPONS[P.eq].rare?120:0))+worn().reduce((a,g)=>a+(g.price||80),0);return x.swing(Math.max(.8,2.4-v/110),{big:v<40})}],
+ "Beginner's Luck":["any","Strange","c1",35,"hit","Stronger the simpler your gear is.",x=>{const v=(WEAPONS[P.eq].price||(WEAPONS[P.eq].rare||WEAPONS[P.eq].made?120:0))+worn().reduce((a,g)=>a+(g.price||80),0);return x.swing(Math.max(.8,2.4-v/110),{big:v<40})}],
  // empty hands
  "Quick Jab":["str","Fists","c1q",30,"hit","A light, quick punch that doesn't use your turn.",x=>x.cut(.35*x.fist)],
  "One-Two Punch":["str","Fists","c2",35,"hit","Two solid hits.",async x=>{await x.cut(.9*x.fist);if(x.alive)await x.cut(.9*x.fist,{dir:-1})}],
@@ -924,6 +925,60 @@ function mixOf(a,b,h){const s=secretOf(a,b),A=s?[POTIONS[s]]:[POTIONS[a],POTIONS
  return o}
 // brews are saved as their parts and put back together on loading
 const learnBrew=(a,b,h)=>{const n=mixName(a,b,h);if(!POTIONS[n])POTIONS[n]=mixOf(a,b,h);if(POTIONS[n].mix)P.brews[n]=[a,b,h];return n};
+// ---- the workshops: weapons, armor, trinkets and skills can be joined in twos, and weapons can be enchanted.
+// Every made thing is kept as its recipe (P.made: name -> [kind, a, b]) and put back together on loading. Made things can be joined again
+const TBL=t=>t==="s"?SKILLS:t==="g"?GEAR:WEAPONS;
+// the words a name lends: [in front, at the end]
+const WORD={Sword:["Plain","Sword"],Longsword:["Long","Longsword"],Rapier:["Pointed","Rapier"],Spellblade:["Spellbound","Blade"],Frostbrand:["Frosty","Brand"],Wolfsbane:["Wolf's","Bane"],Moonhowl:["Howling","Bow"],Moonlight:["Moonlit","Staff"],"Full Moon":["Full Moon","Hammer"],Feral:["Feral","Claws"],Dragonfang:["Dragon","Fang"],Emberclaw:["Ember","Claw"],"Last Laugh":["Laughing","Daggers"],"Thief's Pair":["Thief's","Daggers"],"Twin Fangs":["Fanged","Twins"],"Bare Hands":["Bare","Fists"],
+ Chainmail:["Chain","Mail"],Nightcloak:["Midnight","Cloak"],"Ring of Vigor":["Vigorous","Ring"],Feather:["Feathered","Feather"],Ironroot:["Rooted","Root"],"The Last Candle":["Candlelit","Candle"]};
+const wordOf=(n,o)=>{if(o&&o.w)return o.w;if(WORD[n])return WORD[n];const l=n.replace(/^The /,"").split(" ");return l.length<2?[l[0],l[0]]:[l.slice(0,-1).join(" "),l[l.length-1]]};
+// pairs that turn into something else. [name, what they get on top, its line]. Never shown until found
+const pk=(a,b)=>[a,b].sort().join("|");
+const RARE_={w:{"Hero Sword|Silver Sword":["Daybreak",{double:25,acc:10,atk:6},"It's always a little lighter where you're standing."],"Bone Wand|Oak Staff":["The Old Argument",{spell:14,mana:3},"The two halves have never agreed on anything."],"Quake Maul|Storm Spear":["Weathermaker",{double:20,pierce:1,atk:6},"The sky leans in to watch."],
+  "Frostbrand|Spellblade":["Winter's Word",{spell:12,chill:1},"It says it very quietly."],"Butcher's Hook|War Axe":["The Family Business",{drain:.12,atk:6},"Passed down. Nobody says from whom."],"Rapier|Yew Bow":["Straight Line",{acc:22,crit:12},"The shortest way between two people."],"Brewer's Sickle|Tower Hammer":["Last Orders",{guardian:1,atk:8},"Closing time."],
+  "Night Dirk|Thief's Pair":["Nobody's Hands",{hits:3,crit:8},"You counted two. There were three."],"Ember Twins|Twin Fangs":["The Whole Litter",{hits:3,drain:.06},"They were never just twins."],"Dragonfang|Wolfsbane":["Moon and Mountain",{double:25,crit:10},"Two old enemies, finally on the same side."],
+  "Hollow Blade|Last Laugh":["The Whole Truth",{best:2.4,double:20},"One of them always lies. You've never found out which."],"Hero Sword|Rusty Dagger":["Nobody Special",{hero:1,double:20,atk:8},"Every hero started with one of these."]},
+ g:{"Chainmail|Leather Vest":["The Long Road Home",{dodge:6,hp:20},"Worn in all the right places."],"Plate Armor|Runed Robe":["The Walking Tower",{mp:20,spell:8,dodge:6},"There's a very small wizard's study in there."],"Barbed Cloak|Nightcloak":["Hedgehog at Midnight",{dodge:6,crit:8},"Small, dark, and a terrible idea to step on."],"Bear Hide|Mage Robe":["The Druid's Sunday Best",{hp:30,spell:8},"The bear learned to read."],
+  "Grudge Shield|Runed Shield":["The Last Word",{guard:6,spell:8},"It always gets it."],"Barrel Shield|Tower Shield":["The Cellar Door",{hp:35,dodge:6},"Behind it, something is still fermenting."],"Spiked Shield|Thornwood Shield":["The Bramble Gate",{def:4,crit:6},"Nobody has ever knocked twice."],
+  "Dragon Scale|Werewolf Fang":["The Beast's Heart",{hp:40,crit:10},"It's still beating. So are you."],"Broken Horn|Jester's Mask":["Two-Faced",{dodge:6,crit:8,spell:8},"His, and hers."],"Lucky Charm|Old Hourglass":["Borrowed Time",{crit:10,dodge:5},"Nobody has asked for it back yet."],"Echo Ring|Mana Bead":["Perpetual Motion",{mp:25,spell:8},"It hasn't stopped since you made it."],"Bottomless Mug|Cork Charm":["The Usual",{hp:40},"They start pouring when you walk in."],"Garnet Heart|Star Sapphire":["Twin Stars",{hp:25,mp:25,spell:8},"One warm, one cold. They turn around each other."],"Brass Knuckles|Hand Wraps":["Prize Night",{crit:10,acc:10},"The bell is only in your head."],"Hawk's Lens|Lucky Charm":["The Winning Eye",{acc:14,crit:8},"It winks first."]},
+ s:{"Icicle|Meteor":["Comet",{},"It has been on its way for a very long time."],"Shadowstep|Vital Strike":["Behind You",{},"They always look the wrong way."],"Blood Strike|Life Drain":["Red Harvest",{},"What goes out comes back in."],"Counter|Payback":["Settled Up",{},"You kept count."],"Ground Slam|Shield Bash":["Landslide",{},"First the hill. Then all of it."],"Lightning Bolt|Rock Spike":["Between Sky and Stone",{},"There's nowhere left to stand."],"Flurry|Shock Strike":["A Hundred Sparks",{},"You lose count around thirty."],"Fireball|Meteor":["The Sky Is Falling",{},"Somebody was right all along."],"Crushing Blow|War Cry":["Heard in the Next Valley",{},"Mostly the second part."],"Magic Shield|Meteor":["Star Catcher",{},"You only need to do it once."]}};
+const rareOf=(t,a,b)=>(RARE_[t]||{})[pk(a,b)];
+// what the Enchanter can put on a weapon. w: the word it adds. f: what changes
+const RUNES={ember:{n:"Ember",w:"Burning",d:"Fire. It leaves them burning.",f:{el:"fire",burn:2}},frost:{n:"Frost",w:"Frozen",d:"Ice. The cold builds up.",f:{el:"ice",chill:1}},storm:{n:"Storm",w:"Crackling",d:"Lightning. It can jump to a crit.",f:{el:"lightning",crit:4}},moon:{n:"Moonlight",w:"Silvered",d:"Silver. Some beasts hate it.",f:{el:"silver",atk:3}},stone:{n:"Stone",w:"Heavy",d:"Earth. Breaks through armor.",f:{el:"earth",pierce:1}},shade:{n:"Shade",w:"Shadowed",d:"Dark. Hits harder.",f:{el:"dark",atk:7}},
+ thirst:{n:"Thirst",w:"Thirsty",d:"Your hits heal you a little.",f:{drain:.07}},keen:{n:"Edge",w:"Keen",d:"Crit more.",f:{crit:9}},truth:{n:"Truth",w:"True",d:"Harder to dodge.",f:{acc:12}},whisper:{n:"Whisper",w:"Whispering",d:"Your spells hit harder.",f:{spell:10}},dream:{n:"Dream",w:"Dreaming",d:"Your hits give you mana.",f:{mana:4}},restless:{n:"Unrest",w:"Restless",d:"Sometimes it strikes again.",f:{double:12}}};
+// two of them on one weapon can wake something up. [word, what it adds, its line]
+const WAKE={"ember|frost":["Twilit",{spell:10,crit:8},"Half of it is always steaming."],"moon|storm":["Starlit",{acc:12,double:12},"On clear nights it points north."],"shade|thirst":["Vampiric",{drain:.1},"It doesn't show up in mirrors."],"ember|stone":["Volcanic",{atk:14},"It rumbles when you put it down."],"frost|storm":["Winter's",{double:12,crit:6},"Your breath fogs when you hold it."],"dream|whisper":["Lucid",{spell:14,mana:4},"You're awake. It isn't."],"keen|truth":["Unerring",{crit:12,acc:8},"It was always going to land."],"moon|shade":["Eclipsed",{atk:10,crit:8},"Look away until it's over."]};
+// two numbers in one: all of the bigger, half of the smaller. Good and bad simply add up
+const blend=(x,y)=>{x=x||0;y=y||0;const v=x*y<0?x+y:Math.abs(x)>Math.abs(y)?x+y/2:y+x/2;return Math.round(v*100)/100};
+const uni=(...l)=>{const v=[...new Set(l.flatMap(x=>arr(x)))];return v.length>1?v:v[0]??null};
+const listed=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" and "+l[l.length-1];
+const WNOTE={sip:"Drinking also swings it.",guardian:"What you block goes into the next swing.",wolf:"It grows stronger the longer you fight.",champ:"Every hit in a row hits harder.",hero:"It remembers every boss."};
+function made(t,a,b,plain){const T=TBL(t),A=T[a],o={made:1},add=(x,round)=>{for(const[k,v]of Object.entries(x))o[k]=k==="el"?uni(o.el,v):k==="burn"||k==="chill"||k==="pierce"||k==="hero"||k==="guardian"?v:k==="hits"||k==="best"?Math.max(o[k]||0,v):Math.round(((o[k]||0)+v)*100)/100};
+ if(t==="e"){const R=RUNES[b],pre=A.en||[];Object.assign(o,A,{made:1,en:[...pre,b]});for(const k of["price","rare","road"])delete o[k];add(R.f);o.root=A.root||(a==="Bare Hands"?"Fists":a);o.sum=(A.sum||1);
+  const old=pre.map(k=>pk(k,b)).find(k=>WAKE[k]&&!(A.woke||[]).includes(k)),W=old&&WAKE[old];o.woke=[...(A.woke||[])];let word=R.w;o.notes=uni(A.notes||(A.made?null:WNOTES(A)),R.d.replace(/^(Fire|Ice|Lightning|Silver|Earth|Dark)\. /,""));
+  if(W&&!plain){o.woke.push(old);add(W[1]);word=W[0];o.line=W[2]}
+  o.w=[word,wordOf(o.root,WEAPONS[o.root])[1]];o.name=`${word} ${o.root.replace(/^The /,"")}`;o.secret=W?"e:"+old:null;o.desc=[o.line||(A.made?A.line:A.desc),...arr(o.notes)].filter(Boolean).join(" ");return o}
+ const Z=T[b],S=rareOf(t,a,b),[wa,wb]=[wordOf(a,A),wordOf(b,Z)];o.sum=(A.sum||1)+(Z.sum||1);o.secret=S?t+":"+pk(a,b):null;o.w=S&&!plain?null:[wa[0],wb[1]];o.name=S&&!plain?S[0]:`${wa[0]} ${wb[1]}`;if(!o.w)delete o.w;
+ if(t==="s"){const l=[...(A.combo||[a]),...(Z.combo||[b])],L=l.map(n=>SKILLS[n]),st=[...new Set(L.flatMap(x=>[x.st,x.st2]).filter(x=>x&&x!=="any"))],mp=L.reduce((v,x)=>v+(x.mp||0),0),cd=Math.max(...L.map(x=>x.cd||0));
+  o.combo=l;o.st=st[0]||"any";if(st[1])o.st2=st[1];if(mp)o.mp=mp;o.k=mp?"spell":"skill";if(cd)o.cd=cd+l.length-1;if(L.every(x=>x.once))o.once=1;else if(!mp&&!cd)o.cd=l.length;if(L.every(x=>x.quick))o.quick=1;
+  o.amp=!!(A.amp||Z.amp);if(S&&!plain){o.amp=true;if(o.mp)o.mp=Math.round(o.mp*.75)}
+  const kinds=l.map(n=>MOVEKIND[n]||"trick");o.kind=["big","spell","hit","heal","guard","buff","trick"].find(k=>kinds.includes(k));const bk=l.find(n=>bossed(n));o.like=bk?BOSSED[bk]?bk:SKILLS[bk].like:SKILLS[a].like||a;o.shelf="";
+  o.desc=`${S&&!plain?S[2]+" ":""}${l.map((n,i)=>i?n:n).join(", then ")}, all in one turn.`;return o}
+ if(t==="g"){o.slot=A.slot;for(const k of["def","dodge","hp","mp","spell","crit","guard","acc"]){const v=Math.round(blend(A[k],Z[k]));if(v)o[k]=v}const fx=uni(A.fx,Z.fx);if(fx)o.fx=fx;if(A.st||Z.st)o.st=A.st||Z.st;
+  o.notes=uni(A.made?A.notes:A.fx?A.desc:null,Z.made?Z.notes:Z.fx?Z.desc:null);if(S&&!plain){add(S[1]);o.line=S[2]}o.desc=[o.line||`Part ${a}, part ${b}.`,...arr(o.notes)].filter(Boolean).join(" ");return o}
+ o.atk=Math.round(blend(A.atk,Z.atk));o.el=uni([A.el,Z.el].flat().filter(Boolean));o.sc={};for(const k of new Set([...Object.keys(A.sc||{}),...Object.keys(Z.sc||{})]))o.sc[k]=blend((A.sc||{})[k],(Z.sc||{})[k]);
+ for(const k of["spell","best","double","crit","acc","drain","mana"]){const v=blend(A[k],Z[k]);if(v)o[k]=v}for(const k of["hits","burn","chill"])if(A[k]||Z[k])o[k]=Math.max(A[k]||0,Z[k]||0);
+ for(const k of["sip","wolf","dragon","fist","hero","guardian","champ","pierce"])if(A[k]||Z[k])o[k]=1;
+ if(A.en||Z.en){o.en=[...(A.en||[]),...(Z.en||[])];o.woke=[...(A.woke||[]),...(Z.woke||[])]}
+ if(S&&!plain){add(S[1]);o.line=S[2]}o.notes=uni(A.made?A.notes:WNOTES(A),Z.made?Z.notes:WNOTES(Z));o.desc=[o.line||`Part ${a}, part ${b}.`,...arr(o.notes)].filter(Boolean).join(" ");return o}
+const WNOTES=w=>Object.keys(WNOTE).filter(k=>w[k]).map(k=>WNOTE[k]);
+const putIn=(n,t,o)=>{TBL(t)[n]=o;if(t==="s")MOVEKIND[n]=o.kind};
+const unmake=()=>{for(const T of[WEAPONS,GEAR,SKILLS])for(const n in T)if(T[n].made){delete T[n];if(T===SKILLS)delete MOVEKIND[n]}};
+// makes it for good, and gives back its name. Two different things never share one
+function learnMade(t,a,b){const o=made(t,a,b),T=TBL(t);let n=o.name;const same=n=>P.made[n]&&pk(P.made[n][0],P.made[n].slice(1).join())===pk(t,[a,b].join())&&!owns(n,t==="e"?"w":t);
+ for(let i=2;T[n]&&!same(n);i++)n=o.name+" "+["","","II","III","IV","V","VI","VII","VIII","IX","X"][i]||o.name+" "+i;
+ putIn(n,t,o);P.made[n]=[t,a,b];if(o.secret&&!P.found.includes(o.secret)){P.found.push(o.secret);o.first=1}return n}
+const MADECOST={w:40,g:30,s:50},joinCost=(t,a,b)=>MADECOST[t]*((TBL(t)[a].sum||1)+(TBL(t)[b].sum||1)-1),runeCost=n=>35*((WEAPONS[n].en||[]).length+1);
 const GHOST={hp:1.4,atk:1.25};   // how much more a ghost is than the boss it was, at its strongest
 const SLOTS=4,STATS=[["str","STR"],["int","INT"],["dex","DEX"],["con","CON"],["def","DEF"]],XP_NEED=lv=>lv*15,PTS_PER_LV=3;
 const S=n=>"sprites/"+n+".png";
@@ -1225,15 +1280,15 @@ const HP_HURT=.4,newHabits=()=>({small:{well:{},hurt:{},heavy:{}},big:{well:{},h
 const habit=(foe,mood,move)=>{const h=P.habits[foe][mood];h[move]=(h[move]||0)+1};
 function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,lv:1,pts:0,st:{str:1,int:1,dex:1,con:1,def:1},
  weapons:["Rusty Dagger","Bare Hands"],gear:[],wear:{armor:null,shield:null,acc1:null,acc2:null},items:{Potion:1,Ether:0},eq:"Rusty Dagger",
- skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{}}}
+ skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{},made:{},found:[],used:[]};unmake()}
 // what your stats and gear add up to. Points above the starting 1 are what count.
 const sv=k=>P.st[k]-1;
 const worn=()=>Object.values(P.wear).filter(Boolean).map(n=>GEAR[n]);
-const gsum=k=>worn().reduce((a,g)=>a+(g[k]||0),0);
-const has=fx=>worn().some(g=>g.fx===fx);
+const gsum=k=>worn().reduce((a,g)=>a+(g[k]||0),0)+(k!=="atk"&&WEAPONS[P.eq]?.[k]||0);
+const has=fx=>worn().some(g=>arr(g.fx).includes(fx));
 function recalc(){P.maxhp=100+sv("con")*6+gsum("hp")+trophies()*12;P.maxmp=50+sv("int")*4+gsum("mp");P.hp=Math.min(P.hp,P.maxhp);P.mp=Math.min(P.mp,P.maxmp)}
-const wDmg=(n=P.eq)=>{const w=WEAPONS[n];if(TUNE.bestDagger&&n==="Rusty Dagger")return Math.round(BASE_ATK+w.atk+1.5*Math.max(...STATS.map(([k])=>sv(k))));if(w.fist||w.best){const m=Math.max(...STATS.map(([k])=>sv(k)));return Math.round(w.best?BASE_ATK+w.atk+w.best*m:8+w.atk+(sv("str")===m?2.1:1.8)*m)}return Math.round(BASE_ATK+w.atk+(w.hero?3*[P.wins,P.dwins,P.kwins,P.jwins].filter(Boolean).length:0)+Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0))};
-const spellBonus=()=>Math.round(sv("int")*2.5)+gsum("spell")+(WEAPONS[P.eq].spell||0);
+const wDmg=(n=P.eq)=>{const w=typeof n==="string"?WEAPONS[n]:n,by=Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0),hr=w.hero?3*[P.wins,P.dwins,P.kwins,P.jwins].filter(Boolean).length:0;if(TUNE.bestDagger&&n==="Rusty Dagger")return Math.round(BASE_ATK+w.atk+1.5*Math.max(...STATS.map(([k])=>sv(k))));if(w.fist||w.best){const m=Math.max(...STATS.map(([k])=>sv(k)));return Math.round(hr+by+(w.best?BASE_ATK+w.atk+w.best*m:8+w.atk+(sv("str")===m?2.1:1.8)*m))}return Math.round(BASE_ATK+w.atk+hr+by)};
+const spellBonus=()=>Math.round(sv("int")*2.5)+gsum("spell");
 const critCh=()=>10+sv("dex")*2+gsum("crit");
 const dodgeCh=()=>{const x=sv("dex")*2+gsum("dodge");return TUNE.dodgeCurve?Math.round(40*x/(x+20)):x};
 const armorDef=()=>sv("def")+gsum("def");
@@ -1352,6 +1407,7 @@ let canSave=false;  // nothing is saved until the old save (if any) has been rea
 function save(){if(!canSave||ghost)return;try{localStorage.setItem(SAVE,JSON.stringify({v:1,P,dist,turns}))}catch(e){}}
 function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||"null");if(!z||z.v!==1||!z.P)return false;
  const base=P;for(const[n,[a,b,h]]of Object.entries(z.P.brews||{}))if(POTIONS[a]&&POTIONS[b]&&!POTIONS[n])POTIONS[n]=mixOf(a,b,h);
+ unmake();for(const[n,[t,a,b]]of Object.entries(z.P.made||{}))if(TBL(t)[a]&&(t==='e'?RUNES[b]:TBL(t)[b]))putIn(n,t,made(t,a,b));
  P={...base,...z.P,st:{...base.st,...z.P.st},wear:{...base.wear,...z.P.wear},items:{...base.items,...z.P.items}};
  P.weapons=P.weapons.filter(n=>WEAPONS[n]);if(!P.weapons.includes("Bare Hands"))P.weapons.push("Bare Hands");for(const n in P.items)if(!POTIONS[n])delete P.items[n];P.gear=P.gear.filter(n=>GEAR[n]);P.skills=P.skills.filter(n=>SKILLS[n]);P.slots=P.slots.map(n=>SKILLS[n]?n:null);
  if(!WEAPONS[P.eq])P.eq="Rusty Dagger";for(const k in P.wear)if(P.wear[k]&&!GEAR[P.wear[k]])P.wear[k]=null;
@@ -1384,8 +1440,10 @@ function ask(title,text,yes,no,walk){return new Promise(res=>{const d=sheet(`<h2
 // what a thing would do for *you*, in plain words. The merchant never ranks anything.
 const STATN={str:"STR",int:"INT",dex:"DEX",con:"CON",def:"DEF"};
 function gearText(g){return [g.def?`blows you take −${g.def}`:"",g.hp?`+${g.hp} max HP`:"",g.mp?`+${g.mp} max MP`:"",g.dodge?`dodge ${g.dodge>0?"more":"less"}`:"",g.crit?"crit more":"",g.acc?"miss less":"",g.guard?"guard blocks more":"",g.spell?"spells hit harder":""].filter(Boolean).join(", ")}
+const elText=(w,a,b)=>{const l=arr(w.el).filter(x=>w.made?x!=="iron":x==="silver");return l.length?a+(b==="."?listed(l)[0].toUpperCase()+listed(l).slice(1):listed(l))+b:""};
+const wLine=n=>{const w=typeof n==="string"?WEAPONS[n]:n;return `Hits ${wDmg(n)}${w.hits?w.hits>2?` ${w.hits} times`:" twice":""}${bestOf(w.sc)==="your best stat"&&!w.fist&&!w.best?"":" · grows with "+bestOf(w.sc)}${elText(w," · ","")}`};
 function forYou(n,k){
- if(k==="w"){const w=WEAPONS[n],now=wDmg(),then=wDmg(n);return `Your hits: ${now} → ${then}${w.hits?", twice":""}. Grows with ${bestOf(w.sc)}.${w.el==="silver"?" Silver.":""} ${w.desc}`}
+ if(k==="w"){const w=WEAPONS[n],now=wDmg(),then=wDmg(n);return `Your hits: ${now} → ${then}${w.hits?w.hits>2?`, ${w.hits} times`:", twice":""}. Grows with ${bestOf(w.sc)}.${elText(w," ",".")} ${w.desc}`}
  if(k==="g"){const g=GEAR[n],cur=g.slot==="acc"?null:P.wear[g.slot],c=cur?GEAR[cur]:{},parts=[];
   if(g.hp)parts.push(`max HP ${P.maxhp} → ${P.maxhp+g.hp-(c.hp||0)}`);
   if(g.mp)parts.push(`max MP ${P.maxmp} → ${P.maxmp+g.mp-(c.mp||0)}`);
@@ -1436,7 +1494,7 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1
   if(rm&&rm.isConnected)d.classList.remove("enter");
   d.innerHTML=`${rm?"":`<div class="bsky">${stars()}</div>`}
   <div class="shtop"><div class="bplate frame sp"><b class="engrave">${esc(title)}</b></div><div class="bplate frame sp gp${paid?" paid":""}"><i></i><b>${P.gold} G</b></div></div>
-  ${rm?'<div class="stall open"></div>':`<div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The merchant's stall"></div>`}
+  ${rm?`<div class="stall open">${o.work?`<button class="gold work" id="work"><b>${o.work.btn}</b></button>`:""}</div>`:`<div class="stall">${scenery("shop")}<img src="${M("shop_stall")}" class="st" alt="The merchant's stall"></div>`}
   <div class="bpanel frame wares">${groups.length>1?`<div class="wtabs">${groups.map((g,i)=>`<button data-tab="${i}"${i===tab?' class="on"':""}>${esc(g.name)}</button>`).join("")}</div>`:""}<div class="wbody">${body()}</div></div>
   <div class="bpanel frame merch"><img src="${S("salesman_portrait_0")}" alt=""><div><h4>MERCHANT</h4><p>${esc(say)}</p></div></div>
   <div class="row shrow"><button id="leave">Leave</button><button class="gold" id="buy" ${/^(Buy ·|Equip$|Wear$)/.test(label)?"":"disabled"}>${label}</button></div>`;if(rm)d.prepend(rm);paid=false;
@@ -1446,13 +1504,14 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1
   bindWares();bindF();
   d.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;draw.top=0;d.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));reb()});
   d.querySelector("#buy").onclick=()=>{draw.top=d.querySelector(".wlist").scrollTop;owns(sel,kind(sel))?wear():buy()};
+  const wk=d.querySelector("#work");if(wk)wk.onclick=async()=>{sfx("clack",{vol:.3});d.style.display="none";try{await o.work.go(o.room)}finally{d.style.display=""}sel=null;say=o.say;draw()};
   d.querySelector("#leave").onclick=()=>{music(o.after||"path");d.classList.add("out");setTimeout(()=>{d.remove();res()},300)}};draw()})}
 // inventory: gear to wear, and potions. In a fight (b = the fight's flask count and buffs) drinking takes your turn.
 function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promise(res=>{const d=sheet("");d.firstChild.classList.add("invc");
  const draw=()=>{const sec=(t,list)=>list.length?`<h3 class="sec">${t}</h3>`+list.join(""):"";
   d.firstChild.innerHTML=`<h2 class="engrave">${inBattle?"Items":"Inventory"}</h2><div class="rule"></div>
   <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span>${prep&&preBuffs.length?`<span>Ready: ${preBuffs.length}</span>`:""}</div>`+
-  (inBattle?"":sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">Hits ${wDmg(n)}${w.hits?" twice":""} · grows with ${bestOf(w.sc)}${w.el==="silver"?" · silver":""}</span></div>${on?'<span class="pill">Equipped</span>':`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
+  (inBattle?"":sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${wLine(n)}${w.made?" · "+esc(w.desc):""}</span></div>${on?'<span class="pill">Equipped</span>':`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
   ["armor","shield","acc"].map(sl=>sec({armor:"ARMOR",shield:"SHIELDS",acc:"ACCESSORIES"}[sl],P.gear.filter(n=>GEAR[n].slot===sl).map(n=>{const on=!!slotOf(n);
    return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${esc((gearText(GEAR[n])||GEAR[n].desc))}${gearText(GEAR[n])&&GEAR[n].fx?" · "+esc(GEAR[n].desc):""}</span></div><button data-g="${esc(n)}">${on?"Take off":"Wear"}</button></div>`}))).join("")+
   `<h3 class="sec">ITEMS</h3>`)+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],full=!x.buff&&!x.thr&&!(inBattle&&WEAPONS[P.eq].sip)&&!(x.hp&&P.hp<P.maxhp||x.mp&&P.mp<P.maxmp),can=c&&!full&&(inBattle||!x.buff&&!x.thr||prep&&x.buff&&!x.thr);
@@ -1866,7 +1925,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name);
  // the last two bosses share their lines; the Jester is a she
  const she=t=>E.kind==="jester"?t.replace(/\b(He|he|His|his|Him|him)\b/g,m=>({He:"She",he:"she",His:"Her",his:"her",Him:"Her",him:"her"})[m]):t;
- const write=(t,cls="")=>{const e=document.createElement("div");e.className=cls;e.textContent=she(String(t));log.append(e);log.scrollTop=log.scrollHeight};
+ const write=(t,cls="")=>{t=String(t).replace(/\b(?:your|the) The (?=[A-Z])/gi,"The ");const e=document.createElement("div");e.className=cls;e.textContent=she(String(t));log.append(e);log.scrollTop=log.scrollHeight};
  const usable=n=>{const x=SKILLS[n];if(!x||x.path||x.quick&&B.qturn===B.turn||B.turn+1<(B.t.fort||0)&&/hit|big|spell/.test(MOVEKIND[n])||x.once&&B.once[n]||B.cd[n]&&B.turn+1<B.cd[n])return false;return !x.mp||P.mp>=x.mp||has("garnet")&&P.hp>x.mp*2};
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");c.dataset.heavy=B.heavy?1:"";c.dataset.weak=(E.weak||[]).join(" ");
   const it=c.querySelector("#itm");if(it)it.textContent=bagN()?`${bagN()} in your bag`:"Nothing left";
@@ -1934,7 +1993,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  // what a skill can reach
  const X={get B(){return B},get E(){return E},get kind(){return E.kind},get boss(){return isBoss},big,foe:the,Foe:The,get alive(){return ehp>0&&!over},get hp(){return ehp/E.hp},get foeHp(){return ehp},get me(){return P.hp/P.maxhp},get fist(){return fist()?1.35:.85},get streak(){return B.streak||0},get drank(){return B.drankT!=null&&B.turn-B.drankT<=1},
   say:(t,c="crit")=>write(t,c),sfx:(n,o={vol:.5})=>sfx(n,o),luck:p=>r100()<=(on("cat")?p-12:p),swing:(m,o)=>swing(m,o),hurt:hurtFoe,mend,daze,hush,on,take,strip:strip0,buff:k=>buffUp(k),
-  cut:async(m,o={})=>{await fx.slash(o.dir||1);await hit(Math.max(1,Math.round(wDmg()*m*(P.eq==="Bare Hands"||WEAPONS[P.eq].hits?1.15:1)*B.cry*B.tonic)),WEAPONS[P.eq].el,true,{...o,burn:B.blade==="fire"?2:0,chill:B.blade==="ice"});if(ehp>0)await wait(110)},
+  cut:async(m,o={})=>{await fx.slash(o.dir||1);await hit(Math.max(1,Math.round(wDmg()*m*(WEAPONS[P.eq].hits?1.15:1)*B.cry*B.tonic)),WEAPONS[P.eq].el,true,{...o,burn:B.blade==="fire"?2:0,chill:B.blade==="ice"});if(ehp>0)await wait(110)},
   blast:async(d,el,o={})=>{await fx.slash(o.dir||1,!!o.big);await hit(Math.max(1,Math.round(d*(o.spell?1:B.cry*B.tonic))),el,false,o)},
   cast:async(b,el,o={},k=1)=>{await fx.orb(false);await hit(Math.max(1,Math.round(k===1?spellDmg(b):(b+spellBonus()*k)*(B.philter||1))),el,false,{spell:1,...o})},
   whiff:async t=>{await fx.slash(1,true,true);write(t,"bad")},set:(k,n)=>{B.t[k]=B.turn+n},next:m=>{B.nextHit=(B.nextHit||1)+m-1},amp:m=>{B.nextSp=(B.nextSp||1)+m},open:()=>{B.open=true;write(`${The} is left open!`,"crit")},
@@ -1965,29 +2024,29 @@ function battle(name,E,isBoss){return new Promise(done=>{
   {let g=E.gold;if(B.nogold)g=0;else if(B.dbl)g*=2;if(B.loot)g*=1.5;if(has("greed"))g*=1.25;E={...E,gold:Math.round(g)}}if(isBoss&&!ghost)P.lastWin={eq:P.eq,pure:!B.attacked,ph:E.ph};
   write(ghost?`The ${name} fades, and is still.`:`The ${name} is defeated! +${E.gold} G, +${E.xp} XP`,"crit");if(stolen)write(`You take back the ${stolen} G it stole!`,"crit");P.gold+=E.gold+stolen;lastUp=gainXP(E.xp);return finish("win",1700)};
  function hit(dmg,el,weapon,o={}){
-  B.asleep=0;if(F&&!o.noOpen&&!o.sure&&!o.sw&&!(o.spell&&on("eye3"))&&r100()<=fDodge()){slipped();return wait(350)}
-  if(el==="fire")burned=true;let weak=false,crit=false;
+  B.asleep=0;const es=arr(el),W=weapon?WEAPONS[P.eq]:{};if(W.burn||W.pierce||W.chill)o={...o,burn:o.burn||(o.noOpen?0:W.burn),pierce:o.pierce||W.pierce,chill:o.chill||!o.noOpen&&W.chill&&(!big||B.turn>=(B.frzOk||0))&&r100()<=50/(W.hits||1)};if(F&&!o.noOpen&&!o.sure&&!o.sw&&!(o.spell&&on("eye3"))&&r100()<=fDodge()){slipped();return wait(350)}
+  if(es.includes("fire"))burned=true;let weak=false,crit=false;
   if(B.open&&!o.noOpen){dmg=Math.round(dmg*1.5);B.open=false;write("It's open! The blow lands hard.","crit")}
   if(B.eguard&&!o.noOpen){B.eguard=false;if(o.pierce||o.thru)write("It smashes straight through the guard!","crit");else{dmg=Math.max(1,Math.round(dmg*.5));write(`The ${name} blocks half of it.`)}}
   if(F&&!o.noOpen)dmg=soak(dmg,o);
   if(weapon&&E.armor&&!o.pierce&&!o.thru){dmg=Math.max(1,dmg-E.armor);write(`Its armor plating blunts the blow (-${E.armor}).`)}
   if(o.pierce&&E.armor){dmg=Math.round(dmg*1.5);write("It cracks right through the armor!","crit")}
-  if(!o.noOpen&&el==="lightning"&&B.burn>0){dmg*=1.5;B.burn=0;write("Fire meets lightning. It EXPLODES!","crit");sfx("boom",{vol:.4})}
+  if(!o.noOpen&&es.includes("lightning")&&B.burn>0){dmg*=1.5;B.burn=0;write("Fire meets lightning. It EXPLODES!","crit");sfx("boom",{vol:.4})}
   else if(!o.noOpen&&o.big&&(B.frozen||B.chill>0||B.turn<(B.t.icy||0)||B.dots.frost||B.dots.istorm)){dmg*=1.5;B.frozen=false;B.chill=0;B.t.icy=0;delete B.dots.frost;delete B.dots.istorm;write("The frozen parts SHATTER!","crit");sfx("glass",{vol:.6})}
-  if(!o.noOpen&&el==="silver"&&on("curse")){dmg*=1.5;B.t.curse=0;write("The mark burns away in the light!","crit")}
-  if(el==="ice"&&!o.noOpen&&!o.big)B.t.icy=B.turn+3;
+  if(!o.noOpen&&es.includes("silver")&&on("curse")){dmg*=1.5;B.t.curse=0;write("The mark burns away in the light!","crit")}
+  if(es.includes("ice")&&!o.noOpen&&!o.big)B.t.icy=B.turn+3;
   if(!o.noOpen){dmg=Math.max(1,Math.round(dmg*outMul(weapon)));if(B.seven!=null&&++B.seven%7===0){dmg*=3;write("Lucky number seven!","crit")}}
-  if(el&&E.weak.includes(el)){dmg=Math.round(dmg*1.6);weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[el]:E.wt;if(wt)write(wt,"weak")}
+  const wk=es.find(x=>E.weak.includes(x));if(wk){dmg=Math.round(dmg*1.6);weak=true;write(`WEAKNESS! ${dmg} damage!`,"weak");const wt=typeof E.wt==="object"?E.wt[wk]:E.wt;if(wt)write(wt,"weak")}
   else if(o.crit||r100()<=critCh()+(o.critUp||0)+(B.eyes||0)+(weapon&&fist()&&has("brass")?20:0)){dmg=Math.floor(dmg*1.5);crit=true;write(`Critical hit! ${dmg} damage!`,"crit")}
   else write(`You deal ${dmg} damage.`);
   ehp-=dmg;
   if(weapon&&!o.noOpen){if(fist()){B.punch=(B.punch||0)+1;if(has("bracers")&&ehp>0)addDot("bleed",3,3+P.lv+sv("str")*.4,"{n} is bleeding ({d}).",{stack:1})}
-   if(B.bleedout&&ehp>0)addDot("bleed",4,dmg*.22,"{n} is bleeding ({d}).",{stack:1});if(B.vamp)mend(dmg*B.vamp,"You drink it in");if(has("bead")&&P.mp<P.maxmp)P.mp=Math.min(P.maxmp,P.mp+4)}
+   if(B.bleedout&&ehp>0)addDot("bleed",4,dmg*.22,"{n} is bleeding ({d}).",{stack:1});if(B.vamp||W.drain)mend(dmg*((B.vamp||0)+(W.drain||0)),B.vamp?"You drink it in":"");if(W.mana)P.mp=Math.min(P.maxmp,P.mp+W.mana);if(has("bead")&&P.mp<P.maxmp)P.mp=Math.min(P.maxmp,P.mp+4)}
   // the Twinshield: every hard hit pops a clasp; after the third the shield splits
   if(E.clasps&&ehp>0&&(crit||weak||o.big||o.spell)){E={...E,clasps:E.clasps-1};sfx("clack",{vol:.4});if(E.clasps)write(`A clasp snaps! ${E.clasps} left.`,"crit");else{E.armor=0;B.open=true;sfx("glass");write("The great shield splits in two! It's wide open!","crit")}}
   if(crit&&has("fang")){const h=Math.max(1,Math.round(dmg*.3));P.hp=Math.min(P.maxhp,P.hp+h);write(`The Werewolf Fang drinks it in (+${h} HP).`,"crit")}
   if(o.burn&&ehp>0){if(!B.burn)write(`The ${name} catches fire!`,"weak");B.burn=Math.max(B.burn,o.burn)}
-  if(o.chill&&ehp>0&&!B.frozen){B.chill++;if(B.chill>=3){B.chill=0;B.frozen=true;write(`The ${name} freezes solid!`,"crit")}else write(`Cold seeps in (${B.chill}/3).`)}
+  if(o.chill&&ehp>0&&!B.frozen){B.chill++;if(B.chill>=3){B.chill=0;B.frozen=true;B.frzOk=B.turn+6;write(`The ${name} freezes solid!`,"crit")}else write(`Cold seeps in (${B.chill}/3).`)}
   if(E.hurt&&ehp>0){if(E.trait==="regen"){pose=null;setRest(E.hurt)}else play(E.hurt,600)}
   setTimeout(bars,60);
   return fx.enemyHit(dmg,{kind:o.spell?"spell":"sword",weak,crit,big:o.big||crit,dir:o.dir||1})}
@@ -2002,11 +2061,17 @@ function battle(name,E,isBoss){return new Promise(done=>{
    await fx.slash(dir,!!o.big);
    await hit(Math.max(1,Math.round(base*(n>1?.6:1))),w.el,true,{...o,sw:1,dir,burn:B.blade==="fire"?2:0,chill:B.blade==="ice"})}
   // secret: the Hero Sword sometimes strikes twice (never shown in the shop)
-  if(w.double&&ehp>0&&r100()<=w.double){await wait(120);write("The Hero Sword blazes with light… it strikes again!","crit");heroFlash();await fx.slash(-1,true);await hit(Math.round(base),w.el,true,{big:true,dir:-1})}}
+  if(w.double&&ehp>0&&r100()<=w.double){await wait(120);write(P.eq==="Hero Sword"?"The Hero Sword blazes with light… it strikes again!":`Your ${P.eq} isn't done. It strikes again!`,"crit");heroFlash();await fx.slash(-1,true);await hit(Math.round(base),w.el,true,{big:true,dir:-1})}}
  const pay=n=>{const x=SKILLS[n];if(!x.mp)return true;if(P.mp>=x.mp){P.mp-=x.mp;return true}
   if(has("garnet")&&P.hp>x.mp*2){P.hp-=x.mp*2;write(`The Blood Garnet takes ${x.mp*2} HP instead of mana.`,"weak");return true}write("Not enough MP!","bad");return false};
  const spellDmg=b=>{const v=(b+spellBonus()+B.boost+(B.heat?6*B.heat:0))*(B.nextSp||1)*(B.philter||1);B.nextSp=0;if(B.boost)write("Stored power surges into the spell!","crit");B.boost=0;return Math.round(v)};
- async function useSkill(n){const x=SKILLS[n];if(!pay(n))return false;const seen3=x.mp&&B.eye3&&/spell/.test(MOVEKIND[n])&&n!=="Meteor";if(seen3){B.t.eye3=B.turn+1;B.eye3=false}B.streak=B.lastSk===n&&B.skT>=B.turn-1?(B.streak||0)+1:0;B.lastSk=n;B.skT=B.turn;if(/hit|big|spell/.test(MOVEKIND[n]))B.attacked=1;if(x.once)B.once[n]=1;if(x.cd)B.cd[n]=B.turn+x.cd+1;
+ async function useSkill(n){const x=SKILLS[n];if(!pay(n))return false;const seen3=x.mp&&B.eye3&&/spell/.test(MOVEKIND[n])&&n!=="Meteor"&&!(x.combo||[]).includes("Meteor");if(seen3){B.t.eye3=B.turn+1;B.eye3=false}B.streak=B.lastSk===n&&B.skT>=B.turn-1?(B.streak||0)+1:0;B.lastSk=n;B.skT=B.turn;if(/hit|big|spell/.test(MOVEKIND[n]))B.attacked=1;if(x.once)B.once[n]=1;if(x.cd)B.cd[n]=B.turn+x.cd+1;
+  if(x.amp&&x.combo){X.next(1.4);X.amp(.4)}
+  // two (or more) skills in one: each part does what it always does. A once-a-fight part only works the first time
+  for(const[i,p]of(x.combo||[n]).entries()){if(over||ehp<=0||P.hp<=0)break;if(x.combo){if(SKILLS[p].once){if(B.once[p])continue;B.once[p]=1}if(i)await wait(260)}await act1(p,SKILLS[p])}
+  if(x.mp&&!over){if(B.rune)B.rune++;if(ehp>0&&B.bmagic){B.bmagic=false;write("Your weapon follows the spell!","crit");await swing(1)}if(has("echo"))X.next(1.4)}
+  return true}
+ async function act1(n,x){
   switch(n){
    case "Fireball":{write("You cast Fireball!");const landed=r100()<=FIRE.hit+aim();await fx.orb(!landed);if(landed)await hit(spellDmg(FIRE.dmg),"fire",false,{spell:1,burn:2});else write("The fireball goes wide!","bad");break}
    case "Crushing Blow":write("You heave your weapon up for a crushing blow…");await swing(2,{big:1});break;
@@ -2043,9 +2108,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
    case "Fire Guard":guarding=true;B.fguard=true;write("You guard behind a wall of heat.");break;
    case "Ice Guard":guarding=true;B.iguard=true;write("You guard with a rime of frost.");break;
    case "Dark Guard":guarding=true;B.dguard=true;write("You guard, and the shadows wait to feed on the blow.");break
-   default:if(x.go)await x.go(X)}
-  if(x.mp&&!over){if(B.rune)B.rune++;if(ehp>0&&B.bmagic){B.bmagic=false;write("Your weapon follows the spell!","crit");await swing(1)}if(has("echo"))X.next(1.4)}
-  return true}
+   default:if(x.go)await x.go(X)}}
  // the last two bosses share an opening: a shape in the dark, the light, the gathering, the name
  async function bossIntro(){const kn=E.kind==="knight";lock(true);const bi=document.createElement("div");bi.className="bintro late "+E.kind;
   bi.innerHTML=`<div class="bbg">${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>${kn?"He was here before you.<br>He has been watching…":"Somewhere in the dark,<br>someone is trying not to laugh…"}</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">${kn?"THE BLACK KNIGHT":"THE JESTER"}</b><span>${kn?"Guardian of the Castle":"? ? ?"}</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
@@ -2175,13 +2238,14 @@ function battle(name,E,isBoss){return new Promise(done=>{
    if(crit&&asF(F,()=>has("fang")))write(`His Werewolf Fang drinks it in (+${fHeal(B.dealt*.3)} HP).`,"weak");if(o.big||o.crit)await wait(150)}return B.dealt}
  const fw=()=>WEAPONS[F.eq],fBase=()=>(asF(F,wDmg)+HS.grudge+(fw().wolf?Math.min(20,HS.turn*2):0))*HS.cry*HS.tonic*(HS.blade==="dark"?1.4:1);
  async function fSwing(mult=1,o={}){const n=fw().hits||1,v=fBase()*mult+HS.charge;HS.charge=0;HS.cloak=false;
-  for(let i=0;i<n&&!over&&ehp>0;i++){if(i)await wait(300);await blow(v*(n>1?.6:1),{...o,sw:1,burn:HS.blade==="fire"||fw().el==="fire"&&fw().dragon,chill:HS.blade==="ice"})}
-  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write(`The Hero Sword blazes in his hand… it strikes again!`,"bad");await blow(v,{sw:1,big:1})}}
+  for(let i=0;i<n&&!over&&ehp>0;i++){if(i)await wait(300);const dn=await blow(v*(n>1?.6:1),{...o,sw:1,burn:HS.blade==="fire"||arr(fw().el).includes("fire")&&fw().dragon||fw().burn,chill:HS.blade==="ice"||fw().chill&&r100()<=50/n});if(fw().drain&&dn>0&&!over)fHeal(dn*fw().drain)}
+  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write(F.eq==="Hero Sword"?"The Hero Sword blazes in his hand… it strikes again!":`The ${F.eq} isn't done with you. It strikes again!`,"bad");await blow(v,{sw:1,big:1})}}
  const fSpell=b=>{const v=b+asF(F,spellBonus)+HS.boost;HS.boost=0;return v};
  const canF=m=>{if(m==="Attack"||m==="Guard")return true;if(POTIONS[m])return HS.flasks>0&&HS.items[m]>0;const x=SKILLS[m];
   return !!x&&F.skills.includes(m)&&!(x.once&&HS.once[m])&&!(HS.cd[m]>HS.turn)&&(!x.mp||F.mp>=x.mp||asF(F,()=>has("garnet"))&&ehp>x.mp*2)};
  const fHeal=h=>{h=Math.min(E.hp-ehp,Math.round(h));ehp+=h;return h};
- async function doMove(m){const kn=E.kind==="knight",x=SKILLS[m],k0=x&&x.like||m,yr=kn?`your ${m}`:m,say=(t,cl="weak")=>write(t,cl);if(x){if(x.mp){if(F.mp>=x.mp)F.mp-=x.mp;else ehp-=x.mp*2}if(x.once)HS.once[m]=1;if(x.cd)HS.cd[m]=HS.turn+x.cd+1}
+ async function doMove(m,free){const kn=E.kind==="knight",x=SKILLS[m],k0=x&&x.like||m,yr=kn?`your ${m}`:m,say=(t,cl="weak")=>write(t,cl);if(x&&!free){if(x.mp){if(F.mp>=x.mp)F.mp-=x.mp;else ehp-=x.mp*2}if(x.once)HS.once[m]=1;if(x.cd)HS.cd[m]=HS.turn+x.cd+1}
+  if(x&&x.combo){for(const p of x.combo){if(over||ehp<=0||P.hp<=0)break;if(SKILLS[p].once){if(HS.once[p])continue;HS.once[p]=1}await doMove(p,1);if(!over)await wait(200)}return}
   const rest=async(snd,pose=E.kind==="knight"?E.hpose.over:E.pose.over)=>{sfx(snd,{vol:.45});if(pose)play(pose,900);bars();await wait(800)},Yr=yr[0].toUpperCase()+yr.slice(1);
   if(POTIONS[m]){const p=POTIONS[m];HS.flasks--;HS.items[m]--;if(p.hp)say(`He drinks from ${kn?"a flask just like yours":"your own flask"} (+${fHeal(Math.min(p.hp,120)*1.5)} HP).`);else if(p.mp){F.mp=Math.min(F.maxmp,F.mp+p.mp);say(`He drinks. His mana comes back.`)}else{const bf=arr(p.buff).find(b=>/^(tonic|draught|brew)$/.test(b))||"tonic";HS[bf]=bf==="tonic"?1.3:bf==="draught"?.7:15;say(`He drinks ${kn?"your ":"a "}${m}.`)}
    await rest("heal",null);if(fw().sip)await fSwing(.8);return}
@@ -2417,14 +2481,14 @@ const CORE=["Crushing Blow","Finisher","War Cry","Shadowstep","Flurry","Vital St
 const STORES=[
  {id:"misc",name:"POTIONS",tag:"Potions & buffs",say:"Tonics, draughts, and something for the road.",stock:()=>[["@Potions"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&!POTIONS[n].buff&&!POTIONS[n].thr).map(n=>[n,"p"]),["@Buffs"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].buff).map(n=>[n,"p"]),["@Throwing"],...Object.keys(POTIONS).filter(n=>POTIONS[n].price&&POTIONS[n].thr).map(n=>[n,"p"])]},
  {id:"weapons",name:"WEAPONS",tag:"Blades, bows, staffs",say:"Pick one up. See how it sits in your hand.",stock:()=>{const B=["Sword","Longsword","Silver Sword","Hero Sword"];return [["@Basics"],...B.map(n=>[n,"w"]),["@Special"],...Object.keys(WEAPONS).filter(n=>WEAPONS[n].price&&!WEAPONS[n].road&&!B.includes(n)).map(n=>[n,"w"])]}},
- {id:"skills",name:"SKILLS",tag:"Skills & spells",say:"Anyone can learn anything here. Some just come easier.",stock:()=>{const of=(...l)=>Object.keys(SKILLS).filter(n=>l.includes(SKILLS[n].shelf)).map(n=>[n,"s"]);return [["@Basics"],...CORE.map(n=>[n,"s"]),...of("Basics"),["@Elements"],...Object.keys(SKILLS).filter(n=>!SKILLS[n].shelf&&!CORE.includes(n)&&n!=="Fireball").map(n=>[n,"s"]),...of("Elements"),["@Magic"],...of("Magic"),["@Combos"],...of("Combos"),["@Twists"],...of("Twists"),["@Fists"],...of("Fists"),["@Flasks"],...of("Flasks"),["@Tricks"],...of("Tricks"),["@Strange"],...of("Strange","Friends"),["@Road"],...of("Road")]}},
- {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>[["@Armor"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="armor").map(n=>[n,"g"]),["@Shields"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="shield"&&!GEAR[n].road).map(n=>[n,"g"])]},
- {id:"acc",name:"TRINKETS",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>{const all=Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&!GEAR[n].rare&&!GEAR[n].road),F=["Hand Wraps","Brass Knuckles","Boxing Gloves","Spiked Bracers","Champion's Belt"],D=["Cork Charm","Tavern Ring","Bottomless Mug","Drinking Horn","Strange Cork","Party Hat"];return [["@Charms"],...all.filter(n=>!F.includes(n)&&!D.includes(n)).map(n=>[n,"g"]),["@Empty hands"],...F.map(n=>[n,"g"]),["@Drinking"],...D.map(n=>[n,"g"])]}}];
+ {id:"skills",name:"SKILLS",tag:"Skills & spells",say:"Anyone can learn anything here. Some just come easier.",stock:()=>{const of=(...l)=>Object.keys(SKILLS).filter(n=>l.includes(SKILLS[n].shelf)).map(n=>[n,"s"]);return [["@Basics"],...CORE.map(n=>[n,"s"]),...of("Basics"),["@Elements"],...Object.keys(SKILLS).filter(n=>!SKILLS[n].shelf&&!SKILLS[n].made&&!CORE.includes(n)&&n!=="Fireball").map(n=>[n,"s"]),...of("Elements"),["@Magic"],...of("Magic"),["@Combos"],...of("Combos"),["@Twists"],...of("Twists"),["@Fists"],...of("Fists"),["@Flasks"],...of("Flasks"),["@Tricks"],...of("Tricks"),["@Strange"],...of("Strange","Friends"),["@Road"],...of("Road")]}},
+ {id:"armor",name:"ARMOR",tag:"Armor & shields",say:"Light, heavy, or something in between.",stock:()=>[["@Armor"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="armor"&&GEAR[n].price).map(n=>[n,"g"]),["@Shields"],...Object.keys(GEAR).filter(n=>GEAR[n].slot==="shield"&&GEAR[n].price&&!GEAR[n].road).map(n=>[n,"g"])]},
+ {id:"acc",name:"TRINKETS",tag:"Rings & necklaces",say:"Little things. They add up.",stock:()=>{const all=Object.keys(GEAR).filter(n=>GEAR[n].slot==="acc"&&GEAR[n].price&&!GEAR[n].road),F=["Hand Wraps","Brass Knuckles","Boxing Gloves","Spiked Bracers","Champion's Belt"],D=["Cork Charm","Tavern Ring","Bottomless Mug","Drinking Horn","Strange Cork","Party Hat"];return [["@Charms"],...all.filter(n=>!F.includes(n)&&!D.includes(n)).map(n=>[n,"g"]),["@Empty hands"],...F.map(n=>[n,"g"]),["@Drinking"],...D.map(n=>[n,"g"])]}}];
 // the Village map, seen from above. Each building is a store you can tap (labels say what it sells).
 // the map is one painting. Each place: [what tapping does, left, top, right, bottom (in the painting's own 756×1344), label, small line, label x, y]
 const VMAP=[['data-v="games"',25,120,325,365,"GAMES","The hall",175,357],['data-v="church"',395,75,750,400,"EXTRAS","The church",612,357],['data-v="on"',318,95,442,272,"ONWARD","The road on",380,258],
- ['data-s="skills"',22,385,362,612,"SKILLS","The trainer",232,556],['data-s="misc"',428,385,752,640,"POTIONS","Apothecary",556,566],['data-v="witch"',262,575,472,786,"WITCH","Brewing",388,800],
- ['data-s="weapons"',8,645,318,922,"WEAPONS","Blacksmith",150,905],['data-v="rest"',476,645,752,892,"REST","The inn",612,878],['data-s="acc"',8,924,345,1142,"TRINKETS","Rings & charms",208,1112],['data-s="armor"',445,924,752,1170,"ARMOR","Armor & shields",566,1126],
+ ['data-s="skills"',22,385,362,612,"SKILLS","The trainer",232,556],['data-s="misc"',428,385,752,640,"POTIONS","Buy & brew",556,566],['data-v="ench"',262,575,472,786,"ENCHANTER","Magic weapons",388,800],
+ ['data-s="weapons"',8,645,318,922,"WEAPONS","Buy & fuse",150,905],['data-v="rest"',476,645,752,892,"REST","The inn",612,878],['data-s="acc"',8,924,345,1142,"TRINKETS","Rings & charms",208,1112],['data-s="armor"',445,924,752,1170,"ARMOR","Armor & shields",566,1126],
  ['data-v="paths"',0,1143,270,1300,"‹ PATHS","Other levels",178,1192]];
 const VGLOW=[[375,900,150,"#ff9a3a99"],[108,802,120,"#ff7a2a88"],[388,752,110,"#5aff8a77"]];
 function villageMap(){const X=n=>(n/7.56).toFixed(2)+"%",Y=n=>(n/13.44).toFixed(2)+"%";
@@ -2447,7 +2511,7 @@ async function ghostFight(l){await warmLevel(l.place);const gold0=P.gold;const w
  finally{ghost=null;Object.assign(P,was);refresh();music("title")}
  await message(r==="win"?"At Rest":"You Wake in a Pew",r==="win"?`The ghost of ${l.boss} bows its head, and is gone.\n${P.ghosts[l.place]?"Its candle burns a little brighter.":"On the altar, a candle lights itself."}`:"Somebody has put a blanket over you.\nNothing was lost. The ghost is still here, if you want it.","Continue",knightArt(r==="win"?"win":"down"),r==="win"?"wincard":"");
  if(r!=="win")return;P.ghosts[l.place]=(P.ghosts[l.place]||0)+1;refresh();
- if(LEVELS.every(x=>P.ghosts[x.place])&&!P.gear.includes("The Last Candle")){P.gear.push("The Last Candle");refresh();sfx("fanfare");await message("Every Candle Lit","Four small flames, and nobody left to be afraid of.\nWhen you turn to go, there is a fifth. It's burning for you.\n\nThe Last Candle (accessory): a little of everything. When you should fall, it goes out instead.","Take it",knightArt("win"),"wincard")}}
+ if(LEVELS.every(x=>P.ghosts[x.place])&&!P.gear.includes("The Last Candle")&&!P.used.includes("The Last Candle")){P.gear.push("The Last Candle");refresh();sfx("fanfare");await message("Every Candle Lit","Four small flames, and nobody left to be afraid of.\nWhen you turn to go, there is a fifth. It's burning for you.\n\nThe Last Candle (accessory): a little of everything. When you should fall, it goes out instead.","Take it",knightArt("win"),"wincard")}}
 async function church(){const out=enterRoom("church");try{await church_()}finally{out()}}
 async function church_(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_idle"),castle:CAS("helm"),theater:CAS("jester_idle")};
  while(true){const n=STATS.reduce((a,[k])=>a+P.st[k]-1,0),gs=LEVELS.filter(l=>LVL[l.place].wins()>0);
@@ -2460,26 +2524,68 @@ async function church_(){const pics={forest:S("werewolf_0"),volcano:VOL("dragon_
   if(v==="respec"){if(await ask("Respec",`Take back all ${n} point${n>1?"s":""} and spend them again? It's free.\nYour skills and gear stay with you.`,"Respec","Keep my stats")){
     keepShare(()=>{for(const[k]of STATS){P.pts+=P.st[k]-1;P.st[k]=1}});sfx("heal");refresh();await character()}}
   else await ghostFight(gs.find(l=>l.place===v))}}
-// ---------------------------------------------------------------- the witch's house
+// ---------------------------------------------------------------- brewing, in the back of the potion store
 // two flasks into the pot, and a pinch of something. What you've made before is written on the wall
-async function witch(){let a=null,b=null,h="none",say="Two flasks in, one flask out. Try not to breathe the green one.";
+async function brewing(){let a=null,b=null,h="none",say="Two flasks in, one flask out. Try not to breathe the green one.";
  const base=()=>Object.entries(P.items).filter(([n,c])=>c>0&&POTIONS[n].price),left=n=>P.items[n]-(a===n)-(b===n);
- const out=enterRoom("witch");return new Promise(res=>{const d=roomSheet("");d.firstChild.classList.add("invc","witch");
+ const out=enterRoom("misc");return new Promise(res=>{const d=roomSheet("");d.firstChild.classList.add("invc","craft");
  const draw=()=>{const nm=a&&b?mixName(a,b,h):null,known=nm&&P.brews[nm],cost=HERBS[h].g,sl=(n,k)=>`<button class="wslot${n?" on":""}" data-out="${k}">${n?esc(n):"Pick a flask"}</button>`,top=d.scrollTop;
-  d.firstChild.innerHTML=`<h2 class="engrave">The Witch</h2><div class="rule"></div>
+  d.firstChild.innerHTML=`<h2 class="engrave">Brewing</h2><div class="rule"></div>
   <p class="wsay" aria-live="polite">${esc(say)}</p><div class="wslots">${sl(a,"a")}<i>+</i>${sl(b,"b")}</div>
   <div class="item brewed${nm?" eq":" none"}"><div><b>${known?esc(nm):nm?"???":"Nothing yet"}</b><span class="small">${known?esc(POTIONS[nm].desc):nm?"You've never made this one.":"Put in two flasks."}</span></div><button class="gold" data-brew="1" ${nm&&P.gold>=cost?"":"disabled"}>${nm&&P.gold<cost?`Need ${cost} G`:cost?`Brew · ${cost} G`:"Brew"}</button></div>
   <h3 class="sec">YOUR FLASKS</h3>${base().length?`<div class="wfl">${base().map(([n])=>`<button data-in="${esc(n)}" ${left(n)>0&&!(a&&b)?"":"disabled"}><b>${esc(n)} <em class="cnt">×${left(n)}</em></b><small>${esc(POTIONS[n].desc.replace(/^Throw it\. /,""))}</small></button>`).join("")}</div>`:'<p class="small">You have nothing to put in the pot.</p>'}
   <h3 class="sec">A PINCH OF</h3><div class="herbs">${Object.entries(HERBS).map(([k,x])=>`<button data-h="${k}" class="${k===h?"on":""}"><b>${x.n}</b><small>${x.g?x.g+" G · ":""}${x.d}</small></button>`).join("")}</div>
-  ${Object.keys(P.brews).length?`<h3 class="sec">ON THE WALL</h3><p class="small">${P.recipes.length?`Strange ones found: ${P.recipes.length} of ${Object.keys(SECRETS).length}`:"Some pairs make something nobody expects."}</p>`+Object.entries(P.brews).map(([n,[x,y,z]])=>`<div class="item"><div><b>${esc(n)}</b><span class="small">${esc(x)} + ${esc(y)}${z&&z!=="none"?` + ${HERBS[z].n}`:""}</span></div></div>`).join(""):""}
-  <div class="row"><button data-buy="1">Buy flasks</button><button class="gold" data-x="1">Leave</button></div>`;d.scrollTop=top};
+  ${Object.keys(P.brews).length?`<h3 class="sec">MADE BEFORE</h3><p class="small">${P.recipes.length?`Strange ones found: ${P.recipes.length} of ${Object.keys(SECRETS).length}`:"Some pairs make something nobody expects."}</p>`+Object.entries(P.brews).map(([n,[x,y,z]])=>`<div class="item"><div><b>${esc(n)}</b><span class="small">${esc(x)} + ${esc(y)}${z&&z!=="none"?` + ${HERBS[z].n}`:""}</span></div></div>`).join(""):""}
+  <div class="row"><button class="gold" data-x="1">Back to the store</button></div>`;d.scrollTop=top};
  d.onclick=async e=>{const t=e.target.closest("button");if(!t||t.disabled)return;const z=t.dataset;
   if(z.x){d.remove();out();return res()}
-  if(z.buy){d.style.display="none";const st=STORES[0];await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id});d.style.display=""}
   if(z.in){if(!a)a=z.in;else b=z.in;sfx("clack",{vol:.3})}if(z.out==="a"){a=b;b=null}if(z.out==="b")b=null;if(z.h){h=z.h;sfx("ping",{vol:.15})}
   if(z.brew){const s=secretOf(a,b),nw=!P.brews[mixName(a,b,h)],n=learnBrew(a,b,h),q=h==="yolk"?2:1;P.gold-=HERBS[h].g;P.items[a]--;P.items[b]--;P.items[n]=(P.items[n]||0)+q;if(!POTIONS[n].mix)P.brews[n]=[a,b,h];
-   sfx("glass",{vol:.4});sfx("riser",{vol:.35});if(s&&!P.recipes.includes(s)){P.recipes.push(s);sfx("fanfare",{vol:.5});say=`She stops stirring. "Where did you learn that?" You made ${n}!`}else say=nw?`It bubbles, thinks about it, and settles. ${n}${q>1?", twice":""}.`:`Another ${n}${q>1?". Two of them":""}.`;
+   sfx("glass",{vol:.4});sfx("riser",{vol:.35});if(s&&!P.recipes.includes(s)){P.recipes.push(s);sfx("fanfare",{vol:.5});say=`The whole store goes quiet. "Where did you learn that?" You made ${n}!`}else say=nw?`It bubbles, thinks about it, and settles. ${n}${q>1?", twice":""}.`:`Another ${n}${q>1?". Two of them":""}.`;
    a=b=null;refresh()}
+  draw()};draw()})}
+// ---------------------------------------------------------------- the workshops: join two things into one
+const JOIN={weapons:{t:"w",title:"The Forge",verb:"Fuse",pick:"Pick a weapon",list:()=>P.weapons.filter(n=>n!=="Bare Hands"),head:"YOUR WEAPONS",say:"Two go into the fire. One comes out.",none:"Bring two weapons, and we'll see what they make.",done:n=>`The hammer rings for a long time. You made the ${n}!`,rare:n=>`The smith puts down the hammer. "I've only heard stories." You made ${n}!`},
+ armor:{t:"g",title:"The Workbench",verb:"Combine",pick:"Pick a piece",list:()=>P.gear.filter(n=>GEAR[n].slot!=="acc"),head:"YOUR ARMOR & SHIELDS",say:"Armor goes with armor, shields with shields. Two become one.",none:"Bring two pieces, and they'll be cut and sewn into one.",done:n=>`Snip, stitch, clang. You made the ${n}!`,rare:n=>`"Turn around. Let me look at you." You made ${n}!`},
+ acc:{t:"g",title:"The Jeweler's Table",verb:"Link",pick:"Pick a trinket",list:()=>P.gear.filter(n=>GEAR[n].slot==="acc"),head:"YOUR TRINKETS",say:"Two trinkets, one clasp. It only takes up one place on you.",none:"Bring two trinkets, and they'll be linked into one.",done:n=>`A tiny click. You made the ${n}!`,rare:n=>`They pull toward each other before anyone touches them. You made ${n}!`},
+ skills:{t:"s",title:"The Dojo",verb:"Combine",pick:"Pick a skill",list:()=>P.skills.filter(n=>!SKILLS[n].path),head:"YOUR SKILLS",say:"Two skills, one breath. You keep the ones you know.",none:"Learn two skills first.",done:n=>`Again. Again. Again. There. You learned ${n}!`,rare:n=>`The trainer bows to you. "I have nothing to add." You learned ${n}!`}};
+const partText=(t,n)=>t==="w"?wLine(n):t==="s"?SKILLS[n].desc:[gearText(GEAR[n]),GEAR[n].fx||!gearText(GEAR[n])?GEAR[n].desc:""].filter(Boolean).join(". ");
+const madeText=(t,o)=>t==="s"?`${o.desc} ${o.mp?`Costs ${o.mp} MP.`:""}${o.once?" Once a fight.":o.cd?` Rest ${o.cd} turn${o.cd>1?"s":""} after.`:""}`:t==="g"?[gearText(o),arr(o.notes).join(" ")].filter(Boolean).join(". "):[wLine(o),arr(o.notes).join(" ")].filter(Boolean).join(". ");
+// take the parts away and put the new thing where they were
+function swapIn(t,parts,n){if(t==="s"){P.skills.push(n);let i=P.slots.indexOf(null);if(i<0)i=P.slots.findIndex(x=>parts.includes(x));if(i>=0)P.slots[i]=n;return}
+ const gone=parts.filter(x=>x!=="Bare Hands");for(const x of gone)if(!P.used.includes(x))P.used.push(x);
+ if(t==="g"){const at=Object.keys(P.wear).filter(k=>gone.includes(P.wear[k]));P.gear=[...P.gear.filter(x=>!gone.includes(x)),n];for(const k of at)P.wear[k]=null;if(at.length)P.wear[at[0]]=n}
+ else{const held=parts.includes(P.eq);P.weapons=[...P.weapons.filter(x=>!gone.includes(x)),n];if(held)P.eq=n}
+ recalc()}
+async function joining(id){const J=JOIN[id],t=J.t;let a=null,b=null,say=J.say,last=null;const out=enterRoom(id);
+ return new Promise(res=>{const d=roomSheet("");d.firstChild.classList.add("invc","craft");
+ const fits=n=>n!==a&&n!==b&&!(a&&b)&&!(a&&t==="g"&&GEAR[n].slot!==GEAR[a].slot);
+ const draw=()=>{const o=a&&b?made(t,a,b,1):null,sec=o&&o.secret&&P.found.includes(o.secret),x=sec?made(t,a,b):o,cost=o?joinCost(t,a,b):0,l=[...J.list()].reverse(),top=d.scrollTop,sl=(n,k)=>`<button class="wslot${n?" on":""}" data-out="${k}">${n?esc(n):J.pick}</button>`;
+  d.firstChild.innerHTML=`<h2 class="engrave">${J.title}</h2><div class="rule"></div><p class="wsay" aria-live="polite">${esc(say)}</p><div class="wslots">${sl(a,"a")}<i>+</i>${sl(b,"b")}</div>
+  <div class="item brewed${o||last?" eq":" none"}"><div><b>${o?sec?esc(x.name):"???":last?esc(last):"Nothing yet"}</b><span class="small">${o?esc(madeText(t,x)):last?esc(madeText(t,TBL(t)[last])):t==="s"?"Pick two skills. The first one goes first.":"Pick two. The first one gives it its name."}</span></div>${o?`<button class="gold" data-make="1" ${P.gold>=cost?"":"disabled"}>${P.gold<cost?`Need ${cost} G`:`${J.verb} · ${cost} G`}</button>`:""}</div>
+  <h3 class="sec">${J.head} · ${P.gold} G</h3>${l.length>1||a?`<div class="wfl">${l.map(n=>`<button data-in="${esc(n)}" class="${n===a||n===b?"on":""}" ${fits(n)||n===a||n===b?"":"disabled"}><b>${esc(n)}</b><small>${esc(partText(t,n))}${(t==="w"?P.eq===n:t==="g"&&slotOf(n))?" · In use":""}</small></button>`).join("")}</div>`:`<p class="small">${J.none}</p>`}
+  ${foundLine(t)}<div class="row"><button class="gold" data-x="1">Back to the store</button></div>`;d.scrollTop=top};
+ d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;const z=q.dataset;
+  if(z.x){d.remove();out();return res()}
+  if(z.in){last=null;if(z.in===a){a=b;b=null}else if(z.in===b)b=null;else if(!a)a=z.in;else b=z.in;sfx("clack",{vol:.3})}if(z.out==="a"){a=b;b=null}if(z.out==="b")b=null;
+  if(z.make){const cost=joinCost(t,a,b);if(P.gold<cost)return;P.gold-=cost;const n=learnMade(t,a,b),o=TBL(t)[n];swapIn(t,[a,b],n);sfx("clack",{vol:.6});sfx(o.first?"fanfare":"riser",{vol:.45});say=(o.first?J.rare:J.done)(n);delete o.first;last=n;a=b=null;refresh();d.scrollTop=0}
+  draw()};draw()})}
+const foundLine=t=>{const n=P.found.filter(x=>x.startsWith(t+":")).length,of=t==="e"?Object.keys(WAKE).length:Object.keys(RARE_[t]).length;return `<p class="small fnd">${n?`Strange ones found: ${n}${t==="g"?"":` of ${of}`}`:"Some pairs make something nobody expects."}</p>`};
+const WORK={misc:{btn:"Brew flasks",go:()=>brewing()},weapons:{btn:"Fuse weapons",go:joining},armor:{btn:"Combine armor",go:joining},acc:{btn:"Link trinkets",go:joining},skills:{btn:"Combine skills",go:joining}};
+// ---------------------------------------------------------------- the Enchanter: magic, put into the weapon you carry
+async function enchanter(){let a=P.eq,k=null,say="Hold it over the light. It will tell you what it wants.",last=null;const out=enterRoom("witch");
+ return new Promise(res=>{const d=roomSheet("");d.firstChild.classList.add("invc","craft");
+ const on=x=>!!RUNES[x].f.el&&arr(WEAPONS[a].el).includes(RUNES[x].f.el)&&(WEAPONS[a].en||[]).includes(x);
+ const draw=()=>{if(k&&on(k))k=null;const o=k?made("e",a,k,1):null,sec=o&&o.secret&&P.found.includes(o.secret),x=sec?made("e",a,k):o,cost=runeCost(a),top=d.scrollTop,cur=WEAPONS[a];
+  d.firstChild.innerHTML=`<h2 class="engrave">The Enchanter</h2><div class="rule"></div><p class="wsay" aria-live="polite">${esc(say)}</p>
+  <div class="item brewed eq"><div><b>${o?sec||!o.secret?esc(x.name):"???":esc(a)}</b><span class="small">${esc(madeText("w",x||{...cur,notes:cur.made?cur.notes:WNOTES(cur)}))}</span></div>${o?`<button class="gold" data-make="1" ${P.gold>=cost?"":"disabled"}>${P.gold<cost?`Need ${cost} G`:`Enchant · ${cost} G`}</button>`:""}</div>
+  <h3 class="sec">MAGIC · ${P.gold} G</h3><div class="wfl">${Object.entries(RUNES).map(([n,r])=>`<button data-r="${n}" class="${n===k?"on":""}" ${on(n)?"disabled":""}><b>${r.n}</b><small>${on(n)?"Already in it.":r.d}</small></button>`).join("")}</div>
+  <h3 class="sec">YOUR WEAPONS</h3><div class="wfl">${[...P.weapons].reverse().map(n=>`<button data-in="${esc(n)}" class="${n===a?"on":""}"><b>${esc(n)}</b><small>${esc(wLine(n))}${n===P.eq?" · In use":""}</small></button>`).join("")}</div>
+  ${foundLine("e")}<div class="row"><button class="gold" data-x="1">Leave</button></div>`;d.scrollTop=top};
+ d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;const z=q.dataset;
+  if(z.x){d.remove();out();return res()}
+  if(z.in){a=z.in;sfx("clack",{vol:.3})}if(z.r){k=k===z.r?null:z.r;sfx("ping",{vol:.15})}
+  if(z.make){const cost=runeCost(a);if(P.gold<cost)return;P.gold-=cost;const n=learnMade("e",a,k),o=WEAPONS[n];swapIn("w",[a],n);sfx("glass",{vol:.4});sfx(o.first?"fanfare":"charge",{vol:.45});say=o.first?`The candles all go out, and come back a different color. You're holding the ${n}.`:`The light sinks into it. It's the ${n} now.`;delete o.first;a=n;k=null;refresh();d.scrollTop=0}
   draw()};draw()})}
 // ---------------------------------------------------------------- the Games hall
 const bestOfGame=(k,v)=>{const was=P.best[k]||0;if(v>was)P.best[k]=v;return v>was};
@@ -2564,7 +2670,7 @@ async function threeCups(){const bet=await new Promise(res=>{const d=sheet(`<h2 
   cups.forEach(x=>x.classList.remove("up"));refresh();await wait(350)}
  d.remove()}
 // ---- won a strange way? Something strange turns up
-async function oddPrize(){const w=P.lastWin;P.lastWin=null;if(!w)return;const pl=P.place,add=(l)=>{if(!l.includes(pl)&&pl!=="theater")l.push(pl)},give=async(n,t)=>{if(P.weapons.includes(n))return;P.weapons.push(n);refresh();sfx("fanfare");await message("Something Strange",t,"Take it",knightArt("win"),"wincard");await offerEquip(n)};
+async function oddPrize(){const w=P.lastWin;P.lastWin=null;if(!w)return;const pl=P.place,add=(l)=>{if(!l.includes(pl)&&pl!=="theater")l.push(pl)},give=async(n,t)=>{if(P.weapons.includes(n)||P.used.includes(n))return;P.weapons.push(n);refresh();sfx("fanfare");await message("Something Strange",t,"Take it",knightArt("win"),"wincard");await offerEquip(n)};
  if(w.eq==="Rusty Dagger")add(P.odd.dagger);if(WEAPONS[w.eq]?.fist)add(P.odd.fists);
  if(P.odd.dagger.length>=3)await give("Hero's Dagger","The rust falls off your old dagger all at once.\nUnderneath, there is writing. It's your name.");
  if(P.odd.fists.length>=3)await give("Champion's Fists","Somebody has left a pair of golden wraps on a rock.\nThe note says: \"I can't believe I just saw that.\"");
@@ -2582,11 +2688,11 @@ function village(){return new Promise(res=>{leaveVillage=res;P.place="village";r
   bar(d.querySelector("#vhp"),P.hp,P.maxhp,"HP","var(--hp)");bar(d.querySelector("#vmp"),P.mp,P.maxmp,"MP","var(--mp)")};
  d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;try{const v=b.dataset.v;
   if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");await wait(RM?0:180)}}
-  if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id});draw()}
+  if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id,work:WORK[st.id]});draw()}
   else if(v==="me"){await character();draw()}
   else if(v==="bag"){await inventory();draw()}
   else if(v==="church"){await church();draw()}
-  else if(v==="witch"){await witch();draw()}
+  else if(v==="ench"){await enchanter();draw()}
   else if(v==="games"){await games();draw()}
   else if(v==="menu"){menu();}
   else if(v==="rest"){P.hp=P.maxhp;P.mp=P.maxmp;sfx("heal");if(knows("Campfire Song"))P.rested=1;refresh();const out=enterRoom("rest",1);
@@ -2701,7 +2807,7 @@ function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k
   if(o==="close")d.remove();else if(o==="help"){d.remove();tutorial()}
   else if(o==="dgold"){P.gold+=100;refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`${P.gold} G`;sfx("coin")}
   else if(o==="dlv"){gainXP(XP_NEED(P.lv)-P.xp);refresh();b.querySelector("small")||b.insertAdjacentHTML("beforeend","<small></small>");b.querySelector("small").textContent=`Now LV ${P.lv}`;sfx("ping",{vol:.3})}
-  else if(o==="dskill"){P.skills=Object.keys(SKILLS);recalc();refresh();b.textContent="Learned";sfx("ping",{vol:.3})}
+  else if(o==="dskill"){P.skills=[...new Set([...P.skills,...Object.keys(SKILLS).filter(n=>!SKILLS[n].made)])];recalc();refresh();b.textContent="Learned";sfx("ping",{vol:.3})}
   else if(o==="dbag"){for(const n in POTIONS)if(POTIONS[n].price)P.items[n]=(P.items[n]||0)+5;refresh();sfx("clack",{vol:.3})}
   else if(o==="dvil"){if(busy||$("village"))return;d.remove();village()}
   else if(o==="habits"){d.remove();habitsSheet()}
