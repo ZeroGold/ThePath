@@ -1,13 +1,13 @@
 // who stands on the stage, and every attack in the game
 const CAST={"goblin": {"bg": "forest", "h": 200, "p": {"idle": "goblin_idle", "ready": "goblin_alert", "hurt": "goblin_hurt"}}, "slime": {"bg": "forest", "h": 190, "p": {"idle": "slime_idle", "ready": "slime_slither", "hurt": "slime_hurt"}}, "thief": {"bg": "forest", "h": 215, "p": {"idle": "thief_idle", "ready": "thief_sneak", "hurt": "thief_hurt"}}, "dog": {"bg": "forest", "h": 185, "p": {"idle": "dog_idle", "ready": "dog_snarl", "hurt": "dog_hurt"}}, "hound": {"bg": "forest", "h": 230, "p": {"idle": "hound_idle", "ready": "hound_a"}}, "wolf": {"bg": "forest", "h": 262, "p": {"idle": "wolf_idle", "howl": "wolf_howl"}}, "imp": {"bg": "volcano", "h": 205, "p": {"idle": "imp_idle"}}, "bat": {"bg": "volcano", "h": 190, "p": {"idle": "bat_idle"}}, "magma": {"bg": "volcano", "h": 190, "p": {"idle": "magma_idle"}}, "lava": {"bg": "volcano", "h": 235, "p": {"idle": "lava_idle"}}, "cultist": {"bg": "volcano", "h": 225, "p": {"idle": "cultist_idle", "ready": "cultist_a"}}, "dragon": {"bg": "volcano", "h": 285, "p": {"idle": "dragon_idle", "howl": "dragon_roar"}}, "squire": {"bg": "castle", "h": 220, "p": {"idle": "squire_idle"}}, "archer": {"bg": "castle", "h": 220, "p": {"idle": "archer_idle"}}, "stalker": {"bg": "castle", "h": 220, "p": {"idle": "stalker_idle"}}, "wraith": {"bg": "castle", "h": 225, "p": {"idle": "wraith_idle"}}, "dread": {"bg": "castle", "h": 245, "p": {"idle": "dread_idle"}}, "sentinel": {"bg": "castle", "h": 230, "p": {"idle": "sentinel_idle"}}, "warden": {"bg": "castle", "h": 262, "p": {"idle": "warden_idle"}}, "knight": {"bg": "castle", "h": 262, "p": {"idle": "knight_idle"}, "alt": 230}, "hollow": {"bg": "castle", "h": 262, "p": {"idle": "hollow_idle"}, "alt": 230}, "jester": {"bg": "theater", "h": 262, "p": {"idle": "jester_idle"}}, "jack": {"bg": "theater", "h": 240, "p": {"idle": "jack_idle"}}};
 const CATALOG=[
-["weapons","Weapons","A plain attack with each kind of weapon. Only the hammer is ever seen.",[
+["weapons","Weapons","A plain attack with each kind of weapon.",[
  {"n": "Sword", "act": "blade", "u": "Swords and blades", "who": "goblin"},
  {"n": "Dagger", "act": "dagger", "u": "Two quick cuts, one hand", "who": "goblin"},
  {"n": "Twin daggers", "act": "twin", "u": "One from each side", "who": "goblin"},
  {"n": "Rapier and spear", "act": "thrust", "u": "One straight stab", "who": "goblin"},
  {"n": "Axe", "act": "chop", "u": "Splits from above", "who": "goblin"},
- {"n": "Hammer", "act": "smash", "u": "Falls out of the sky", "who": "goblin"},
+ {"n": "Hammer", "act": "smash", "u": "Flattens them", "who": "goblin"},
  {"n": "Hammer, big hit", "act": "smash", "u": "A critical or a weakness", "who": "goblin", "o": {"big": true}},
  {"n": "Frying pan", "act": "bonk", "u": "Bonk", "who": "goblin"},
  {"n": "Staff", "act": "staff", "u": "A blunt hit with a spark", "who": "goblin"},
