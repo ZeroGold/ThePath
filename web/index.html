@@ -650,10 +650,10 @@ Object.assign(LVL,{
   fall:"THE BLACK KNIGHT FALLS",win:"The armor drops, piece by piece. There was never anyone inside.",rewards:ph=>knightRewards(ph),wins:()=>P.kwins||0},
  theater:{key:"theater",n:4,name:"The Mirror Theater",boss:"Jester",flip:1,road:"Cold glass closes over your face like water. On the other side, everything is the wrong way round…",
   salesman:[["Hi-Potion","p"],["Potion","p"],["Ether","p"],["Strength Tonic","p"],["Iron Draught","p"],["Swift Brew","p"],["Feather","g"],["Spiked Shield","g"]],
-  salesSay:"?sesnel eht fo edis siht no era uoy ,doog hO",data:()=>JESTER,phHP:45,phATK:3,eyes:()=>[[392,173,7],[422,166,7]],eyeCol:["#d8a0ff","#a040ff"],assets:THE_ASSETS,cine:THE("forest_mirror"),
+  salesSay:"?sesnel eht fo edis siht no era uoy ,doog hO",data:()=>JESTER,phHP:45,phATK:3,eyes:()=>[[426,151,7],[451,150,7]],eyeCol:["#d8a0ff","#a040ff"],assets:THE_ASSETS,cine:THE("forest_mirror"),
   clock:MASK,clockSvg:maskSvg,clockMax:"The mask has shattered!",clockNext:"It changes in",clockTitle:"The Mask Changes",clockText:"Every seat is empty. Every mask has turned to look at you.\nThe Jester grows stronger…",
-  endText:ph=>`Footlights. A stage. Slow, lonely clapping.\n\nIT'S THE JESTER!\nHis mask is ${MASK[ph].toLowerCase()}.`,hint:"He does everything you don't.",
-  fall:"THE JESTER FALLS",win:"He takes one last bow, and does not get up.\nIn the empty seats, every mask is smiling.",rewards:ph=>jesterRewards(ph),wins:()=>P.jwins||0}});
+  endText:ph=>`Footlights. A stage. Slow, lonely clapping.\n\nIT'S THE JESTER!\nHer mask is ${MASK[ph].toLowerCase()}.`,hint:"She does everything you don't.",
+  fall:"THE JESTER FALLS",win:"She takes one last bow, and does not get up.\nIn the empty seats, every mask is smiling.",rewards:ph=>jesterRewards(ph),wins:()=>P.jwins||0}});
 // nobody knows the last one's name until he has been beaten
 const bossNm=L=>L.key==="theater"&&!P.jwins?"???":L.boss;
 let ghost=null;   // the level whose boss you are fighting as a ghost in the church
@@ -693,7 +693,7 @@ Object.assign(LVL.castle,{
 Object.assign(LVL.theater,{
  prop:ph=>`<image href="${THE("mask_"+(ph+1))}" x="236" y="${GY-30}" width="22" height="31"/>`,
  track(){const p=(n,x,w,h,dy=0)=>`<image href="${THE(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`,g=x=>`<image href="${THE("floor_long")}" x="${x}" y="${GY-14}" width="272" height="64"/>`;
-  strip({sky:THE("castle_mirror"),mid:"",glow:"#c070ff",lamp:"#c9b8ff",boss:CAS("jester_idle"),bw:106,bh:90,eyes:[[.478,.247],[.514,.237]],
+  strip({sky:THE("castle_mirror"),mid:"",glow:"#c070ff",lamp:"#c9b8ff",boss:CAS("jester_idle"),bw:106,bh:90,eyes:[[.519,.216],[.55,.214]],
    back:p("column",104,40,100,-6)+p("curtain_red",176,120,103,-6)+p("column",306,40,100,-6)+p("curtains",352,176,121,-6),
    ground:[-20,250].map(g).join(""),
    front:p("mirror",0,44,76,4)+p("footlight",64,15,36,4)+p("seats",92,68,45,4)+p("jack_in_box",172,40,49,4)+`<g id="clockProp"></g>`+p("footlight",266,15,36,4)+p("card_fan",288,34,24,4)+p("seat_broken",326,52,43,4)+p("candles",488,28,53,4)
@@ -712,11 +712,11 @@ function theEnd(){sfx("fanfare");music("title",1.5);return new Promise(res=>{con
  const d=sheet(`<h2 class="engrave">You Beat the Game!</h2><div class="rule"></div><p>The Werewolf, the Dragon and the Black Knight are gone.\nThe path is quiet. There is nothing left to fight.</p><div class="opts endl">${LEVELS.filter(l=>pics[l.place]).map(l=>`<button data-l="${l.place}"><img src="${pics[l.place]}" alt=""><span><b>Level ${l.n} · ${l.name}</b><small>${LVL[l.place].boss} beaten${LVL[l.place].wins()>1?` ×${LVL[l.place].wins()}`:""}</small></span></button>`).join("")}</div><div class="row"><button class="gold" data-v="vil">To the Village</button></div>`);
  d.firstChild.classList.add("wincard");
  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();res(b.dataset.l||null)}})}
-// there was nothing left to fight. Somebody laughs, the screen goes down the drain, and you're on his path
+// there was nothing left to fight. Somebody laughs, the screen goes down the drain, and you're on her path
 async function jesterCall(){const st=$("stage"),o=document.createElement("div");o.className="swirl";o.innerHTML='<i class="sw1"></i><i class="sw2"></i><b></b>';st.append(o);
  const things=[document.querySelector(".app"),$("layer")],load=warmLevel("theater"),H=HAS.call;
  $("layer").style.cssText="position:absolute;inset:0";   // a real box, or the Village drops off the screen as it turns
- music(null);await wait(300);if(ctx&&soundOn)haBuf("call");await wait(600);   // silence first (his voice is made here, while nothing moves)
+ music(null);await wait(300);if(ctx&&soundOn)haBuf("call");await wait(600);   // silence first (her voice is made here, while nothing moves)
  o.classList.add("dim");sfx("cackle",{vol:.8});const say=o.querySelector("b"),t0=performance.now(),until=s=>wait(Math.max(0,t0+s*1000-performance.now()));
  // a chuckle by your ear. Nothing. Then every "ha" lands with its letters, and the first three shake the screen
  for(let i=3;i<H.length;i++){await until(H[i][0]);const big=i<6,end=i===H.length-1,h=document.createElement("span");h.textContent=end?"HAAAA!":big?"HA!":"HA";
@@ -757,7 +757,7 @@ const JKIT={str:["Longsword","Wooden Shield","Leather Vest","Grudge Stone","Sage
  def:["Longsword","Spiked Shield","Chainmail","Ring of Vigor","Grudge Stone",["Iron Stance","Counter","Shield Bash"]]};
 function jesterF(items=P.items){const v=k=>P.st[k]-1,st={str:1+v("int"),int:1+v("str"),dex:1+v("def")+v("con"),con:1,def:1+v("dex")},top=["str","int","dex","def"].reduce((a,b)=>st[b]>st[a]?b:a),[eq,shield,armor,acc1,acc2,skills]=JKIT[top];
  return fighter(st,{eq,weapons:[eq],wear:{armor,shield,acc1,acc2},skills,items:{...items}})}
-// the Jester: how rarely you do each kind of thing is how much he likes it
+// the Jester: how rarely you do each kind of thing is how much she likes it
 const OPPMOVE={hit:"Attack",spell:"Fireball",big:"Crushing Blow",guard:"Guard",heal:"Second Wind",buff:"War Cry",trick:"Shadowstep"};
 function unlearned(){const c={hit:0,spell:0,big:0,guard:0,heal:0,buff:0,trick:0};let n=0;for(const m of["well","hurt"])for(const[k,w]of learned(m,1)){c[MOVEKIND[k]]+=w;n+=w}
  return Object.entries(c).map(([k,w])=>[OPPMOVE[k],(k==="hit"||k==="spell"||k==="big"?1:.45)/(.12+w/n)])}
@@ -1133,8 +1133,8 @@ let cath=null;function cathedral(){if(cath&&cath.context===ctx)return cath;const
 const HAS={call:[[0,.2,88,.2],[.27,.2,82,.17],[.54,.26,74,.14],[1.5,.55,92,1],[2.1,.55,86,1],[2.7,.58,80,1],[3.3,.26,98,.8],[3.56,.23,106,.82],[3.79,.21,114,.85],[4,.19,124,.88],[4.19,.17,134,.9],[4.36,.16,146,.93],[4.52,1.5,150,1]],
  boss:[[0,.42,90,1],[.44,.42,82,1],[.88,.22,98,.8],[1.1,.2,108,.82],[1.3,.18,118,.85],[1.48,.17,130,.9],[1.65,1,138,1]],chuckle:[[0,.24,84,.9],[.32,.24,78,.8],[.64,.24,72,.7],[1.02,.4,64,.6]]};
 function laughWave(kind,sr){const H=HAS[kind],last=H[H.length-1],N=((last[0]+last[1]+.25)*sr)|0,out=[new Float32Array(N),new Float32Array(N)];
- // [pitch, mouth size, loudness left, right, late by (s), growl]: a giant, and two thinner voices either side of him
- for(const[pm,ms,gl,gr,late,gw]of[[1,.86,1,1,0,.55],[1.5,1.08,.42,.1,.013,.3],[2.02,1.22,.08,.34,.027,.2]]){
+ // [pitch, mouth size, loudness left, right, late by (s), growl]: her, a thinner voice to one side, and something far too low laughing along
+ for(const[pm,ms,gl,gr,late,gw]of[[2.45,1.17,1,1,0,.16],[3.4,1.32,.3,.08,.013,.1],[1.02,.9,.2,.34,.03,.5]]){
   const F=[[690,95,1],[1130,120,.8],[2350,190,2.6],[3250,260,2.2]].map(([f,bw,g])=>{const r=Math.exp(-Math.PI*bw/sr);return{a:2*r*Math.cos(2*Math.PI*f*ms/sr),b:-r*r,g:g*(1-r)*1.7,y:0,z:0}});
   let ph=0,cyc=0,prev=0,jit=1;
   for(const[at,d,f0,amp]of H){const n0=((at+late)*sr)|0,n=(d*sr)|0,long=d>.9;
@@ -1165,7 +1165,7 @@ function sfx(kind,o={}){if(!soundOn||!ctx)return;if(ctx.state!=="running")ctx.re
  ({whoosh:()=>noise("bandpass",400,2200,.12,.12,1.2,.8),
    // the Jester's laugh (see HAS). The chuckle is dry and close; the rest fills a huge empty room
    laugh:()=>ha("boss",0),chuckle:()=>ha("chuckle",0),cackle:()=>ha("call",1.3),
-   // his path opens: the floor drops out, brass that won't agree with itself, and a music box running down
+   // her path opens: the floor drops out, brass that won't agree with itself, and a music box running down
    arrive:()=>{out.connect(cathedral());tone("sine",150,30,.004,1.5,1);tone("triangle",300,60,.004,.5,.6);noise("lowpass",2600,120,.003,1.1,.8,.8);
     for(const[f,p]of[[73.4,.3],[110,.24],[155.6,.22],[220,.16],[311.1,.15],[415.3,.1]])for(const dt of[1,1.008]){const os=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();os.type="sawtooth";os.frequency.setValueAtTime(f*dt,t);os.frequency.linearRampToValueAtTime(f*dt*.94,t+2.4);
      fl.type="lowpass";fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(3200,t+.12);fl.frequency.exponentialRampToValueAtTime(260,t+2.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+2.4);os.connect(fl);fl.connect(g);g.connect(out);os.start(t);os.stop(t+2.45)}
@@ -1487,7 +1487,9 @@ function battle(name,E,isBoss){return new Promise(done=>{
  let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,over=false,pose=null;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
  const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name);
- const write=(t,cls="")=>{const e=document.createElement("div");e.className=cls;e.textContent=t;log.append(e);log.scrollTop=log.scrollHeight};
+ // the last two bosses share their lines; the Jester is a she
+ const she=t=>E.kind==="jester"?t.replace(/\b(He|he|His|his|Him|him)\b/g,m=>({He:"She",he:"she",His:"Her",his:"her",Him:"Her",him:"her"})[m]):t;
+ const write=(t,cls="")=>{const e=document.createElement("div");e.className=cls;e.textContent=she(String(t));log.append(e);log.scrollTop=log.scrollHeight};
  const usable=n=>{const x=SKILLS[n];if(!x||x.once&&B.once[n]||B.cd[n]&&B.turn+1<B.cd[n])return false;return !x.mp||P.mp>=x.mp||has("garnet")&&P.hp>x.mp*2};
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");c.dataset.heavy=B.heavy?1:"";c.dataset.weak=(E.weak||[]).join(" ");
   const it=c.querySelector("#itm");if(it)it.textContent=`${B.flasks} flask${B.flasks===1?"":"s"} left`;
@@ -1598,7 +1600,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
     // silence, then the wings
     stopG();dark.style.transition="opacity .25s";dark.style.opacity=.93;im.style.transition="filter .25s";im.style.filter="brightness(.3) drop-shadow(0 0 2px #b070ff)";await W8(450);sfx("heart",{vol:.7});await W8(600);
     im.style.transition="";im.style.transform="none";im.style.filter=LIT;im.src=E.pose.over}
-   else{// the footlights come up one by one, and he bows (black first, so his colors never show early)
+   else{// the footlights come up one by one, and she bows (black first, so her colors never show early)
     im.style.transition="none";im.style.filter="brightness(0)";im.src=E.idle;await im.decode().catch(()=>{});im.offsetWidth;im.style.transition="";
     for(let i=0;i<4;i++){sfx("clack",{vol:.4});dark.style.transition="none";dark.style.opacity=1-.17*(i+1);im.style.filter=`brightness(${.15+.2*i})`;await W8(330)}
     im.style.filter=LIT;sfx("chuckle",{vol:.5});if(!RM){im.style.transition="transform .5s ease-in-out,filter .5s";im.style.transform="translateY(4%) scale(1.04,.9)"}await W8(700);im.style.transform="none";await W8(700);aura.classList.add("grow");sfx("riser",{vol:.4});await W8(900);im.src=E.pose.over}
@@ -1700,14 +1702,14 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const fw=()=>WEAPONS[F.eq],fBase=()=>(asF(F,wDmg)+HS.grudge+(fw().wolf?Math.min(20,HS.turn*2):0))*HS.cry*HS.tonic*(HS.blade==="dark"?1.4:1);
  async function fSwing(mult=1,o={}){const n=fw().hits||1,v=fBase()*mult+HS.charge;HS.charge=0;HS.cloak=false;
   for(let i=0;i<n&&!over&&ehp>0;i++){if(i)await wait(300);await blow(v*(n>1?.6:1),{...o,sw:1,burn:HS.blade==="fire"||fw().el==="fire"&&fw().dragon,chill:HS.blade==="ice"})}
-  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write("The Hero Sword blazes in his hand… it strikes again!","bad");await blow(v,{sw:1,big:1})}}
+  if(fw().double&&!over&&ehp>0&&r100()<=fw().double){await wait(300);write(`The Hero Sword blazes in his hand… it strikes again!`,"bad");await blow(v,{sw:1,big:1})}}
  const fSpell=b=>{const v=b+asF(F,spellBonus)+HS.boost;HS.boost=0;return v};
  const canF=m=>{if(m==="Attack"||m==="Guard")return true;if(POTIONS[m])return HS.flasks>0&&HS.items[m]>0;const x=SKILLS[m];
   return !!x&&F.skills.includes(m)&&!(x.once&&HS.once[m])&&!(HS.cd[m]>HS.turn)&&(!x.mp||F.mp>=x.mp||asF(F,()=>has("garnet"))&&ehp>x.mp*2)};
  const fHeal=h=>{h=Math.min(E.hp-ehp,Math.round(h));ehp+=h;return h};
  async function doMove(m){const kn=E.kind==="knight",x=SKILLS[m],yr=kn?`your ${m}`:m,say=(t,cl="weak")=>write(t,cl);if(x){if(x.mp){if(F.mp>=x.mp)F.mp-=x.mp;else ehp-=x.mp*2}if(x.once)HS.once[m]=1;if(x.cd)HS.cd[m]=HS.turn+x.cd+1}
   const rest=async(snd,pose=E.kind==="knight"?E.hpose.over:E.pose.over)=>{sfx(snd,{vol:.45});if(pose)play(pose,900);bars();await wait(800)},Yr=yr[0].toUpperCase()+yr.slice(1);
-  if(POTIONS[m]){const p=POTIONS[m];HS.flasks--;HS.items[m]--;if(p.hp)say(`He drinks from ${kn?"a flask just like yours":"your own flask"} (+${fHeal(p.hp*1.5)} HP).`);else if(p.mp){F.mp=Math.min(F.maxmp,F.mp+p.mp);say("He drinks. His mana comes back.")}else{HS[p.buff]=p.buff==="tonic"?1.3:p.buff==="draught"?.7:15;say(`He drinks ${kn?"your ":"a "}${m}.`)}
+  if(POTIONS[m]){const p=POTIONS[m];HS.flasks--;HS.items[m]--;if(p.hp)say(`He drinks from ${kn?"a flask just like yours":"your own flask"} (+${fHeal(p.hp*1.5)} HP).`);else if(p.mp){F.mp=Math.min(F.maxmp,F.mp+p.mp);say(`He drinks. His mana comes back.`)}else{HS[p.buff]=p.buff==="tonic"?1.3:p.buff==="draught"?.7:15;say(`He drinks ${kn?"your ":"a "}${m}.`)}
    await rest("heal",null);if(fw().sip)await fSwing(.8);return}
   if(x&&x.k==="spell"&&/Fireball|Icicle|Lightning|Rock Spike|Life Drain/.test(m))say(`${kn?"The Black Knight":"The Jester"} casts ${yr}. It burns purple.`);
   switch(m){
@@ -1720,20 +1722,20 @@ function battle(name,E,isBoss){return new Promise(done=>{
    case "Meteor":HS.meteor=2;say(`He calls down ${yr}. It will land soon…`);return rest("riser");
    case "Crushing Blow":case "Finisher":case "Blood Strike":case "Payback":case "Ground Slam":{if(m==="Blood Strike")ehp=Math.max(1,ehp-Math.round(F.maxhp*.1));
     return fSwing(m==="Crushing Blow"?2:m==="Finisher"?1+1.5*(1-P.hp/P.maxhp):m==="Payback"?1+1.5*(1-ehp/E.hp):m==="Ground Slam"?1.3:2.2,{big:1,text:`${m.toUpperCase()}! He hits you for {d}!`})}
-   case "Flurry":say(kn?"A flurry. You know how this goes.":"He's everywhere at once!");for(let i=0;i<3&&!over&&ehp>0;i++){if(i)await wait(250);await blow(fBase()*.5)}return;
+   case "Flurry":say(kn?"A flurry. You know how this goes.":"She's everywhere at once!");for(let i=0;i<3&&!over&&ehp>0;i++){if(i)await wait(250);await blow(fBase()*.5)}return;
    case "Vital Strike":return fSwing(1,{crit:HS.popen,text:"He goes for the gap: {d}!"});
    case "Shock Strike":return fSwing(.9,{critUp:40,text:"A crackling strike hits you for {d}!"});
    case "Shield Bash":return blow(8+(F.st.def-1)*4+asF(F,armorDef)*2,{big:1,text:"His shield slams into you for {d}!"});
-   case "Second Wind":say(`${kn?`He uses ${yr}`:"The Jester laughs, and his wounds close"} (+${fHeal(E.hp*.12)} HP).`);return rest("heal",null);
-   case "War Cry":HS.cry=1.3;say(kn?"Your War Cry comes out of the empty helmet. His blows will land harder.":"The laughter drops, low and wrong. His blows will land harder.");return rest("brass");
+   case "Second Wind":say(`${kn?`He uses ${yr}`:"The Jester laughs, and her wounds close"} (+${fHeal(E.hp*.12)} HP).`);return rest("heal",null);
+   case "War Cry":HS.cry=1.3;say(kn?"Your War Cry comes out of the empty helmet. His blows will land harder.":"The laughter drops, low and wrong. Her blows will land harder.");return rest("brass");
    case "Iron Stance":HS.stance=.7;say(`${Yr}. He plants his feet.`);return rest("thud");case "Stone Skin":HS.skin=HS.turn+4;say(`${Yr}. His armor turns to stone.`);return rest("thud");
    case "Ice Wall":HS.wall=2;say(`${Yr} rises in front of him.`);return rest("glass");case "Magic Shield":HS.mshield=true;say(`${Yr} shimmers around him.`);return rest("glass");
    case "Fire Shield":HS.fshield=HS.turn+4;say(`${Yr}. Violet flames wreathe his armor.`);return rest("whoosh");
-   case "Shadowstep":if(r100()<=Math.min(95,60+(F.st.dex-1)*4)){HS.step=true;say(kn?"Your Shadowstep. He sinks into the smoke…":"The Jester steps into a mirror…")}else say("He tries to vanish, and stumbles.");if(spr&&HS.step){spr.style.transition="opacity .3s";spr.style.opacity=.35;setTimeout(()=>{if(!over)spr.style.opacity=""},1400)}return rest("whoosh",null);
+   case "Shadowstep":if(r100()<=Math.min(95,60+(F.st.dex-1)*4)){HS.step=true;say(kn?"Your Shadowstep. He sinks into the smoke…":"The Jester steps into a mirror…")}else say(`He tries to vanish, and stumbles.`);if(spr&&HS.step){spr.style.transition="opacity .3s";spr.style.opacity=.35;setTimeout(()=>{if(!over)spr.style.opacity=""},1400)}return rest("whoosh",null);
    case "Shadow Cloak":HS.cloak=true;say("Shadows cling to him. He's harder to hit.");return rest("whoosh",null);case "Flash":HS.pblind=true;say("A violet flash! You can hardly see him.");return rest("glass");
    case "Fire Blade":case "Ice Blade":case "Dark Blade":if(m==="Dark Blade")ehp=Math.max(1,ehp-Math.round(F.maxhp*.08));HS.blade=m.split(" ")[0].toLowerCase();HS.bladeT=HS.turn+5;say(`${Yr}. His weapon changes.`);return rest("charge");
    case "Static Shock":HS.stat=HS.turn+5;say(`${Yr}. Sparks crawl over his armor.`);return rest("charge");
-   default:HS.guard=m;say(kn?`He raises his guard. That's ${m==="Guard"?"how you stand":yr}.`:"The Jester crosses his blades in front of him.");sfx("clack",{vol:.4});await wait(600)}}
+   default:HS.guard=m;say(kn?`He raises his guard. That's ${m==="Guard"?"how you stand":yr}.`:"The Jester crosses her blades in front of her.");sfx("clack",{vol:.4});await wait(600)}}
  // the Jester's choice: whatever is worth the most right now (damage, or a heal, ward or buff when that's worth more)
  function worth(m){const you=HS.seen||60,mine=fBase()*(fw().hits?1.2:1)*E.size.dmg,sp=b=>(b+asF(F,spellBonus)+HS.boost)*E.size.dmg,hurt=ehp/E.hp,op=HS.popen?1.5:1,x=E.size.hp;
   if(POTIONS[m]){const p=POTIONS[m];return p.hp?Math.min(E.hp-ehp,p.hp*x)*(hurt<.6?.75:.3)/x:p.mp&&F.mp<12?mine*.8:p.buff==="tonic"&&HS.tonic===1?mine*1.1:p.buff==="draught"&&HS.draught===1?you/x*1.1:0}
@@ -1747,7 +1749,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(HS.pburn>0){HS.pburn--;if(await hurtYou(Math.max(1,Math.round((6+F.st.int-1)*E.size.dmg)),"The violet fire burns you ({d})."))return}
   if(HS.meteor>0&&--HS.meteor===0){await blow(Math.min(fSpell(45),HS.ref*1.8),{told:1,spell:1,big:1,text:"The meteor crashes down on you for {d}!"});if(over||ehp<=0)return}
   if(HS.turn===41)write(kn?"The smoke burns higher. He is losing patience.":"The Jester is done playing with you.","weak");
-  if(!kn&&!B.angry&&ehp<=E.hp/2){B.angry=true;HS.next=0;c.classList.add("hollow");write("A crack runs down his mask. The laughing stops.","weak");sfx("glass");sfx("thunder",{vol:.5});restSrc=E.pose.over;play(E.pose.over,900);await wait(900)}
+  if(!kn&&!B.angry&&ehp<=E.hp/2){B.angry=true;HS.next=0;c.classList.add("hollow");write("A crack runs down her mask. The laughing stops.","weak");sfx("glass");sfx("thunder",{vol:.5});restSrc=E.pose.over;play(E.pose.over,900);await wait(900)}
   if(kn&&!B.angry&&ehp<=E.hp/2){B.angry=true;HS.next=0;write("The smoke tears out of him in wings. He stops holding back.","weak");sfx("charge",{vol:.5});sfx("thunder",{vol:.5});play(E.hpose.over,1300);await wait(1200)}
   if(B.heavy){const h=B.heavy;B.heavy=null;bars();HS.next=rint(1,B.angry?2:3);
    if(h.boss){const x=BOSSED[h.boss];write(`${kn?"HOLLOW":"FINALE:"} ${h.boss.toUpperCase()}!`,"bad");for(let i=0;i<(x.n||1)&&!over&&ehp>0;i++){if(i)await wait(220);const n=await blow(HS.ref*x.m*HS.cry*HS.tonic,{told:1,heavy:!i,big:1,sw:1,spell:x.spell,burn:x.burn,cold:x.cold,crit:x.crit,text:x.t});if(x.drain&&n>0&&!over)write(`He heals twice as much (+${fHeal(n*x.drain)} HP).`,"weak")}HS.last=ehp;return done()}
@@ -1835,7 +1837,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  write(ghost?`The ghost of the ${here().boss} rises from the pews!`:isBoss?`The ${here().boss} blocks the path!`:`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
  if(preBuffs.length)sfx("heal");for(const n of preBuffs){const k=POTIONS[n].buff;B[k]=k==="tonic"?1.3:k==="draught"?.7:15;B.flasks--;write(BUFF_MSG[k])}preBuffs=[];bars();
  if(!isBoss){if(E.howl)howl("short");play(E.intro,1200);return}
- if(E.kind==="jester"){enter(jesterF());embody(E);bars();write("He tilts his head. Everything you are, he isn't.","weak");write({str:"You study. He swings.",int:"You swing. He schemes.",dex:"You stand your ground. He won't stand still.",con:"You burn out. He won't.",def:"You're quick. He can wait."}[HS.top],"weak")}
+ if(E.kind==="jester"){enter(jesterF());embody(E);bars();write("She tilts her head. Everything you are, she isn't.","weak");write({str:"You study. She swings.",int:"You swing. She schemes.",dex:"You stand your ground. She won't stand still.",con:"You burn out. She won't.",def:"You're quick. She can wait."}[HS.top],"weak")}
  if(E.kind==="knight"||E.kind==="jester")return bossIntro();
  // [dragon: intro] (her own intro goes here, before the Werewolf's)
  // her intro: a ridge in the dark, her wings folded around one glowing eye, the heat gathering, the wings spread, the roar and the eruption
