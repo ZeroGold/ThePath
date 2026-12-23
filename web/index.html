@@ -2842,17 +2842,19 @@ const key=(t,ks)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if
 const PAL={steel:["#170c1c","#8a3410","#ff9a2e","#ffe0a0","#ffffff"],violet:["#0c0418","#4a14a8","#a04cff","#dcb0ff","#ffffff"],blood:["#180206","#7a0412","#e8182c","#ff9a90","#fff4ee"],fire:["#200804","#a81c06","#ff6a14","#ffc84a","#fffbe0"],stone:["#120c0a","#5a4030","#a88462","#e8cfa8","#fff8e8"],wind:["#08141c","#2a6a78","#9adce0","#e4fcfa","#ffffff"]};
 class Stagecraft{
  // studio space is always 390 wide with the feet at y=372; oy says how far up the real canvas starts
- constructor(cv,{W=390,H=430,oy=0}={}){Object.assign(this,{fs:1,cues:[],k:1,q:2,cv,W,ground:372,speed:1,rm:false,H0:200,dom:null});this.g=cv.getContext("2d");const mk=()=>{const c=document.createElement("canvas");return[c,c.getContext("2d")]};[this.ac,this.ag]=mk();[this.fc,this.fg]=mk();[this.sc,this.sg]=mk();this.size(H,oy);this.reset()}
- size(H,oy){this.H=H;this.oy=oy;for(const c of[this.cv,this.ac,this.fc,this.sc]){c.width=Math.round(this.W*this.q);c.height=Math.round(H*this.q)}const q=this.q;for(const g of[this.g,this.ag,this.fg,this.sg]){g.setTransform(q,0,0,q,0,oy*q);g.dirty=null}}
- // work inside a box: x0,y0,x1,y1 on this layer. Whatever was there last time is cleared too
- area(g,x0,y0,x1,y1){const o=this.oy;x0=Math.max(0,Math.floor(x0));y0=Math.max(-o,Math.floor(y0));x1=Math.min(this.W,Math.ceil(x1));y1=Math.min(this.H-o,Math.ceil(y1));const b=x1>x0&&y1>y0?[x0,y0,x1,y1]:null,d=g.dirty;if(d)g.clearRect(d[0]-1,d[1]-1,d[2]-d[0]+2,d[3]-d[1]+2);g.dirty=b;return b}
- bodyBox(A,x=0){const h=this.H0*A.s*Math.max(1,A.sy)*1.5+20,w=this.H0*A.s*Math.max(1,A.sx)*1.6+Math.abs(A.bend||0)*A.s+Math.abs(A.whip||0)*A.s+x,z=1+Math.abs(A.rot||0);return[A.x-w*z,A.y-h-x,A.x+w*z,A.y+h*Math.abs(A.rot||0)*1.2+40+x]}
- lay(g,b,im){if(!b)return;const q=this.q,o=this.oy,x=Math.round(b[0]*q),y=Math.round((b[1]+o)*q),w=Math.round((b[2]-b[0])*q),h=Math.round((b[3]-b[1])*q);if(w>0&&h>0)g.drawImage(im,x,y,w,h,x/q,y/q-o,w/q,h/q)}
+ constructor(cv,{W=390,H=430,oy=0}={}){Object.assign(this,{fs:1,cues:[],k:1,q:2,cv,W,ground:372,speed:1,rm:false,H0:200,dom:null});this.g=cv.getContext("2d");const mk=()=>{const c=document.createElement("canvas");return[c,c.getContext("2d")]};[this.ac,this.ag]=mk();[this.fc,this.fg]=mk();[this.sc,this.sg]=mk();for(const c of[this.ac,this.fc,this.sc])c.width=c.height=1;this.spare=[];this.size(H,oy);this.reset()}
+ size(H,oy){this.H=H;this.oy=oy;const c=this.cv,q=this.q;c.width=Math.round(this.W*q);c.height=Math.round(H*q);this.g.setTransform(q,0,0,q,0,oy*q)}
+ // work inside a box: x0,y0,x1,y1. The layer is only as big as its box needs, so handing it on stays cheap
+ area(g,x0,y0,x1,y1,q=this.q){const o=this.oy;x0=Math.max(0,Math.floor(x0));y0=Math.max(-o,Math.floor(y0));x1=Math.min(this.W,Math.ceil(x1));y1=Math.min(this.H-o,Math.ceil(y1));if(x1<=x0||y1<=y0)return g.box=null;const c=g.canvas,X=Math.floor(x0*q),Y=Math.floor((y0+o)*q),w=Math.ceil(x1*q)-X,h=Math.ceil((y1+o)*q)-Y,b=[X/q,Y/q-o,(X+w)/q,(Y+h)/q-o];b.w=w;b.h=h;if(c.width<w||c.height<h){c.width=Math.max(c.width,Math.ceil(w/64)*64);c.height=Math.max(c.height,Math.ceil(h/64)*64)}else{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height)}g.setTransform(q,0,0,q,-X,o*q-Y);return g.box=b}
+ bodyBox(A,x=0){const im=A.img;if(!im||!im.width)return[0,0,0,0];const H=(this.sizeOf?this.sizeOf(im):215)*(A.fit||1),h=H*A.s*A.sy+3,w=im.width*H/im.height*A.s*A.sx/2+(Math.abs(A.bend||0)+Math.abs(A.whip||0)+Math.abs(A.ox||0))*A.s+3+x,c=Math.cos(A.rot||0),n=Math.sin(A.rot||0),X=[],Y=[];for(const[a,b]of[[-w,-h-x],[w,-h-x],[-w,4+x],[w,4+x]]){X.push(A.x+a*c-b*n);Y.push(A.y+a*n+b*c)}return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}
+ // no finer than the picture itself: a small picture drawn large has nothing more to show
+ fine(A){const im=A.img;return im&&im.height?clamp(1.3*im.height/((this.sizeOf?this.sizeOf(im):215)*(A.fit||1)*A.s*Math.max(.1,A.sy)),.7,this.q):this.q}
+ lay(g,b,im){if(b)g.drawImage(im,0,0,b.w,b.h,b[0],b[1],b[2]-b[0],b[3]-b[1])}
  tint(g,b){if(b)g.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
  wipe(g){g.clearRect(-9,-this.oy-9,this.W+18,this.H+18)}
  paint(g,im){g.drawImage(im,0,-this.oy,this.W,this.H)}
  full(g){g.fillRect(-200,-this.oy-200,this.W+400,this.H+400)}
- reset(){this.t=0;this.hold=0;this.P=[];this.done1={};this.act=null;this.cam={x:0,y:0,z:1,r:0};this.sh=0;this.actor={img:null,x:this.W/2,y:this.ground,s:1,sx:1,sy:1,bend:0,rot:0,flash:0,dark:0,light:0,lc:"#ff8a2e",lx:0,ly:1,a:1};this.ghosts=[];this.imp=null;this.vig=0;this.cut=null;this.decal=null}
+ reset(){this.t=0;this.hold=0;this.P=[];this.done1={};this.act=null;this.cam={x:0,y:0,z:1,r:0};this.sh=0;this.actor={img:null,x:this.W/2,y:this.ground,s:1,sx:1,sy:1,bend:0,rot:0,flash:0,dark:0,light:0,lc:"#ff8a2e",lx:0,ly:1,a:1};for(const q of this.ghosts||[])if(q.g)this.spare.push(q.g);this.ghosts=[];this.imp=null;this.vig=0;this.cut=null;this.decal=null}
  once(k,f){if(!this.done1[k]){this.done1[k]=1;f()}}
  stop(ms){this.hold=ms}
  shake(a){if(!this.rm)this.sh=Math.max(this.sh,a)}
@@ -2867,7 +2869,7 @@ class Stagecraft{
    if(this.gq){const[c,o,l]=this.gq;this.gq=null;if(!this.rm)this.ghosts.push({A:{...A},c,o,l,L:l})}
    const u=(t-this.t0)/130;if(this.prev&&u<1)for(const q of["x","y","s","sx","sy","bend","rot"])A[q]=lerp(this.prev[q],A[q],E.out(clamp(u)));this.fitOn=false}
   for(const p of this.P){p.l-=dt;p.vx*=Math.pow(p.drag,s);p.vy=p.vy*Math.pow(p.drag,s)+p.gy*s;p.x+=p.vx*s;p.y+=p.vy*s;p.rot+=p.vr*s;if(p.floor&&p.y>p.floor){p.y=p.floor;p.vy*=-.34;p.vx*=.6;p.vr*=.5}}this.P=this.P.filter(p=>p.l>0);
-  for(const q of this.ghosts)q.l-=dt;this.ghosts=this.ghosts.filter(q=>q.l>0);if(this.imp&&(this.imp.l-=16.67*this.speed)<=0)this.imp=null}
+  for(const q of this.ghosts)q.l-=dt;this.ghosts=this.ghosts.filter(q=>q.l>0||(q.g&&this.spare.push(q.g),false));if(this.imp&&(this.imp.l-=16.67*this.speed)<=0)this.imp=null}
  impact(o){if(this.rm||this.quick&&!this.big)return;const v={bg:"#140812",ray:"#4a1a18",body:"#fff2dc",x:195,y:236,r:80,l:this.big?62:44,seed:5,...o};this.imp=v}
  part(o){if(this.fitOn){const k=this.k,d=this.d;o={...o,x:195+((o.x??195)-195)*k*d,y:372+((o.y??372)-372)*k,vx:(o.vx||0)*d*(.4+.6*k),vy:(o.vy||0)*(.4+.6*k),r:(o.r||3)*(.35+.65*k)}}this.P.push({x:0,y:0,vx:0,vy:0,gy:0,drag:.95,rot:0,vr:0,r:3,l:400,L:o.l||400,k:"spark",c:PAL.steel,...o})}
  burst(n,f){for(let i=0;i<n;i++)this.part(f(i))}
@@ -2875,24 +2877,23 @@ class Stagecraft{
  dust(n,x,y,o={}){const{w=60,v=2.4,c=["#2a2238","#5a4e70","#8a7ea0"],r=19,l=720,up=.5}=o;this.burst(n,i=>{const u=(i+.5)/n*2-1;return{k:"puff",x:x+u*w*.4,y:y-rnd(0,6),vx:u*v*rnd(.6,1.4),vy:-rnd(.1,1)*up,drag:.94,r:r*rnd(.6,1.25)*(1.1-.4*Math.abs(u)),l:l*rnd(.6,1.1),L:l,c,rot:rnd(0,6)}})}
  rocks(n,x,y,c=PAL.stone,v=8){this.burst(n,()=>{const A=-Math.PI/2+rnd(-1.15,1.15),V=v*rnd(.45,1.2),m=Array.from({length:6},(_,i)=>[i/6*TAU+rnd(-.25,.25),rnd(.6,1.1)]);return{k:"rock",x:x+rnd(-26,26),y,vx:Math.cos(A)*V,vy:Math.sin(A)*V,gy:.42,drag:.99,r:rnd(3,10),vr:rnd(-.25,.25),l:900,L:900,c,m,floor:this.ground+rnd(-4,18)}})}
  // ---- drawing
- // a body drawn in thin bands, so it can bend from the feet up instead of sliding like a card
- drawBody(g,A,tint,pic){const im=A.img;if(!im||!im.width)return;const src=pic||im,pd=pic?pic.pad:0,hgt=this.sizeOf?this.sizeOf(im):215,w0=im.width*(hgt/im.height)*(A.fit||1),h0=hgt*(A.fit||1),n=54,w=w0*A.s*A.sx,h=h0*A.s*A.sy;g.save();g.imageSmoothingEnabled=true;g.translate(A.x,A.y);g.rotate(A.rot);const mr=this.mir?-1:1;if(mr<0)g.scale(-1,1);
-  for(let i=0;i<n;i++){const u0=lerp(-pd,1+pd,i/n),u1=lerp(-pd,1+pd,(i+1)/n),m=clamp(1-(u0+u1)/2),off=mr*A.bend*Math.pow(m,1.7)*A.s+(A.whip||0)*Math.sin(m*Math.PI)*A.s,ph=src.height/n,wx=pic?w*src.width/pic.w0:w;g.drawImage(src,0,ph*i,src.width,ph,-wx/2+off+(A.ox||0)*A.s,-h+h*u0,wx,h*(u1-u0)+.7)}g.restore();
-  if(tint){g.save();g.globalCompositeOperation="source-atop";g.fillStyle=tint;g.dirty?this.tint(g,g.dirty):this.full(g);g.restore()}}
- body(g){const A=this.actor;if(A.a<=0)return;for(const q of this.ghosts){const b=this.area(this.ag,...this.bodyBox(q.A));this.drawBody(this.ag,q.A,q.c);g.globalAlpha=q.o*(q.l/q.L);this.lay(g,b,this.ac);g.globalAlpha=1}
+ // a body drawn in slanted bands, just enough of them for the bend, so it curves from the feet up instead of sliding like a card
+ drawBody(g,A,tint,pic){const im=A.img;if(!im||!im.width)return;const src=pic||im,pd=pic?pic.pad:0,hgt=this.sizeOf?this.sizeOf(im):215,w0=im.width*(hgt/im.height)*(A.fit||1),h0=hgt*(A.fit||1),n=clamp(Math.ceil(Math.sqrt((Math.abs(A.bend||0)*1.2+Math.abs(A.whip||0)*9.9)*A.s*this.q/1.6)),1,18),w=w0*A.s*A.sx,h=h0*A.s*A.sy;g.save();g.imageSmoothingEnabled=true;g.translate(A.x,A.y);g.rotate(A.rot);const mr=this.mir?-1:1;if(mr<0)g.scale(-1,1);
+  const at=u=>{const m=clamp(1-u);return mr*A.bend*Math.pow(m,1.7)*A.s+(A.whip||0)*Math.sin(m*Math.PI)*A.s},ph=src.height/n,wx=pic?w*src.width/pic.w0:w,x=-wx/2+(A.ox||0)*A.s,du=(1+2*pd)/n,bh=h*du;for(let i=0;i<n;i++){const u=-pd+du*i,y=h*(u-1),o0=at(u),k=(at(u+du)-o0)/bh;if(n>1){g.save();g.transform(1,0,k,1,o0-k*y,0)}g.drawImage(src,0,ph*i,src.width,ph,x,y,wx,bh+(i<n-1?.7:0));if(n>1)g.restore()}g.restore();
+  if(tint){g.save();g.globalCompositeOperation="source-atop";g.fillStyle=tint;this.tint(g,g.box);g.restore()}}
+ body(g){const A=this.actor;if(A.a<=0)return;for(const q of this.ghosts){if(!q.g){q.g=this.spare.pop()||document.createElement("canvas").getContext("2d");q.b=this.area(q.g,...this.bodyBox(q.A),this.fine(q.A));if(q.b)this.drawBody(q.g,q.A,q.c)}g.globalAlpha=q.o*(q.l/q.L);this.lay(g,q.b,q.g.canvas);g.globalAlpha=1}
   // the shadow stays on the ground: it's what gives a jump its height
   const air=clamp((this.ground-A.y)/120);g.save();g.globalAlpha=.5*(1-air*.6)*A.a;g.fillStyle="#04030a";g.beginPath();g.ellipse(A.x,this.ground+2,.31*this.H0*A.s*A.sx*(1-air*.35)*(A.sw||1),11*A.s,0,0,TAU);g.fill();g.restore();
-  const a=this.ag,bx=this.area(a,...this.bodyBox(A));this.drawBody(a,A);
-  if(A.dark){a.globalCompositeOperation="source-atop";a.globalAlpha=A.dark;a.fillStyle="#0a0612";this.tint(a,bx);a.globalAlpha=1;a.globalCompositeOperation="source-over"}
-  if(A.light>0){// light falls on the body from where the magic is
-   const lx=A.x+A.lx*90*A.s,ly=A.y-A.ly*190*A.s,m=this.sg,r=m.createRadialGradient(lx,ly,8,lx,ly,230*A.s);r.addColorStop(0,A.lc);r.addColorStop(.45,A.lc+"b0");r.addColorStop(1,A.lc+"00");m.setTransform(this.q,0,0,this.q,0,this.oy*this.q);m.globalCompositeOperation="source-over";const mb=bx&&this.area(m,...bx);m.fillStyle=r;this.tint(m,mb);m.save();m.beginPath();if(mb)m.rect(mb[0],mb[1],mb[2]-mb[0],mb[3]-mb[1]);m.clip();m.globalCompositeOperation="destination-in";this.lay(m,mb,this.ac);m.restore();
-   for(const[op,k]of[["overlay",1],["lighter",.3]]){a.globalCompositeOperation=op;a.globalAlpha=clamp(A.light*k);this.lay(a,bx,this.sc)}a.globalAlpha=1;a.globalCompositeOperation="source-over"}
-  if(A.flash>0){a.globalCompositeOperation="source-atop";a.globalAlpha=clamp(A.flash);a.fillStyle=A.fc||"#ffffff";this.tint(a,bx);a.globalAlpha=1;a.globalCompositeOperation="source-over"}
-  g.save();g.globalAlpha=A.a*(this.base||1);if(A.img?.glow)this.drawBody(g,A,null,A.img.glow);this.lay(g,bx,this.ac);g.restore()}
+  const al=A.a*(this.base||1);if(al===1&&!A.dark&&!(A.light>0)&&!(A.flash>0)){if(A.img?.glow)this.drawBody(g,A,null,A.img.glow);return this.drawBody(g,A)}// nothing on it: straight to the screen
+  let a=this.ag,im=this.ac;const fq=this.fine(A),bx=this.area(a,...this.bodyBox(A),fq),wash=(op,k,c)=>{a.globalCompositeOperation=op;a.globalAlpha=clamp(k);a.fillStyle=c;this.tint(a,bx);a.globalAlpha=1;a.globalCompositeOperation="source-over"};if(!bx)return;this.drawBody(a,A);if(A.dark)wash("source-atop",A.dark,"#0a0612");
+  if(A.light>0){// light falls on the body from where the magic is; then the body's own outline trims it
+   const lx=A.x+A.lx*90*A.s,ly=A.y-A.ly*190*A.s,m=this.fg,r=m.createRadialGradient(lx,ly,8,lx,ly,230*A.s);r.addColorStop(0,A.lc);r.addColorStop(.45,A.lc+"b0");r.addColorStop(1,A.lc+"00");this.area(m,...bx,fq);this.lay(m,bx,im);a=m;wash("overlay",A.light,r);wash("lighter",A.light*.3,r);m.globalCompositeOperation="destination-in";this.lay(m,bx,im);m.globalCompositeOperation="source-over";im=this.fc}
+  if(A.flash>0)wash("source-atop",A.flash,A.fc||"#ffffff");
+  g.save();g.globalAlpha=al;if(A.img?.glow)this.drawBody(g,A,null,A.img.glow);this.lay(g,bx,im);g.restore()}
  ghost(c,o=.55,l=200){this.gq=[c,o,l]}
  // a cut: one clean tapering shape, thin tail, fat shoulder, needle tip. head/tail run 0..1; gone tears it into strands
  crescent(g,o){const{x,y,rx,ry=rx,rot=0,a0,a1,head,tail=0,T,pal,gone=0,seed=1}=o;if(head-tail<.015||gone>=1)return;const f=this.fg,N=46,pt=(u,q,th)=>{const A=lerp(a0,a1,lerp(tail,head,u)),w=th*T*Math.pow(u,1.25)*Math.pow(1-u,.42)*1.75,r=1-(q*w)/rx,X=Math.cos(A)*rx*r,Y=Math.sin(A)*ry*r;return[x+X*Math.cos(rot)-Y*Math.sin(rot),y+X*Math.sin(rot)+Y*Math.cos(rot)]};
-  const R0=Math.max(rx,ry)+T*.5+14,fb=this.area(f,x-R0*this.fs,y-R0*this.fs,x+R0*this.fs,y+R0*this.fs);const lay=(q0,q1,c,th=1)=>{f.fillStyle=c;f.beginPath();for(let i=0;i<=N;i++){const p=pt(i/N,q0,th);i?f.lineTo(...p):f.moveTo(...p)}for(let i=N;i>=0;i--)f.lineTo(...pt(i/N,q1,th));f.closePath();f.fill()};
+  let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;for(let i=0;i<=N;i+=2)for(const v of[-.36,1.6]){const[a,b]=pt(i/N,v,1.12);X0=Math.min(X0,a);Y0=Math.min(Y0,b);X1=Math.max(X1,a);Y1=Math.max(Y1,b)}const fb=this.area(f,X0-9,Y0-9,X1+9,Y1+9);if(!fb)return;const lay=(q0,q1,c,th=1)=>{f.fillStyle=c;f.beginPath();for(let i=0;i<=N;i++){const p=pt(i/N,q0,th);i?f.lineTo(...p):f.moveTo(...p)}for(let i=N;i>=0;i--)f.lineTo(...pt(i/N,q1,th));f.closePath();f.fill()};
   if(!o.flat){f.globalAlpha=.1;for(const m of[.34,.24,.17,.12])lay(-m,.75+m*2.4,pal[2],1.12);f.globalAlpha=1}lay(-.14,1.1,pal[0]);lay(-.03,.93,pal[1]);lay(0,.68,pal[2]);lay(.02,.42,pal[3]);lay(.05,.27,pal[4]);
   // brush strands in the tail, then the whole thing comes apart along its own grain
   let s=seed*9301+7;const R=()=>(s=(s*16807)%2147483647)/2147483647;f.globalCompositeOperation="destination-out";const m=15;for(let j=0;j<m;j++){const q=.1+R()*1,b=R()*.45,e=b+(.22+R()*.3)*(1+gone*1.6),wd=(.5+R()*1.5)*(1+gone*T*.32);f.lineWidth=wd;f.lineCap="round";f.strokeStyle="#000";f.beginPath();for(let i=0;i<=14;i++){const p=pt(clamp(lerp(b,e,i/14),0,1),q,1);i?f.lineTo(...p):f.moveTo(...p)}f.stroke()}f.globalCompositeOperation="source-over";
@@ -2918,18 +2919,18 @@ class Stagecraft{
  }}
  fit(g,f){const y=372;g.save();g.translate(195,y);g.scale(this.k*this.d,this.k);g.translate(-195,-y);f();g.restore()}
  // things drawn on the glass of the screen itself, from its top left corner
- glass(g,f){const o=this.oy;this.oy=0;const q=this.q,fg=this.fg,d=fg.dirty;if(d)fg.clearRect(d[0]-1,d[1]-1,d[2]-d[0]+2,d[3]-d[1]+2);fg.dirty=null;fg.setTransform(q,0,0,q,0,0);g.save();g.setTransform(q,0,0,q,0,0);f();g.restore();{const e=fg.dirty;if(e)fg.clearRect(e[0]-1,e[1]-1,e[2]-e[0]+2,e[3]-e[1]+2);fg.dirty=null}this.oy=o;fg.setTransform(q,0,0,q,0,o*q)}
- draw(){const g=this.g,{W,H,cam,oy}=this,py=224;g.setTransform(this.q,0,0,this.q,0,oy*this.q);g.globalAlpha=1;g.globalCompositeOperation="source-over";this.wipe(g);
+ glass(g,f){const o=this.oy;this.oy=0;const q=this.q;g.save();g.setTransform(q,0,0,q,0,0);f();g.restore();this.oy=o}
+ draw(){const cv=this.cv;if(this.cut&&(this.sc.width!==cv.width||this.sc.height!==cv.height)){this.sc.width=cv.width;this.sc.height=cv.height}const top=this.g,g=this.cut?this.sg:top,{W,H,cam,oy}=this,py=224;g.setTransform(this.q,0,0,this.q,0,oy*this.q);g.globalAlpha=1;g.globalCompositeOperation="source-over";this.wipe(g);
   const sx=(Math.random()-.5)*2*this.sh,sy=(Math.random()-.5)*2*this.sh,ro=cam.r+(Math.random()-.5)*this.sh*.0016;if(this.dom)this.dom(cam.x+sx,cam.y+sy,Math.max(1,cam.z),ro);
   g.save();g.translate(W/2+sx,py+sy);g.rotate(ro);g.scale(cam.z,cam.z);g.translate(-W/2+cam.x,-py+cam.y);
   const I=this.imp;if(I){// the impact frame: everything drops to two values so the shape of the hit is all you see
-   g.fillStyle=I.bg;this.full(g);this.fit(g,()=>this.rays(g,I.x,I.y,34,I.r||60,1500,.05,I.ray,I.seed));{const b=this.area(this.ag,...this.bodyBox(this.actor));this.drawBody(this.ag,this.actor,I.body);this.lay(g,b,this.ac)}if(I.f)this.fit(g,()=>I.f(g));if(I.g)this.glass(g,()=>I.g(g))}
+   g.fillStyle=I.bg;this.full(g);this.fit(g,()=>this.rays(g,I.x,I.y,34,I.r||60,1500,.05,I.ray,I.seed));{const b=this.area(this.ag,...this.bodyBox(this.actor));if(b)this.drawBody(this.ag,this.actor,I.body);this.lay(g,b,this.ac)}if(I.f)this.fit(g,()=>I.f(g));if(I.g)this.glass(g,()=>I.g(g))}
   else{if(this.vig>0){const q=g.createLinearGradient(0,this.ground+34,0,this.ground+88),v=clamp(this.vig)*.72;q.addColorStop(0,`rgba(5,3,12,${v})`);q.addColorStop(1,"rgba(5,3,12,0)");g.fillStyle=q;g.fillRect(-200,-oy-200,W+400,this.ground+oy+300)}
    const fg=(n)=>{if(this.act?.[n])this.fit(g,()=>this.act[n](this,this.t,g))},cu=v=>{for(const c of this.cues)if(!!c.back===v&&(c.foe||!c.self)){const d=this.d,k=this.k;this.d=1;if(!c.foe)this.k=1;this.fit(g,()=>c.draw(this,g,clamp(c.t/c.ms),c.t,c));this.d=d;this.k=k}};cu(true);fg("under");this.drawParts(g,false);if(this.act)this.body(g);fg("over");this.drawParts(g,true);cu(false)}
   g.restore();if(this.act?.screen&&!I)this.glass(g,()=>this.act.screen(this,this.t,g));
   for(const c of this.cues)if(!c.foe&&c.self)this.glass(g,()=>c.self(this,g,clamp(c.t/c.ms),c.t,c));
   if(this.onCut)this.onCut(this.cut);
-  if(this.cut){const{o,A,x,y,gap}=this.cut,d=[Math.cos(A),Math.sin(A)],n=[-d[1],d[0]];this.sg.save();this.sg.setTransform(1,0,0,1,0,0);this.sg.globalCompositeOperation="copy";this.sg.drawImage(this.cv,0,0);this.sg.restore();this.sg.dirty=[0,-oy,W,H-oy];this.wipe(g);for(const q of[-1,1]){g.save();g.translate(d[0]*o*q+n[0]*gap*q,d[1]*o*q+n[1]*gap*q);g.beginPath();g.moveTo(x-d[0]*1200,y-d[1]*1200);g.lineTo(x+d[0]*1200,y+d[1]*1200);g.lineTo(x+d[0]*1200+n[0]*1200*q,y+d[1]*1200+n[1]*1200*q);g.lineTo(x-d[0]*1200+n[0]*1200*q,y-d[1]*1200+n[1]*1200*q);g.closePath();g.clip();this.paint(g,this.sc);g.restore()}}}
+  if(this.cut){const{o,A,x,y,gap}=this.cut,d=[Math.cos(A),Math.sin(A)],n=[-d[1],d[0]];const g=top;g.setTransform(this.q,0,0,this.q,0,oy*this.q);g.globalAlpha=1;g.globalCompositeOperation="source-over";this.wipe(g);for(const q of[-1,1]){g.save();g.translate(d[0]*o*q+n[0]*gap*q,d[1]*o*q+n[1]*gap*q);g.beginPath();g.moveTo(x-d[0]*1200,y-d[1]*1200);g.lineTo(x+d[0]*1200,y+d[1]*1200);g.lineTo(x+d[0]*1200+n[0]*1200*q,y+d[1]*1200+n[1]*1200*q);g.lineTo(x-d[0]*1200+n[0]*1200*q,y-d[1]*1200+n[1]*1200*q);g.closePath();g.clip();this.paint(g,this.sc);g.restore()}}}
 }
 // a needle of light: thick in the middle, nothing at the ends
 const needle=(g,x0,y0,x1,y1,w,c)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;g.fillStyle=c;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+nx*2,(y0+y1)/2+ny*2,x1,y1);g.quadraticCurveTo((x0+x1)/2-nx*2,(y0+y1)/2-ny*2,x0,y0);g.fill()};
@@ -3256,8 +3257,10 @@ const ONFOE=/^(aim|bind|curse|shout|stars|flash|dust|loot|orbit|lava|hail|volley
 const palName=el=>arr(el).find(x=>x&&x!=="iron"&&(PAL[x]||PALOF[x]))||"steel",isImg=v=>typeof v==="string"&&/^data:image|\.(png|webp)$/.test(v);
 // how long each sound waits for the hit itself: whooshes lead in, thuds land with it
 const LEADS={riser:-.4,charge:-.4,heart:-.3,heal:-.35,whoosh:-.13,snap:-.1};
+// how fine the effects are drawn. A phone that can't keep up gets a coarser picture, and starts the next fight with it
+let sharp=clamp(window.devicePixelRatio||1,1,2);
 function makeFX(card,stage,wrap,spr,name,src){
- const th=THEME[name]||{c:"#ffd98a"},cv=document.createElement("canvas");cv.className="sfxc";const S=new Stagecraft(cv,{H:735,oy:60});S.rm=RM;loadGear();
+ const th=THEME[name]||{c:"#ffd98a"},cv=document.createElement("canvas");cv.className="sfxc";const S=new Stagecraft(cv,{H:735,oy:60});S.rm=RM;S.q=sharp;loadGear();
  const mirr=spr?.classList.contains("mirr"),haunt=card.classList.contains("haunt"),boss=card.classList.contains("t-boss"),elite=card.classList.contains("t-elite");S.mir=mirr;if(haunt)S.base=.72;
  const aura=haunt?"#9fd8ff":boss?"#8a50e0":mirr?"#c9b8ff":elite||th.glow?"#ff3020":null;if(th.glow)wrap.classList.add("glow");
  // pictures: loaded once per fight, recolored here when the page would have done it with a filter
@@ -3287,7 +3290,7 @@ function makeFX(card,stage,wrap,spr,name,src){
  let on=false,last=0,held=0,wants=[],lastHit=-9e9,lastFoe=-9e9,gone=false;
  const showSpr=v=>{const s=v?"":"hidden";if(wrap.style.visibility!==s)wrap.style.visibility=s};
  const until=f=>new Promise(r=>{wants.push([f,r]);run()});
- let slow=0;const pace=ms=>{slow=slow*.85+(ms>26?ms:0)*.15;if(slow>17&&S.q>1){S.q=S.q>1.5?1.4:1;slow=0;S.size(S.H,S.oy)}};
+ let slow=0;const pace=ms=>{slow=slow*.85+(ms>26?ms:0)*.15;if(slow>17&&S.q>1){S.q=S.q>1.5?1.4:1;sharp=Math.min(sharp,1.4);slow=0;S.size(S.H,S.oy)}};
  const step=now=>{if(!cv.isConnected){on=false;for(const w of wants)w[1]();wants=[];return}const real=clamp(now-last,4,400);last=now;pace(real);for(let left=real;left>0;left-=20){const dt=Math.min(20,left);S.tick(dt);if(S.act&&S.gate&&S.t>=S.h-2){held+=dt;if(held>420){S.miss=true;S.gate=false}break}}
   if(S.act&&S.t>=Math.max(S.act.ms,S.h+300)&&!S.gate&&!S.cues.some(c=>c.re)){const fell=S.act===ACTS.fall;S.act=null;S.vig=0;S.cam={x:0,y:0,z:1,r:0};S.cut=null;S.actor.a=1;if(fell&&spr)spr.style.opacity=0;showSpr(true)}
   S.draw();wants=wants.filter(w=>!w[0]()||(w[1](),false));if(S.act||S.cues.length||S.P.length||S.ghosts.length||wants.length||S.sh>.3)requestAnimationFrame(step);else{on=false;S.dom(0,0,1,0);S.draw();S.dom(0,0,1,0)}};
@@ -3406,7 +3409,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  const fx=makeFX(c,c.querySelector("#st"),c.querySelector("#sprw"),spr,name,()=>({...E,rest:restSrc,ready:isBoss?null:arr(E.intro)[0],howl:isBoss&&(!E.kind||E.kind==="dragon")?E.intro:null}));
  // the last two bosses share their lines; the Jester is a she
  const she=t=>E.kind==="jester"?t.replace(/\b(He|he|His|his|Him|him)\b/g,m=>({He:"She",he:"she",His:"Her",his:"her",Him:"Her",him:"her"})[m]):t;
- const write=(t,cls="")=>{t=String(t).replace(/\b(?:your|the) The (?=[A-Z])/gi,"The ");const e=document.createElement("div");e.className=cls;e.textContent=she(String(t));log.append(e);log.scrollTop=log.scrollHeight};
+ const write=(t,cls="")=>{t=String(t).replace(/\b(?:your|the) The (?=[A-Z])/gi,"The ");const e=document.createElement("div");e.className=cls;e.textContent=she(String(t));log.append(e)};
  const usable=n=>{const x=SKILLS[n];if(!x||x.path||x.quick&&B.qturn===B.turn||B.turn+1<(B.t.fort||0)&&/hit|big|spell/.test(MOVEKIND[n])||x.once&&B.once[n]||B.cd[n]&&B.turn+1<B.cd[n])return false;return !x.mp||P.mp>=x.mp||has("garnet")&&P.hp>x.mp*2};
  const bars=()=>{bar(c.querySelector("#eb"),Math.max(0,ehp),E.hp,"HP","var(--hp)");c.dataset.heavy=B.heavy?1:"";c.dataset.weak=(E.weak||[]).join(" ");
   const it=c.querySelector("#itm");if(it)it.textContent=bagN()?`${bagN()} in your bag`:"Nothing left";
