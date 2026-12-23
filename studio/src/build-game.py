@@ -30,12 +30,18 @@ r("async function reveal(){lock(true);","async function reveal(){lock(true);awai
 r("await shadowed();B.echo=false;await wait(700);if(over)return;bars();if(ehp<=0)return win();if(again()){await wait(400);return lock(false)}await wait(400);enemyTurn()","await shadowed();B.echo=false;await wait(500);if(over)return;bars();if(ehp<=0)return win();if(again()){await wait(400);return lock(false)}await wait(300);enemyTurn()")
 r("let restSrc=E.idle;const setRest","const setRest");r("let F=null,HS=null;const items0","let F=null,HS=null,restSrc=E.idle;const items0")
 r("if(l?.c)fx.cue(l.c,l.cl)","if(l?.c&&!(l.a===\"shield\"&&l.cl===\"guard\"))fx.cue(l.c,l.cl)")
-i=s.index("const heldAs=");j=s.index("\n",i);s=s[:i]+'const heldAs=(a,held)=>held==="arrow"&&/^(blade|dagger|cross|pierce|smash|whirl|shade)$/.test(a)?"arrow":held==="punch"&&/^(blade|dagger|pierce|smash)$/.test(a)?"punch":a==="blade"?held:a==="smash"?held==="smash"||held==="bonk"?held:"chop":a;'+s[j:]
+i=s.index("const heldAs=");j=s.index("\n",i);s=s[:i]+'const heldAs=(a,held)=>held==="arrow"&&/^(blade|dagger|twin|cross|pierce|smash|whirl|shade)$/.test(a)?"arrow":held==="fists"&&/^(blade|dagger|twin|pierce|smash)$/.test(a)?"punch":a==="blade"?held:a==="smash"?held==="smash"||held==="bonk"?held:"chop":a;'+s[j:]
 r('if(/arrow/i.test(t)&&!as)return"arrow";','if(/arrow/i.test(t)&&!as)return"arrow";if(/\\bcuts?\\b/i.test(t)&&!as)return"slash";')
 r("reset();load();boot();","reset();load();boot();setTimeout(loadGear,1500);")
 r('if(h)write(`The heat burns you, too (${h}).`,"weak")','if(h){fx.cue("singe","fire");write(`The heat burns you, too (${h}).`,"weak")}')
 r('if(HS.pburn>0){HS.pburn--;','if(HS.pburn>0){HS.pburn--;fx.cue("singe","dark");')
 r('her chest blazing… a fire breath is coming!",[E.breath],1200)','her chest blazing… a fire breath is coming!",[E.intro],1200)')
+r('if(w.fist)return"punch"','if(w.fist)return"fists"')
+r("Hunting Knife|Thief's Pair|Twin Fangs|Ember Twins|Echoes","Hunting Knife|Echoes")
+r('Night Dirk)$/,"dagger"],','Night Dirk)$/,"dagger"],[/^(Thief\'s Pair|Twin Fangs|Ember Twins)$/,"twin"],')
+r('A("dagger","Poison Flurry","poison")','A("twin","Poison Flurry","poison")')
+r('BYWEAPON={dagger:"stab",','BYWEAPON={dagger:"stab",twin:"stab",fists:"smash",')
+r('punch:[["thud",.6]],','punch:[["thud",.6]],fists:[["thud",.7]],')
 # matched pairs: weapons that ask for two stats pay 2.75 for every point you have in both
 r("by=Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0),","by=Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0)+arr(w.pair).filter(Boolean).reduce((a,q)=>a+PAIR*Math.min(...q.split(\"+\").map(sv)),0),")
 r("const wDmg=","const PAIR=2.75;   // for each point you have in both of a two-stat weapon's stats\nconst wDmg=")

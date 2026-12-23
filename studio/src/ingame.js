@@ -48,7 +48,7 @@ function makeFX(card,stage,wrap,spr,name,src){
  const act=async(k,dir,big,miss,pal,auto)=>{const quick=performance.now()-lastHit<800;start(ACTS[k]?k:"blade",{d:dir||1,big:!!big,miss:!!miss,gate:!miss&&!auto,pal:palOf(pal),quick,flip:(dir||1)<0});sounds(k,miss,dir);if(auto)lastHit=performance.now();await until(miss?()=>!S.act||S.t>=S.h+170:()=>!S.act||S.t>=S.h-2)};
  return{color:th.c,get look(){return look},set look(v){look=v},stage:S,
   draw:(k,dir,big,miss,pal)=>act(k,dir,big,miss,pal),
-  slash(dir,big,miss,el){const held=swingOf(),k=look?.a?heldAs(look.a,held):held;return act(k,dir,big,miss,look?.al&&!(k==="arrow"&&el)?look.al:palName(el))},
+  slash(dir,big,miss,el){const held=swingOf();let k=look?.a?heldAs(look.a,held):held;if(k==="fists"){k=dir<0?"fists":"punch";dir=-(dir||1)}return act(k,dir,big,miss,look?.al&&!(k==="arrow"&&el)?look.al:palName(el))},
   orb(miss,el,big){const s=look?.a,k=s&&SPELLY.test(s)?s:ELFX[arr(el).find(e=>ELFX[e])]||"arcane",p=palName(el);return act(k,Math.random()<.5?-1:1,big,miss,s===k&&look.al?look.al:p!=="steel"?p:"arcane")},
   pet:dir=>void act("claw",dir,false,false,"steel",1),slip(){if(live()){S.miss=true;S.gate=false}},
   cue(c,cl){addCue(c,cl||"gold")},foeCue(c,cl){addCue(c,cl||"dark",true)},
