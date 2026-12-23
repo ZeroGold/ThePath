@@ -2031,7 +2031,7 @@ async function bossRewards(ph){
    await message("Rare Drop!",`Among the Werewolf's things, something gleams.\n\n${pick}: ${WEAPONS[pick].desc} It grows with ${bestOf(WEAPONS[pick].sc)}, and it grows stronger the longer a fight lasts.`,"Take it",knightArt("win"),"wincard");await offerEquip(pick)}
   else P.pity++}
  P.wins++;refresh()}
-let busy=false;
+let busy=false,bossJump=false;   // bossJump: a dev jump to a boss, so nobody else turns up on the last step
 async function endOfPath(shade){const L=here(),text=L.endText(phase());
  while(true){const pick=await new Promise(res=>{const d=sheet(`<h2 class="engrave">The End of the Path</h2><div class="rule"></div><div class="art shadeart"><img src="${shade}" alt="A shape in the dark"></div><p>${esc(text)}\n\n${esc(L.hint)}</p><div class="row"><button id="prep">Prepare</button><button class="gold" id="fight">Fight!</button></div>`);
   d.querySelector("#prep").onclick=()=>{d.remove();res("prep")};d.querySelector("#fight").onclick=()=>{d.remove();res("fight")}});
@@ -2039,7 +2039,8 @@ async function endOfPath(shade){const L=here(),text=L.endText(phase());
 async function move(n){if(busy)return;busy=true;const ms=[...document.querySelectorAll("#moves button,#inv")];ms.forEach(b=>b.disabled=true);
  try{const[dd,enc,g,sh]=MOVES[n];const was=Math.min(1,dist/PATH);dist+=dd;walk.on=true;walk.p=was;P.gold+=g;const old=phase();turns++;$("status").textContent=`You ${n.toLowerCase()} ahead. (+${g} G)`;refresh();
   // roll the stretch ahead first, so cinematic mode can show what's coming (same odds as before)
-  const now=Math.min(1,dist/PATH),meetShop=r100()<=sh||(TUNE.sureShop&&!shopMet&&now>=.5),meetMon=r100()<=enc,newPhase=phase()>old;
+  const jump=bossJump;bossJump=false;
+  const now=Math.min(1,dist/PATH),meetShop=!jump&&(r100()<=sh||(TUNE.sureShop&&!shopMet&&now>=.5)),meetMon=!jump&&r100()<=enc,newPhase=phase()>old;
   const L=here(),phaseMsg=async()=>{if(!newPhase)return;if(OPT.fig)await hopWolf();if(phase()===4&&L.key==="forest")howl("power");await message(L.clockTitle,L.clockText,"Continue",phaseArt(phase()))};
   if(OPT.cine){await phaseMsg();await cinematic(n,was,now,meetShop?"shop":meetMon||dist>=PATH?"monster":"none");walk.on=false;drawTrack(phase())}
   else{await walkTo(was,now);await phaseMsg()}
@@ -2101,7 +2102,7 @@ function habitsSheet(){const add=m=>{const t={};for(const f of["small","big"])fo
 function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k]}" data-o="${k}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`;
  const d=sheet(`<h2 class="engrave">Menu</h2><div class="rule"></div><div class="opts">${sw("cine","Cinematic mode","Every move plays out as a short scene: your knight heads off and you see what he runs into.")}${sw("fig","Figurine mode","The knight and the Werewolf are game pieces that hop along the map.")}
   <button data-o="help"><span><b>How to play</b><small>Show the guide again.</small></span></button></div>
-  <h3 class="sec">DEV TOOLS</h3><div class="devt"><button data-o="dgold">+100 G</button><button data-o="dlv">+1 level</button><button data-o="dvil">To the Village</button><button data-o="new">New game</button><button data-o="habits" style="grid-column:1/-1">My habits</button><button data-o="end" style="grid-column:1/-1">The ending</button><button data-o="go" data-k="castle">Castle path</button><button data-o="go" data-k="castle" data-b="1">Black Knight</button><button data-o="go" data-k="theater">Theater path</button><button data-o="go" data-k="theater" data-b="1">Jester</button></div>
+  <h3 class="sec">DEV TOOLS</h3><div class="devt"><button data-o="dgold">+100 G</button><button data-o="dlv">+1 level</button><button data-o="dvil">To the Village</button><button data-o="new">New game</button><button data-o="habits" style="grid-column:1/-1">My habits</button><button data-o="end" style="grid-column:1/-1">The ending</button><button data-o="go" data-k="forest">Forest path</button><button data-o="go" data-k="forest" data-b="1">Werewolf</button><button data-o="go" data-k="volcano">Volcano path</button><button data-o="go" data-k="volcano" data-b="1">Dragon</button><button data-o="go" data-k="castle">Castle path</button><button data-o="go" data-k="castle" data-b="1">Black Knight</button><button data-o="go" data-k="theater">Theater path</button><button data-o="go" data-k="theater" data-b="1">Jester</button></div>
   <div class="row"><button class="gold" data-o="close">Done</button></div>`);
  d.onclick=e=>{const b=e.target.closest("[data-o]");if(!b){if(e.target===d)d.remove();return}const o=b.dataset.o;
   if(o==="close")d.remove();else if(o==="help"){d.remove();tutorial()}
@@ -2110,7 +2111,7 @@ function menu(){const sw=(k,t,d)=>`<button role="switch" aria-checked="${!!OPT[k
   else if(o==="dvil"){if(busy||$("village"))return;d.remove();village()}
   else if(o==="habits"){d.remove();habitsSheet()}
   else if(o==="end"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;P.kwins=P.kwins||1;theEnd().then(k=>k?goPath(k):village())}
-  else if(o==="go"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;goPath(b.dataset.k).then(()=>{if(b.dataset.b){dist=PATH-1;$("status").textContent=`The ${here().boss} is one step away.`;refresh()}})}
+  else if(o==="go"){if(busy&&!$("village"))return;d.remove();$("village")?.remove();leaveVillage?.();leaveVillage=null;goPath(b.dataset.k).then(()=>{bossJump=!!b.dataset.b;if(b.dataset.b){dist=PATH-1;$("status").textContent=`The ${here().boss} is one step away.`;refresh()}})}
   else if(o==="new"){d.remove();ask("New Game","Start over from level 1?\nYour saved progress on this device will be erased.","Start over","Cancel").then(y=>{if(!y)return;try{localStorage.removeItem(SAVE)}catch(e){}$("village")?.remove();leaveVillage?.();leaveVillage=null;preBuffs=[];newPlayer();buildTrack();reset();music("path")})}
   else{OPT[o]=!OPT[o];b.setAttribute("aria-checked",OPT[o]);applyOpts();sfx("ping",{vol:.3})}};
  d.querySelector("[data-o=close]").focus({preventScroll:true})}
