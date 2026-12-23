@@ -166,6 +166,8 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .scn.volc .pr{filter:brightness(.55) saturate(1.2)}
 .scn.volc.s-elite .pr{filter:brightness(.42) saturate(1.6)}
 .scn.volc .mn{top:4%}
+/* her entrance: the mountain itself fills the sky behind her */
+.bintro .scn.volc .mn,.bintro .scn.volc .vsk{display:none}.bintro .scn.volc .mt{top:0;bottom:calc(var(--hz) - 30px);-webkit-mask:none;mask:none}.bintro .scn.volc .mt .vb{object-position:17% 100%}.bintro .scn.volc .fr{-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
 /* castle and theater: one painted backdrop behind everything */
 .scn.full .vf{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 60%;filter:brightness(.72) saturate(1.05)}
 .scn.full .vf.tall{height:auto;top:auto;bottom:auto;top:50%;translate:0 -58%;filter:brightness(.85)}
@@ -186,6 +188,7 @@ button small{display:block;font:400 13px "Alegreya Sans";letter-spacing:0;color:
 .swirl b{position:absolute;inset:0}.swirl span{position:absolute;font:900 30px Cinzel,serif;color:#ff9ad0;text-shadow:0 0 14px #b04dff,0 2px 0 #2a0830;animation:pop .3s cubic-bezier(.2,1.5,.4,1),bob .4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.swirl i,.swirl span{animation:none!important}}
 .vem2{animation:bob 4s ease-in-out infinite}
+.cine.flip{transform:scaleX(-1)}.cine.flip :is(.iskip,.cbub,.cbang){scale:-1 1}
 .cine .cpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;filter:brightness(.75)}
 .bplate{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-width:420px;width:82%}
 .bplate::before,.bplate::after,.bpanel::before,.bpanel::after{display:none}
@@ -246,8 +249,7 @@ html.short .merch img{width:64px;height:72px}
 .invc .item{background:linear-gradient(#121a33,#0b1022);border-color:#3a3222;min-height:58px}
 .invc .item b{font:700 17px Cinzel,serif}.invc .item.eq{border-color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
 .invc .item.none{opacity:.6}.cnt{font:700 15px "Alegreya Sans";font-style:normal;color:var(--gold)}
-/* the way out of a long list stays in reach */
-.invc .row:last-child{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin:14px -16px 0!important;padding:10px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0b102200,#0b1022 14px);z-index:1}
+.invc .row:last-child{margin:14px -16px 0!important;padding:10px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0b102200,#0b1022 14px);z-index:1}
 .bar.low{animation:low 1s ease-in-out infinite alternate}@keyframes low{to{border-color:#ff6b5e;box-shadow:inset 0 2px 4px #000c,0 0 10px #ff4a3acc}}
 @media(prefers-reduced-motion:reduce){.bar.low{animation:none;border-color:#ff6b5e}}
 .hab{display:grid;grid-template-columns:112px 1fr 74px;align-items:center;gap:8px;margin:5px 0;font-size:15px}.hab i{height:10px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--w),#05070f var(--w))}.hab span{text-align:right;color:var(--mute);font-size:13px}
@@ -422,7 +424,8 @@ html.tall .tagline{display:block}
 .vmap.nt>img{-webkit-mask:linear-gradient(transparent,#000 7%,#000 95%,transparent);mask:linear-gradient(transparent,#000 7%,#000 95%,transparent)}.vmap.ns>img{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .vmap .vb{position:absolute;padding:0;border:0;background:none;box-shadow:none;min-height:0;border-radius:18px}
 .vmap .vb::after{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(closest-side,#ffe6a0aa,#ffc85a44 60%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .15s}.vmap .vb:active::after,.vmap .vb.hot::after{opacity:1}
-.vglow{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);mix-blend-mode:screen;pointer-events:none;animation:flick 2.2s ease-in-out infinite}
+.cov>.app,.cov>.sky,#layer>.under{visibility:hidden}.cov>.app *,.cov>.sky *,#layer>.under *{animation-play-state:paused!important}
+.vglow{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);pointer-events:none;animation:flick 2.2s ease-in-out infinite}
 .vtop{display:flex;gap:8px;align-items:center}.vil .vtop .bplate.sp{padding:8px 12px}.vil .vtop .sp b{font-size:17px;letter-spacing:.08em}.vil .vtop .gp i{width:16px;height:16px;margin-right:6px}.vil .vtop .vit{flex:1;grid-template-columns:1fr;gap:4px;min-width:0}.vil .vtop .bar{box-shadow:0 1px 5px #000a}
 .gp b{white-space:nowrap}.vgap{flex:1;pointer-events:none}.bscreen.vil>.vgap{z-index:0}.vil .vsay{align-self:center;padding:5px 14px;border-radius:99px;background:#1a1530e6}
 /* rooms: the painting fills the screen, then slides up so its best part shows above the panels. --f: how far down the picture that part is */
@@ -543,8 +546,7 @@ html.tall .tagline{display:block}
 :is(.sheet .card :is(.opts,.wfl,.herbs),.shopv .wlist) button.on{border-color:#8a4a0c;background:linear-gradient(#fff0b8a6,#e0a03c66);box-shadow:inset 0 0 0 1px #fff6d0,0 0 0 2px #c98a2a,0 2px 8px #a8600a66}
 .sheet .card .opts b{color:var(--ink)}.sheet .card .opts .soon{background:#5a40281f;border-style:dashed}.sheet .card .opts .soon :is(b,small){color:#6e553c}
 .sheet .sw{background:#5a3c20;box-shadow:inset 0 0 0 1px #2f1c0d,inset 0 2px 4px #0008}.sheet [aria-checked=true] .sw{background:#a8741c}
-.sheet .invc .row:last-child,.sheet .card.invc .row:last-child{margin:10px -9px 0!important;padding:8px 9px 4px;bottom:-4px;background:none;z-index:2}
-.sheet .card.invc::after{content:"";display:block;position:sticky;bottom:-4px;height:0}
+.sheet .invc .row:last-child,.sheet .card.invc .row:last-child{margin:10px -9px 0!important;padding:8px 9px 4px;background:none}
 /* icons sit in painted slots */
 .sl{flex:none;position:relative;display:grid;place-items:center;width:46px;height:46px;border:0 solid transparent;border-image:var(--s) 14 fill/9px stretch}
 .sl .ico{position:relative;width:80%;height:80%;display:block}.sl.sm{width:34px;height:34px;border-image-width:7px}
@@ -645,7 +647,7 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 /* one way out is always the gold one */
 .sheet:not(.rw)>.card>.row:last-child>button:only-child:not(.gold){min-height:48px;color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 24px stretch;border-radius:0;box-shadow:none}
 :is(.sheet,.shopv,.fz) button.gold:focus-visible{outline:none;filter:brightness(1.1) drop-shadow(0 0 1px #fff3c0) drop-shadow(0 0 4px #ffd25a)}
-.sheet:not(.rw)>.card:not(.invc)>.row:last-child{position:sticky;bottom:-4px;z-index:2;margin:4px -9px 0;padding:14px 9px 4px;background:linear-gradient(#0000,var(--pc) 14px)}
+.sheet:not(.rw)>.card:not(.invc)>.row:last-child{margin:4px -9px 0;padding:14px 9px 4px}
 /* a row of stakes, and a price beside a thing */
 .sheet .row:has(>:nth-child(4)){flex-wrap:nowrap;gap:5px}.sheet .row:has(>:nth-child(4)) button{padding:6px 4px;font-size:15px;letter-spacing:0;white-space:nowrap;min-width:0;flex:1 1 auto}.sheet .row:has(>:nth-child(4)) button.gold{border-image-width:12px 18px;padding:6px 12px}
 .sheet .brewed button.gold{border-image-width:11px 18px;padding:4px 16px;font-size:15px;letter-spacing:0;white-space:nowrap;flex:none}
@@ -1424,7 +1426,7 @@ const putIn=(n,t,o)=>{TBL(t)[n]=o;if(t==="s")MOVEKIND[n]=o.kind};
 const unmake=()=>{for(const T of[WEAPONS,GEAR,SKILLS])for(const n in T)if(T[n].made){delete T[n];if(T===SKILLS)delete MOVEKIND[n]}};
 // makes it for good, and gives back its name. Two different things never share one
 function learnMade(t,a,b){const o=made(t,a,b),T=TBL(t);let n=o.name;const same=n=>P.made[n]&&pk(P.made[n][0],P.made[n].slice(1).join())===pk(t,[a,b].join())&&!owns(n,t==="e"?"w":t);
- for(let i=2;T[n]&&!same(n);i++)n=o.name+" "+["","","II","III","IV","V","VI","VII","VIII","IX","X"][i]||o.name+" "+i;
+ for(let i=2;T[n]&&!same(n);i++)n=o.name+" "+(["","","II","III","IV","V","VI","VII","VIII","IX","X"][i]||i);
  putIn(n,t,o);P.made[n]=[t,a,b];if(o.secret&&!P.found.includes(o.secret)){P.found.push(o.secret);o.first=1}return n}
 const MADECOST={w:40,g:30,s:50},joinCost=(t,a,b)=>MADECOST[t]*((TBL(t)[a].sum||1)+(TBL(t)[b].sum||1)-1),runeCost=n=>35*((WEAPONS[n].en||[]).length+1);
 const GHOST={hp:1.4,atk:1.25};   // how much more a ghost is than the boss it was, at its strongest
@@ -1525,10 +1527,11 @@ let ghost=null;   // the level whose boss you are fighting as a ghost in the chu
 const here=()=>LVL[ghost]||LVL[arena]||(P&&LVL[P.place])||LVL.forest;
 // the two strips share a frame: same ids as the forest strip, so the knight, stones and clock all work the same
 // the boss waits at the end as a shape with glowing eyes; his entrance is where you first see him
+// whoever waits at the end of a road, already drawn as a shape in its smoke (assets/map/wait_*.webp): a live filter here costs every frame
+const waits=(k,w,h,id)=>`<image${id?` id="${id}"`:""} href="map/wait_${k}.webp" x="${(-w/4).toFixed(2)}" y="${(-h/4).toFixed(2)}" width="${(w*1.5).toFixed(2)}" height="${(h*1.5).toFixed(2)}" preserveAspectRatio="none"/>`;
 function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp,eyes=[]}){const im=(u,x,y,w,h,r="none",o="")=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${r}" ${o}/>`;
  const EX=WOLF.x+(WOLF.w-bw)/2,EC=EX+bw/2;let mo="";for(let i=0;i<18;i++)mo+=`<circle class="vem" cx="${(i*71+23)%520}" cy="${-170+(i*47)%330}" r="${i%4?1.2:1.8}" fill="${glow}" style="animation-delay:-${(i%7)*.8}s;animation-duration:${4+i%4}s"/>`;
- $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="${glow}" flood-opacity=".75"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/></feMerge></filter>
-  <radialGradient id="lampG"><stop offset="0" stop-color="${lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${lamp}" stop-opacity="0"/></radialGradient>
+ $("track").innerHTML=`<defs>  <radialGradient id="lampG"><stop offset="0" stop-color="${lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${lamp}" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerC"><stop offset="0" stop-color="${glow}" stop-opacity=".6"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
   <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#9a6e2a"/></linearGradient>
@@ -1540,7 +1543,7 @@ function strip({sky,mid,ground,glow,back,front,boss,bw,bh,lamp,eyes=[]}){const i
  <rect y="${GY+20}" width="520" height="120" fill="#0b0818"/>${ground}
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle id="dangerW" cx="${EC}" cy="${GY-36}" r="40" fill="url(#dangerC)"/>
- <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-bh})"><g class="fbase"><ellipse cx="${bw/2}" cy="${bh+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${bw/2}" cy="${bh+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image filter="url(#shadowW)" href="${boss}" width="${bw}" height="${bh}"/>${eyes.map(([x,y])=>`<circle cx="${x*bw}" cy="${y*bh}" r="2.6" fill="${glow}" opacity=".55"/><circle cx="${x*bw}" cy="${y*bh}" r="1.1" fill="#fff"/>`).join("")}</g></g>
+ <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-bh})"><g class="fbase"><ellipse cx="${bw/2}" cy="${bh+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${bw/2}" cy="${bh+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g>${waits(P.place,bw,bh)}${eyes.map(([x,y])=>`<circle cx="${x*bw}" cy="${y*bh}" r="2.6" fill="${glow}" opacity=".55"/><circle cx="${x*bw}" cy="${y*bh}" r="1.1" fill="#fff"/>`).join("")}</g></g>
  ${front}
  <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>`}
 const clockGlow=ph=>{const f=ph/4;$("danger").setAttribute("opacity",(.06+.3*f).toFixed(2));$("dangerW").setAttribute("opacity",(.4+.6*f).toFixed(2));$("dangerW").setAttribute("r",32+22*f);const c=$("clockProp");if(c)c.innerHTML=here().prop(ph)};
@@ -1643,8 +1646,7 @@ Object.assign(LVL.volcano,{
   const cloud=(w,o)=>`<g opacity="${o}"><ellipse cx="0" cy="0" rx="${w*.5}" ry="${w*.09}" fill="#3a1410"/><ellipse cx="${-w*.12}" cy="${-w*.06}" rx="${w*.22}" ry="${w*.08}" fill="#4a1c14"/><ellipse cx="${w*.14}" cy="${-w*.04}" rx="${w*.18}" ry="${w*.07}" fill="#55211a"/></g>`;
   let embers="";for(let i=0;i<18;i++){const x=(i*71+23)%520,y=-170+(i*47)%330,rr=i%4?1.2:1.8;embers+=`<circle class="vem" cx="${x}" cy="${y}" r="${rr}" fill="#ffb347" style="animation-delay:-${(i%7)*.8}s;animation-duration:${4+i%4}s"/>`}
   const EW=94,EH=74,EX=WOLF.x+(WOLF.w-EW)/2,EC=EX+EW/2;
-  $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  $("track").innerHTML=`<defs>  <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
   <radialGradient id="fireG"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerG" cx="1" cy=".75" r=".45"><stop offset="0" stop-color="#ff2a2a" stop-opacity="1"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
   <radialGradient id="dangerC"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
@@ -1670,7 +1672,7 @@ Object.assign(LVL.volcano,{
  <image href="${VOL("ground_strip")}" x="-20" y="${GY-8}" width="560" height="132" preserveAspectRatio="none"/>
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle id="eggHalo" cx="${EC}" cy="${GY-30}" r="30" fill="url(#eggG)" opacity=".25"/>
- <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-EH})"><g class="fbase"><ellipse cx="${EW/2}" cy="${EH+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${EW/2}" cy="${EH+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="eggImg" filter="url(#shadowW)" href="${VOL("egg")}" width="${EW}" height="${EH}"/></g></g>
+ <g id="wolfHop"><g transform="translate(${EX.toFixed(1)} ${GY+4-EH})"><g class="fbase"><ellipse cx="${EW/2}" cy="${EH+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${EW/2}" cy="${EH+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g>${waits("volcano",EW,EH,"eggImg")}</g></g>
  ${prop("lantern_post",2,40,60)}${prop("campfire",36,36,34)}${prop("signpost",100,30,51)}
  ${prop("rock_a",136,56,38)}${prop("grass_a",196,24,30)}${prop("pillar_a",214,50,60)}${prop("skull",270,22,23)}${prop("grave",298,24,51)}${prop("grass_b",322,24,29)}
  <g id="kn"><ellipse id="knSh" cy="0" rx="16" ry="3" fill="#000" opacity=".5"/><g id="knBody"><circle cy="-26" r="34" fill="url(#lampG)"/><g class="fbase"><ellipse cy="3" rx="17" ry="5" fill="#2a1d0a"/><ellipse cy="1" rx="17" ry="5" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="knImg" href="${S("knight_walk_0")}" x="-26" y="-66" width="52" height="68"/></g></g>
@@ -1798,15 +1800,24 @@ const GY=184,M=n=>"map/"+n+".png";
 const PX0=70,PXW=330,posX=d=>PX0+PXW*Math.min(1,d/PATH);
 const WOLF={h:74,w:74*202/213,x:417};
 const STONES=[];for(let x=70;x<=406;x+=12)STONES.push(x);
-function buildTrack(){shownPhase=-1;
+// clouds, twinkles and embers on the strip can't get layers of their own inside an svg, so every step repaints it. One slow
+// clock moves them all together, about 12 times a second, and it rests while something covers the road
+let trackAn=null,trackT=0;
+function trackTick(){if(RM||document.hidden||$("stage").classList.contains("cov"))return;const t=$("track");if(!trackAn){trackAn=t.getAnimations?t.getAnimations({subtree:true}):[];trackAn.forEach(a=>a.pause())}
+ for(const a of trackAn)a.currentTime+=80}
+setInterval(trackTick,80);
+// a full screen on top of another: the ones underneath stop being drawn and stop moving
+{const L=$("layer"),st=$("stage"),full=".bscreen,.roomlay",look=()=>{const k=[...L.children];let top=-1;k.forEach((e,i)=>{if(e.matches(full)&&e.dataset.cov&&!e.classList.contains("out"))top=i});st.classList.toggle("cov",top>=0);k.forEach((e,i)=>e.classList.toggle("under",i<top))};
+ const own=new MutationObserver(m=>{if(m.some(x=>x.target.classList.contains("out")!==/\bout\b/.test(x.oldValue||"")))look()});
+ new MutationObserver(m=>{for(const x of m)for(const e of x.addedNodes)if(e.nodeType===1&&e.matches(full)){own.observe(e,{attributes:true,attributeFilter:["class"],attributeOldValue:true});setTimeout(()=>{e.dataset.cov=1;look()},900)}look()}).observe(L,{childList:true})}
+function buildTrack(){shownPhase=-1;trackAn=null;
  // [volcano: track] a path can draw its own strip (same ids: kn, knBody, knSh, knImg, stones, wolfHop, danger…)
  $("track").style.transform=here().flip?"scaleX(-1)":"";  // through the mirror, the path runs the other way
  if(here().track){here().track();return fitTrack()}
  const prop=(n,x,w,h,dy=0)=>`<image href="${M(n)}" x="${x}" y="${GY+4+dy-h}" width="${w}" height="${h}"/>`;
  const cloud=(w,o)=>`<g opacity="${o}"><ellipse cx="0" cy="0" rx="${w*.5}" ry="${w*.09}" fill="#2b2152"/><ellipse cx="${-w*.12}" cy="${-w*.06}" rx="${w*.22}" ry="${w*.08}" fill="#2b2152"/><ellipse cx="${w*.14}" cy="${-w*.04}" rx="${w*.18}" ry="${w*.07}" fill="#33285e"/><ellipse cx="0" cy="${w*.02}" rx="${w*.46}" ry="${w*.05}" fill="#3a2f6a" opacity=".5"/></g>`;
  let stars="";for(let i=0;i<46;i++){const x=(i*97+31)%520,y=-12-(i*53)%880,s=i%5?1:2;stars+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" opacity="${(.35+((i*7)%5)/10).toFixed(2)}"${i%6===0?` class="tw" style="animation-delay:-${(i%9)*.7}s"`:""}/>`}
- $("track").innerHTML=`<defs><filter id="shadowW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#000" flood-opacity=".85"/><feComposite in2="b" operator="in" result="smoke"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 .04  0 0 0 1 0" result="sil"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1  0 0 0 0 .12  0 0 0 0 .08  4 -4 -4 0 -.4" result="eye"/><feGaussianBlur in="eye" stdDeviation="2.5" result="eg"/><feMerge><feMergeNode in="smoke"/><feMergeNode in="sil"/><feMergeNode in="eg"/><feMergeNode in="eg"/><feMergeNode in="eye"/></feMerge></filter>
-  <radialGradient id="moonG2" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
+ $("track").innerHTML=`<defs>  <radialGradient id="moonG2" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#e6e0cf"/><stop offset="1" stop-color="#bdb6a2"/></radialGradient>
   <radialGradient id="haloG"><stop offset="0" stop-color="#e8e0ff" stop-opacity=".4"/><stop offset="1" stop-color="#e8e0ff" stop-opacity="0"/></radialGradient>
   <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
   <radialGradient id="fireG"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
@@ -1826,7 +1837,7 @@ function buildTrack(){shownPhase=-1;
  ${prop("dead_tree",186,110,110,-6)}${prop("rocks",132,60,41,-4)}${prop("ruin_b",316,44,78,-6)}
  ${prop("arch",350,170,128,-4)}
  <circle id="dangerW" cx="${WOLF.x+WOLF.w/2}" cy="${GY-44}" r="40" fill="url(#dangerC)"/>
- <g id="wolfHop"><g transform="translate(${(WOLF.x+WOLF.w).toFixed(1)} ${GY+4-WOLF.h}) scale(-1 1)"><g class="fbase"><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g><image id="wolfImg" filter="url(#shadowW)" href="${S("werewolf_map_0")}" width="${WOLF.w.toFixed(1)}" height="${WOLF.h}"/></g></g>
+ <g id="wolfHop"><g transform="translate(${(WOLF.x+WOLF.w).toFixed(1)} ${GY+4-WOLF.h}) scale(-1 1)"><g class="fbase"><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+3}" rx="25" ry="6" fill="#2a1d0a"/><ellipse cx="${(WOLF.w/2).toFixed(1)}" cy="${WOLF.h+1}" rx="25" ry="6" fill="url(#baseG)" stroke="#fff0c0" stroke-width=".8"/></g>${waits("forest",WOLF.w,WOLF.h,"wolfImg")}</g></g>
  <image href="${M("ground_strip")}" x="-40" y="${GY-8}" width="820" height="132"/>
  <g id="stones">${STONES.map(x=>`<rect x="${x-4}" y="${GY+3}" width="8" height="3" rx="1"/>`).join("")}</g>
  <circle cx="52" cy="${GY-10}" r="30" fill="url(#fireG)" class="flick"/>
@@ -3867,7 +3878,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  // [dragon: intro] (her own intro goes here, before the Werewolf's)
  // her intro: a ridge in the dark, her wings folded around one glowing eye, the heat gathering, the wings spread, the roar and the eruption
  if(E.kind==="dragon"){lock(true);const bi=document.createElement("div");bi.className="bintro";
- bi.innerHTML=`<div class="bbg">${stars()}${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>Deep in the mountain,<br>something stirs…</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">THE DRAGON</b><span>Queen of the Mountain</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
+ bi.innerHTML=`<div class="bbg">${stars()}${scenery("boss")}</div><i class="bdark"></i><i class="baura"></i><canvas class="bg"></canvas><em>Deep in the volcano,<br>something stirs…</em><img alt=""><canvas class="fg"></canvas><canvas class="bgath"></canvas><div class="banner"><b class="engrave">THE DRAGON</b><span>Queen of the Volcano</span></div><div class="bskip">Tap to skip</div>`;c.append(bi);
  const em=bi.querySelector("em"),im=bi.querySelector(":scope>img"),bn=bi.querySelector(".banner"),dark=bi.querySelector(".bdark");
  const flashD=(col,o)=>{const fl=$("flash");fl.style.transition="none";fl.style.background=col;fl.style.opacity=RM?o*.4:o;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition="opacity .35s ease-out";fl.style.opacity=0}))};
  const quake=(amp,ms)=>{if(RM)return;bi.style.scale="1.06";tween(ms,k=>{const a=amp*Math.pow(1-k,1.4);bi.style.translate=`${Math.round((Math.random()-.5)*2*a)}px ${Math.round((Math.random()-.5)*2*a)}px`;bi.style.rotate=`${((Math.random()-.5)*a*.08).toFixed(2)}deg`}).then(()=>{bi.style.translate=bi.style.rotate=bi.style.scale=""})};
@@ -4578,7 +4589,7 @@ $("inv").onclick=()=>inventory(false);
 $("stars").innerHTML=`<svg width="100%" height="70%" style="position:absolute;top:0">${Array.from({length:90},()=>`<circle cx="${(Math.random()*100).toFixed(1)}%" cy="${(Math.random()*100).toFixed(1)}%" r="${(Math.random()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`).join("")}</svg>`;
 // loading screen: every picture (and the fonts) is in before the intro starts, so nothing pops in
 const ASSETS=[...new Set([...Object.values(MONSTERS).filter(m=>!m.lvl),BOSS].flatMap(m=>[m.idle,m.intro,m.attack,m.hurt,m.charge,m.slash,m.steal,m.bite,m.regen].flat()).filter(Boolean)
- .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("knight_start_"+i),S("salesman_walk_"+i)]),S("werewolf_map_0"),S("salesman_portrait_0"),
+ .concat([0,1,2,3].flatMap(i=>[S("knight_walk_"+i),S("knight_start_"+i),S("salesman_walk_"+i)]),...["forest","volcano","castle","theater"].map(k=>M("wait_"+k)),S("salesman_portrait_0"),
   ["mountains_wide","forest_wide","ground_strip","sky_mountains","shop_stall","arch","ruin_a","ruin_b","dead_tree","rocks","lantern","campfire","signpost","tomb_a","tomb_b","grass_a","grass_b","bush_a","bush_b"].map(M),RM_("map")))];
 const keep=[];  // hold on to the loaded images so the browser keeps them decoded
 function preload(){const n=ASSETS.length+1;let k=0;
@@ -4656,7 +4667,7 @@ const PROPSETS=[[["dead_tree",-1.35,.95],["rocks",.8,.3],["grass_a",-.3,.2],["gr
 const propsAt=p=>PROPSETS[p<.34?0:p<.7?1:2].map(([n,x,h])=>`<img class="ip" src="${M(n)}" alt="" style="left:calc(50% + var(--kh)*${x});bottom:calc(100% - var(--g) - var(--kh)*.03);height:calc(var(--kh)*${h})">`).join("");
 function cinematic(move,from,to,ev){return new Promise(res=>{
  const d=document.createElement("div"),run=move!=="Walk",kh=Math.min(SH*.21,SW*.4),off=SW/2+kh*.9;let gone=false;
- d.className="intro cine s1 s2 walk";d.id="cine";d.setAttribute("aria-label","The knight "+move.toLowerCase()+"s on");
+ d.className="intro cine s1 s2 walk"+(here().flip?" flip":"");d.id="cine";d.setAttribute("aria-label","The knight "+move.toLowerCase()+"s on");
  d.innerHTML=`<div class="ibg"></div>${stars()}<i class="iglow"></i><i class="icm"></i><i class="imt"></i><i class="ifr"></i><i class="imi"></i><i class="ignd"></i><div class="cprops">${propsAt(from)}</div>
   ${here().cine?`<img class="cpic" src="${here().cine}" alt="">`:""}<div class="csl" data-f="0" hidden>${[0,1,2,3].map(f=>`<img class="s${f}" src="${S("salesman_walk_"+f)}" alt="">`).join("")}<div class="cbub"><i class="coin">G</i>Wares!</div></div>
   <div class="ikn" data-f="0">${[0,1,2,3].map(f=>`<img class="k${f}" src="${kFrame(f)}" alt="">`).join("")}<i class="cbang">!</i></div><i class="ivig"></i><i class="ccut"></i><p class="iskip">Tap to skip</p>`;
