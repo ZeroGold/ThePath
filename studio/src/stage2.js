@@ -52,7 +52,7 @@ class Stagecraft{
   if(A.light>0){// light falls on the body from where the magic is
    const lx=A.x+A.lx*90*A.s,ly=A.y-A.ly*190*A.s,m=this.sg,r=m.createRadialGradient(lx,ly,8,lx,ly,230*A.s);r.addColorStop(0,A.lc);r.addColorStop(.45,A.lc+"b0");r.addColorStop(1,A.lc+"00");m.setTransform(this.q,0,0,this.q,0,this.oy*this.q);m.globalCompositeOperation="source-over";const mb=bx&&this.area(m,...bx);m.fillStyle=r;this.tint(m,mb);m.save();m.beginPath();if(mb)m.rect(mb[0],mb[1],mb[2]-mb[0],mb[3]-mb[1]);m.clip();m.globalCompositeOperation="destination-in";this.lay(m,mb,this.ac);m.restore();
    for(const[op,k]of[["overlay",1],["lighter",.3]]){a.globalCompositeOperation=op;a.globalAlpha=clamp(A.light*k);this.lay(a,bx,this.sc)}a.globalAlpha=1;a.globalCompositeOperation="source-over"}
-  if(A.flash>0){a.globalCompositeOperation="source-atop";a.globalAlpha=clamp(A.flash);a.fillStyle=A.fc||"#fff";this.tint(a,bx);a.globalAlpha=1;a.globalCompositeOperation="source-over"}
+  if(A.flash>0){a.globalCompositeOperation="source-atop";a.globalAlpha=clamp(A.flash);a.fillStyle=A.fc||"#ffffff";this.tint(a,bx);a.globalAlpha=1;a.globalCompositeOperation="source-over"}
   g.save();g.globalAlpha=A.a*(this.base||1);if(A.img?.glow)this.drawBody(g,A,null,A.img.glow);this.lay(g,bx,this.ac);g.restore()}
  ghost(c,o=.55,l=200){this.gq=[c,o,l]}
  // a cut: one clean tapering shape, thin tail, fat shoulder, needle tip. head/tail run 0..1; gone tears it into strands
@@ -67,7 +67,7 @@ class Stagecraft{
  rays(g,x,y,n,r0,r1,w,c,seed=1){let s=seed*104729+1;const R=()=>(s=(s*16807)%2147483647)/2147483647;g.fillStyle=c;for(let i=0;i<n;i++){const a=(i+R()*.8)/n*TAU,d=r0*(.8+R()*.7),W=w*(.3+R());g.beginPath();g.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d);g.lineTo(x+Math.cos(a-W)*r1,y+Math.sin(a-W)*r1);g.lineTo(x+Math.cos(a+W)*r1,y+Math.sin(a+W)*r1);g.closePath();g.fill()}}
  // a ring on the ground, thick towards you and thin far away
  ring(g,x,y,r,w,c,a=1,sq=.26){if(r<=0||w<=0)return;g.save();g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,r*sq,0,0,TAU);g.ellipse(x,y-w*.28,Math.max(.1,r-w),Math.max(.1,(r-w)*sq),0,0,TAU,true);g.fill("evenodd");g.restore()}
- glow(g,x,y,r,c,a){if(r<=0||a<=0)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(.35,c+"88");q.addColorStop(1,c+"00");g.save();g.globalCompositeOperation="lighter";g.globalAlpha=clamp(a);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
+ glow(g,x,y,r,c,a){if(c.length===4)c="#"+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];if(r<=0||a<=0)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(.35,c+"88");q.addColorStop(1,c+"00");g.save();g.globalCompositeOperation="lighter";g.globalAlpha=clamp(a);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
  // a tongue of flame: a teardrop that licks. Built from four nested shapes, not a circle
  flame(g,x,y,r,A,t,pal=PAL.fire,len=2.4,only=-1){g.save();g.translate(x,y);g.rotate(A);for(const[m,c]of[[1.16,pal[0]],[1,pal[1]],[.78,pal[2]],[.53,pal[3]],[.3,pal[4]]].filter((_,i)=>only<0||i===only)){const q=r*m,L=r*len*(m*m+.12);g.fillStyle=c;g.beginPath();g.arc(0,0,q,-Math.PI/2,Math.PI/2);for(const[d,h,ph]of[[.62,.55,0],[1,.0,1],[.7,-.35,2],[.5,-.7,3]]){const wob=Math.sin(t*.021+ph*2.1+r)*q*.22;g.quadraticCurveTo(-L*d*.45,q*(h+.38)+wob,-L*d,q*h*.8+wob*1.6);g.quadraticCurveTo(-L*d*.42,q*(h+.02),-L*.16,q*(h-.36))}g.closePath();g.fill()}g.restore()}
  // smoke: lumps that overlap into one billow, lit from the upper left; it thins out by shrinking, not by going see-through
@@ -97,7 +97,7 @@ class Stagecraft{
 }
 // a needle of light: thick in the middle, nothing at the ends
 const needle=(g,x0,y0,x1,y1,w,c)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;g.fillStyle=c;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+nx*2,(y0+y1)/2+ny*2,x1,y1);g.quadraticCurveTo((x0+x1)/2-nx*2,(y0+y1)/2-ny*2,x0,y0);g.fill()};
-const glint=(S,g,x,y,r,rot,c)=>{if(r<=0)return;S.glow(g,x,y,r*1.5,c,.8);for(const[A,l]of[[0,1],[Math.PI/2,.62],[Math.PI/4,.3],[-Math.PI/4,.3]]){const a=A+rot;needle(g,x-Math.cos(a)*r*l,y-Math.sin(a)*r*l,x+Math.cos(a)*r*l,y+Math.sin(a)*r*l,r*.13,"#fff")}};
+const glint=(S,g,x,y,r,rot,c)=>{if(r<=0)return;S.glow(g,x,y,r*1.5,c,.8);for(const[A,l]of[[0,1],[Math.PI/2,.62],[Math.PI/4,.3],[-Math.PI/4,.3]]){const a=A+rot;needle(g,x-Math.cos(a)*r*l,y-Math.sin(a)*r*l,x+Math.cos(a)*r*l,y+Math.sin(a)*r*l,r*.13,"#ffffff")}};
 // poses are held on twos and threes around the hit, the way drawn animation is; the camera stays smooth
 const twos=(t,hit,f=42)=>hit+Math.floor((t-hit)/f)*f;
 const crackSet=(x,y,n,R)=>Array.from({length:n},(_,i)=>{const A=i/n*TAU+rnd(-.2,.2);let X=x,Y=y;const l=R*rnd(.55,1),p=[[x,y]];for(let j=1;j<6;j++){X=x+Math.cos(A)*l*j/5+rnd(-7,7);Y=y+Math.sin(A)*l*.27*j/5+rnd(-2.5,2.5);p.push([X,Y])}return p});
