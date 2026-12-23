@@ -2232,7 +2232,7 @@ tierOf=(n,k="w")=>{try{const o=T(k)[n];if(!o)return 0;const p=o.price||0;
 
 // ---------------------------------------------------------------- menus: frames, and how each room opens its own
 const uiFrame=()=>`<div class="fr" aria-hidden="true"><i class="bd"></i><i class="pp"></i><b class="ttl"></b><i class="xb off"></i></div>`;
-const EXITS='#close,#leave,[data-x="1"],[data-c="leave"],[data-c="close"],[data-v="close"]';
+const EXITS='#close,#leave,.row>[data-x="1"],[data-c="leave"],[data-c="close"],[data-v="close"],[data-v="stay"],[data-o="close"]';
 const slot=(n,k,c="")=>`<i class="sl ${c}"${n?` data-tier="${tierOf(n,k)}"`:""}>${n?itemIcon(n,k):""}</i>`;
 let uiRoom="";
 // which frame a menu gets: the room you're in, else the road you're on, else the plain one
@@ -4201,6 +4201,7 @@ return async function ceremony(o){const T=clamp(o.tier||0,0,3)|0,big=T>=3||!!o.f
  const words=()=>{const lg=nm.length;return `<div class="fz-ic"><span>${svgOf(o.name,o.k)}</span></div><div class="fz-tx"><p class="fz-kick">${o.first?"Nobody has made this before":""}</p><h2 class="fz-name${lg>17?" long":""}" style="--ls:${big?.034:.018}s" aria-label="${esc(nm)}">${(i=>nm.split(" ").map(w=>`<span style="white-space:nowrap" aria-hidden="true">${[...w].map(c=>`<i style="--i:${i++}">${esc(c)}</i>`).join("")}</span>`).join(" "))(0)}</h2><p class="fz-say">${esc(o.text||"")}</p></div><button class="gold fz-ok" data-fz="ok">Continue</button>`};
  const reveal=()=>{if(rev)return;rev=performance.now();clearTimeout(dog);const r=d.querySelector(".fz-rev");r.innerHTML=words();d.classList.add("on");C.b.l=[];C.fr=C.now;
   if(!calm){snd(big?"fanfare":"ping",{vol:big?.5:.35});snd("glass",{vol:big?.35:.16,at:.05});if(big)snd("boom",{vol:.45});C.shake(big?16:6);C.flash(big?1:.7,big?420:240);const x=0,y=spotY();pows.forEach(p=>POW[p].burst(C,x,y));if(T||big)POW.plain.burst(C,x,y)}
+  else try{d.getAnimations({subtree:true}).forEach(a=>a.finish())}catch(e){}
   try{r.querySelector("button").focus({preventScroll:true})}catch(e){}};
  const close=()=>{if(done)return;done=true;d.classList.add("fz-out");setTimeout(finish,calm?0:170)};
  d.addEventListener("click",e=>{e.stopPropagation();if(!rev)return reveal();if(performance.now()-rev>(e.target.closest("[data-fz]")?90:420))close()});

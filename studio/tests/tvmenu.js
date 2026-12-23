@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:735}});let bad=0;const ok=(c,m)=>{console.log(c?'ok':'FAIL',m);if(!c)bad++};p.on('pageerror',e=>ok(false,e.message));p.setDefaultTimeout(6000);
+await p.goto(process.env.BASE+'/index.html');await p.waitForTimeout(800);await p.evaluate(()=>{document.getElementById('tut')?.remove();document.querySelectorAll('.sheet').forEach(e=>Element.prototype.remove.call(e));__t.P.pts=2;__t.village()});await p.waitForSelector('.vmb');await p.waitForTimeout(500);
+const open=()=>p.evaluate(()=>document.querySelector('.vmb').getAttribute('aria-expanded')==='true'&&getComputedStyle(document.querySelector('.vmf')).visibility==='visible');
+ok(!await open(),'shut at first');ok(await p.isVisible('.vl[data-v=paths]'),'paths sign shows');ok(!!await p.$('.vmb.pts'),'dot for points');
+await p.click('.vmb');ok(await open(),'opens');await p.click('.vmb');ok(!await open(),'button closes');
+await p.click('.vmb');await p.keyboard.press('Escape');ok(!await open(),'escape closes');
+await p.click('.vmb');await p.mouse.click(90,180);await p.waitForTimeout(500);ok(!await open()&&!await p.$('.shopv,.sheet'),'a tap outside only closes');
+for(const [v,s] of [['me','.chr'],['bag','.doll'],['menu','.sheet']]){await p.click('.vmb');await p.click(`[data-v=${v}]`);await p.waitForSelector(s);ok(true,v+' opens its screen');ok(!await p.evaluate(()=>document.querySelector('#village').classList.contains('mo')),'menu shut behind it');await p.waitForTimeout(500);await p.evaluate(()=>{const S=[...document.querySelectorAll('.sheet')].pop();(S.querySelector('[data-o=close]')||S.querySelector('#close')).click()});await p.waitForSelector('.sheet',{state:'detached'}).catch(()=>ok(false,v+' closes'));await p.waitForTimeout(400)}
+await p.focus('.vmb');await p.keyboard.press('Enter');ok(await p.evaluate(()=>document.activeElement.dataset.v)==='me','keyboard goes to the first choice');await p.keyboard.press('Escape');ok(await p.evaluate(()=>document.activeElement.matches('.vmb')),'and back');
+await p.click('.vl[data-v=paths]');await p.waitForSelector('.sheet [data-l]');ok(true,'paths opens');
+console.log(bad?'FAILED':'ALL PASS');await b.close();process.exit(bad?1:0)})()
