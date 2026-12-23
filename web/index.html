@@ -837,6 +837,30 @@ html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-hei
 /* choose how he looks */
 .chr .lvl .por{cursor:pointer}.por u{position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:#2a1a10e6;border:1px solid #d8ac6a;color:#ffe2a4;font:700 12px/18px sans-serif;text-align:center;text-decoration:none}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.looks button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;min-height:0;overflow:hidden}.looks i{display:block;width:100%;height:112px;position:relative;overflow:hidden;border-radius:6px;background:radial-gradient(circle at 50% 40%,#6a6f80,#23222c)}.looks img{position:absolute;height:300px;left:50%;top:-6px;margin-left:-124px;max-width:none}.looks button:not(.on) img{filter:brightness(.62) saturate(.7)}.looks .on{outline:2px solid #e0a04c;outline-offset:-2px}html.short .looks i{height:88px}
+/* ---- the fight: dark steel, cut corners, an edge the color of the road you're on */
+.fight{--ed:#b59a5c;--cut:10px}.fight[data-pl=forest]{--ed:#a9ab6a}.fight[data-pl=volcano]{--ed:#e0803c}.fight[data-pl=castle]{--ed:#a084d8}.fight[data-pl=theater]{--ed:#d8a04a}
+.fight .bplate,.fight .bpanel{position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;background:linear-gradient(120deg,var(--ed),#15151f 45% 70%,var(--ed));clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.fight .bplate::before,.fight .bpanel::before{display:block;content:"";position:absolute;inset:1.5px;z-index:-1;border:0;border-radius:0;transform:none;width:auto;height:auto;opacity:1;background:linear-gradient(#ffffff12,#fff0 40%),linear-gradient(#1b1d2ef7,#0c0d16f7);clip-path:polygon(11.4px 0,100% 0,100% calc(100% - 11.4px),calc(100% - 11.4px) 100%,0 100%,0 11.4px)}
+.fight .bar{border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}.fight .vit{gap:6px}.fight .vit .bar{height:18px}.fight .vit .bar span{line-height:18px;font-size:13px;text-shadow:0 1px 2px #000,0 0 3px #000}
+.fight .acts{gap:6px}.fight .acts .sb{padding:8px 12px 8px 14px;min-height:60px;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.fight .acts .sb b{font-size:clamp(16px,calc(4.6*var(--vw)),20px);line-height:1.1}.fight .acts .sb small{font-size:13px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fight .acts .gl{position:absolute;right:8px;top:50%;translate:0 -50%;width:36px;height:36px;z-index:-1;color:var(--e);opacity:.5}.fight .acts .gl svg{width:100%;height:100%;display:block}
+.fight .acts .sb:nth-child(-n+2){min-height:66px}.fight .acts .sb:nth-child(-n+2) .gl{width:46px;height:46px;opacity:.85}.fight .acts .sb:nth-child(n+3) .gl{width:44px;height:44px;right:-6px;top:58%;opacity:.26}
+.fight .a-atk{--e:#ffb45a;--f1:#7a3f1c;--f2:#361708}.fight .a-skill{--e:#86a8ff;--f1:#2c3a7a;--f2:#12183a}.fight .a-item{--e:#7fd09a;--f1:#1f4a3a;--f2:#0d2019}.fight .a-guard{--e:#c0ccda;--f1:#3c4654;--f2:#181d26}.fight .a-clash{--e:#ff7a66;--f1:#6a2420;--f2:#2c0d0c}
+.fight .run{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border:0;border-radius:0;animation:none;box-shadow:none;background:linear-gradient(#ffd98a55,#fff0 30%),linear-gradient(#d07e26,#7c3d0e)}
+.tray{position:absolute!important;inset:0;z-index:7!important;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#05060c00 35%,#05060ccc 75%);cursor:pointer}
+.tray .tbody{cursor:default;display:flex;flex-direction:column;gap:7px;max-height:66%;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#171927f5,#0a0b13fa);border-top:2px solid var(--ed);clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px);animation:trayin .11s ease-out}
+@keyframes trayin{from{transform:translateY(26px);opacity:.35}}
+.tray .thd{display:flex;align-items:center;gap:10px;padding-left:10px;min-height:42px}.tray .thd>b{font:700 20px Cinzel,serif;letter-spacing:.1em;color:#ffe6b0}.tray .thd>span{flex:1;font:700 14px "Alegreya Sans";color:#b9c4e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tray .tx{min-height:42px;padding:0 18px;--c:8px;display:grid;place-items:center}.tray .tx b{font-size:15px}
+.tls{display:grid;grid-auto-rows:max-content;gap:6px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}.tls::-webkit-scrollbar{display:none}
+.tr.sb{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;min-height:58px;padding:7px 14px 7px 11px;text-align:left}.tr .gl{width:42px;height:42px;display:block;filter:drop-shadow(0 1px 2px #000)}.tr .gl svg{width:100%;height:100%;display:block}
+.tr span{min-width:0}.tr span b{display:block;font-size:16px;line-height:1.15}.tr span u{text-decoration:none;color:#ffd98a;font:700 15px "Alegreya Sans"}.tr span small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.18;color:#d3cab6}
+.tr em{font:700 13px "Alegreya Sans";white-space:nowrap;padding:4px 9px;background:#0008;color:#ffe2a0}.tr.c-mp em{color:#9cc4ff}.tr.c-ok em{color:#a6eab8}.tr.c-hp em{color:#ff9a8c}.tr.c-no em{color:#d8d0c0}
+.tr.sb:disabled{filter:none}.tr.sb:disabled::before{background:#14151d}.tr.sb:disabled{--e:#55524a!important}.tr:disabled .gl{filter:grayscale(1) brightness(.6)}.tr:disabled b,.tr:disabled small{color:#a39c8e}
+.tno{text-align:center;padding:14px;color:#cfc4ab}
+@media(min-width:380px){.tls.two{grid-template-columns:1fr 1fr}.tls.two .tr{grid-template-columns:34px 1fr;gap:3px 8px;padding:7px 10px 7px 9px;align-items:start;align-content:center}.tls.two .gl{width:34px;height:34px;grid-row:span 2}.tls.two .tr em{grid-column:2;justify-self:start;padding:1px 7px}.tls.two .c-ok em{display:none}.tls.two .tr span b{font-size:14.5px}}
+html.short .fight .acts .sb{min-height:52px;padding-block:5px}html.short .tr.sb{min-height:52px}
+@media(prefers-reduced-motion:reduce){.tray .tbody{animation:none}}
 /* ---- sharp buttons: cut corners, a thin metal edge, drawn by the browser alone so they are there the instant they're needed.
    --e the edge, --f1 and --f2 the face, --c how big the cut is */
 .sb{--e:#9a8559;--f1:#2b2e45;--f2:#11121d;--c:10px;position:relative;isolation:isolate;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(155deg,var(--e),color-mix(in srgb,var(--e) 35%,#0b0b12) 40% 62%,var(--e))!important;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));color:#f6ead0;text-shadow:0 1px 2px #000c;transition:transform .07s,filter .12s;animation:none}
@@ -845,6 +869,22 @@ html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-hei
 .sb:active:not(:disabled){transform:translateY(1px) scale(.975);filter:brightness(1.35);transition-duration:0s}
 .sb:focus-visible{outline:none;filter:brightness(1.35)}.sb:disabled{filter:saturate(.25) brightness(.62)}
 .sb.go{--e:#ffcf7a;--f1:#a8602a;--f2:#5a2a12}
+/* village menu and the road */
+.vmo{position:absolute!important;inset:0;z-index:5!important;background:#07060ba6;opacity:0;pointer-events:none;transition:opacity .1s}.mo .vmo{opacity:1;pointer-events:auto}
+.bscreen.vil>.vmw{position:absolute;z-index:6;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}.vmb{pointer-events:auto;min-height:52px;min-width:104px;padding:6px 18px}
+.vmf{display:grid;gap:6px;width:206px;transform-origin:100% 100%;transform:scale(.7);opacity:0;visibility:hidden;transition:transform .09s cubic-bezier(.2,.9,.3,1.2),opacity .07s,visibility 0s .09s}.mo .vmf{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+.vmf button{display:grid;grid-template-columns:26px 1fr;column-gap:12px;align-items:center;text-align:left;min-height:54px;padding:7px 14px}.vmf svg{grid-row:1/3;width:26px;height:26px;color:#e8c070}.vmf b{line-height:1.1;align-self:end}.vmf small{line-height:1.1;align-self:start}.mo .vmb{--e:#ffcf7a;filter:brightness(1.15)}
+.vmw .pts::after,.stats .lvt.pts::after{content:"";position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#ffd25a;box-shadow:0 0 7px #ffc83a;animation:tw 1.6s ease-in-out infinite}
+.moves{gap:8px}.moves .sb{--c:12px;min-height:62px;padding:8px 8px 8px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;overflow:hidden}.moves .sb b{font-size:19px;line-height:1.15}.moves .sb small{margin:0;font-size:14px;line-height:1.15;color:var(--sc)}
+.moves svg{position:absolute;z-index:-1;right:9px;top:9px;width:27px;height:25px;fill:none;stroke:var(--e);stroke-width:3.6;opacity:.7;transition:transform .1s}.moves .sb:active svg{transform:translateX(5px);opacity:.9}
+.mv-walk{--e:#7fbf7a;--f1:#263a33;--f2:#101a19;--sc:#b9dcb0}.mv-jog{--e:#e2ae4c;--f1:#40331f;--f2:#1a1510;--sc:#ecd096}.mv-run{--e:#ef6a48;--f1:#4a2422;--f2:#1d0e10;--sc:#ffb8a0}
+#inv.sb{--c:12px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff1d0;text-shadow:0 1px 2px #000c}#inv svg{width:23px;height:23px;color:#ffdc94}#inv b{font-size:18px}
+.scene .sound.sb{position:absolute;--c:8px}.app .stats .stat.sb{--c:8px;--e:#77694a;padding:7px 4px;background:none}.app .stats button.stat.sb{--e:#c9a050;min-height:0}.app .stats .stat.sb::before{display:block}.app .stats .stat.sb b{font-size:18px;color:#f0cf8a}.app .stats .stat.sb span{font-size:13px;color:#cfc4ab}
+.app .scene.frame{border-radius:2px;border-color:#a8894f;background:linear-gradient(#1b1a29f5,#10101af5);box-shadow:inset 0 0 0 3px #0b0b13,inset 0 0 0 4px #54462c,0 8px 24px #0008}.app .scene #track{border-radius:1px}
+.app>.bar{height:24px;border-radius:0;border-color:#77694a}.app>.bar span{line-height:24px}
+.moves .sb:disabled,#inv.sb:disabled{opacity:1;filter:saturate(.55) brightness(.66)}
+.vmw .sb{--e:#d8a860;--f1:#5e3d24;--f2:#2a190e}.vmw .vmb.pts::after{top:6px;right:7px;width:8px;height:8px}
+@media(prefers-reduced-motion:reduce){.vmf,.vmo,.moves svg{transition:none}}
 </style>
 <script>
 // the game is laid out for a 390×735 phone screen and scaled to fit whatever screen it's on
@@ -865,7 +905,7 @@ html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-hei
   <h1 class="logo" id="logo"><span class="sr">The Path: Origins (demo)</span><span class="lk" aria-hidden="true"><span class="l1"><i class="orn"></i><span class="tx"><span class="o">THE PATH</span><span class="h">THE PATH</span><span class="f">THE PATH</span></span><i class="orn r"></i></span><span class="tx l2"><span class="o">ORIGINS</span><span class="h">ORIGINS</span><span class="f">ORIGINS</span><span class="s">ORIGINS</span></span><span class="l3"><span class="tx"><span class="o">DEMO</span><span class="h">DEMO</span><span class="f">DEMO</span></span></span></span></h1>
   <p class="tagline">Something waits down the path…</p>
   <div class="scene frame">
-    <button class="sound" id="snd">Sound on</button><button class="sound help" id="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="sound sb" id="snd">Sound on</button><button class="sound help sb" id="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <svg id="track" viewBox="0 0 520 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Path progress"></svg>
     <div class="moonline" id="moon"></div>
   </div>
@@ -873,7 +913,7 @@ html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-hei
   <div class="stats" id="stats"></div>
   <p class="status" id="status">You're on the path. What do you do?</p>
   <div class="moves" id="moves"></div>
-  <button class="gold" id="inv">Inventory</button>
+  <button class="gold sb go" id="inv"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"><path d="M5 9h14l1 11H4z"/><path d="M8.500 9V7a3.500 3.500 0 0 1 7 0v2M10 13.500h4"/></svg><b>Inventory</b></button>
   <p class="small" style="text-align:center">DEV build · progress saves on this device · iPhone: turn off silent mode for sound</p>
 </div>
 <div id="layer"></div><canvas id="over"></canvas><div id="flash"></div>
@@ -1814,7 +1854,7 @@ function refresh(){
  const m=$("moon");m.className="moonline"+(full?" full":"");
  const L=here();m.innerHTML=L.clockSvg(ph,34)+`<div class="mp"><b>${L.clock[ph]}</b><span class="small">${full?L.clockMax:`${L.clockNext} ${left} move${left>1?"s":""}`}</span></div><div class="ws"><small>${bossNm(L).toUpperCase()} · LV ${b.lv}</small><span>HP ${b.hp} · ATK ${b.atk}</span></div>`;
  bar($("hpbar"),P.hp,P.maxhp,"HP","var(--hp)");
- $("stats").innerHTML=`<div class="stat frame"><b>${P.gold} G</b><span>Gold</span></div><div class="stat frame"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><button class="stat frame lvt${P.pts?" pts":""}" id="lvt" aria-label="Your knight: level ${P.lv}${P.pts?`, ${P.pts} points to spend`:""}"><b>LV ${P.lv}</b><span>${P.pts?`+${P.pts} point${P.pts>1?"s":""}`:`XP ${P.xp}/${XP_NEED(P.lv)}`}</span></button>`;
+ $("stats").innerHTML=`<div class="stat sb"><b>${P.gold} G</b><span>Gold</span></div><div class="stat sb"><b>${P.mp}/${P.maxmp}</b><span>MP</span></div><button class="stat sb lvt${P.pts?" pts":""}" id="lvt" aria-label="Your knight: level ${P.lv}${P.pts?`, ${P.pts} points to spend`:""}"><b>LV ${P.lv}</b><span>${P.pts?`+${P.pts} point${P.pts>1?"s":""}`:`XP ${P.xp}/${XP_NEED(P.lv)}`}</span></button>`;
  save();
 }
 // saving: the whole run is kept on this device, so closing the app loses nothing
@@ -1835,7 +1875,8 @@ function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||
  recalc();if(LVL[P.place]&&P.place!=="forest"){warmLevel(P.place);buildTrack()}refresh();return true}catch(e){return false}}
 // gaining XP: every level gives points to spend however you like, and a full heal
 function gainXP(n){P.xp+=n;let up=0;while(P.xp>=XP_NEED(P.lv)){P.xp-=XP_NEED(P.lv);P.lv++;P.pts+=PTS_PER_LV;up++}if(up){P.hp=P.maxhp;P.mp=P.maxmp}return up}
-$("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button data-m="${n}">${n}<small>${v[4]}</small></button>`).join("");
+const STEPS={Walk:'<path d="M8 5l9 11-9 11"/>',Jog:'<path d="M4 5l9 11-9 11M17 5l9 11-9 11"/>',Run:'<path d="M12 4l9 12-9 12M24 4l9 12-9 12M0 9h9M2 16h13M0 23h9"/>'};
+$("moves").innerHTML=Object.entries(MOVES).map(([n,v])=>`<button class="sb mv-${n.toLowerCase()}" data-m="${n}"><svg viewBox="0 0 34 32" aria-hidden="true">${STEPS[n]}</svg><b>${n}</b><small>${v[4]}</small></button>`).join("");
 
 // sheets
 // ---------------------------------------------------------------- item pictures: every weapon, piece of gear, flask, skill, rune and herb
@@ -3316,6 +3357,15 @@ function stars(){if(!starsHTML){let s=11;const R=()=>(s=s*16807%2147483647)/2147
   return `${x}px ${y}px rgba(255,247,226,${o.toFixed(2)})`+(glow?`,${x}px ${y}px ${glow}px rgba(190,205,255,${(o*.6).toFixed(2)})`:"")}).join(",");
  starsHTML=`<div class="sk"><i style="box-shadow:${set(70,.75)}"></i><i style="box-shadow:${set(16,.95,3)}"></i><i style="box-shadow:${set(7,1,5)}"></i></div>`}
  return starsHTML}
+// the marks on the fight buttons, drawn here so nothing has to load
+const GLYPH={skill:'<svg viewBox="0 0 24 24"><path d="M13 1l-1 8 8-3-6 6 9 2-9 1 4 7-7-5-3 6 0-7-7 1 6-4-5-6 7 3z" fill="currentColor"/></svg>',item:'<svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 9q1 4-3 4H7q-4 0-3-4l6-9V4H9z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 15h10l2 4q0 2-2 2H7q-2 0-2-2z" fill="currentColor"/></svg>',guard:'<svg viewBox="0 0 24 24"><path d="M12 1l9 3v7q0 8-9 12-9-4-9-12V4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5v14q-6-3-6-8V7z" fill="currentColor"/></svg>',clash:'<svg viewBox="0 0 24 24"><path d="M2 2l5 1 11 12-3 3L3 7zM22 2l-5 1-4 4 3 3 5-3zM10 12l-4 4 3 3 4-4zM14 19l5-5 1 2-1 1 3 3-2 2-3-3-1 1zM10 19l-5-5-1 2 1 1-3 3 2 2 3-3 1 1z" fill="currentColor"/></svg>'};
+// what slides up over the buttons in a fight: skills or items. No pictures, no page of its own, so it opens on the next frame
+function tray(c,title,rows,note,id){return new Promise(res=>{const t=document.createElement("div"),was=document.activeElement;t.className="tray";t.setAttribute("role","dialog");t.setAttribute("aria-label",title);
+ t.innerHTML=`<div class="tbody"><div class="thd"><b>${title}</b><span>${note}</span><button class="sb tx" id="${id}" aria-label="Back"><b>Back</b></button></div><div class="tls${rows.length>5?" two":""}">${rows.join("")||'<p class="tno">Nothing here yet.</p>'}</div></div>`;
+ const done=v=>{removeEventListener("keydown",key,true);t.remove();if(was&&was.isConnected)was.focus({preventScroll:true});res(v)},key=e=>{if(e.key==="Escape"){e.stopPropagation();done(null)}};
+ t.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return e.target===t&&done(null);if(b.disabled)return;if(b.id===id)return done(null);sfx("clack",{vol:.2});done(b.dataset.s||b.dataset.u)};
+ addEventListener("keydown",key,true);c.append(t);t.querySelector(".tls button:not(:disabled),.tx").focus({preventScroll:true})})}
+const trayRow=(k,n,kind,on,desc,chip,cls,cnt="")=>`<button class="sb tr ${cls}" data-${k}="${esc(n)}" ${on?"":"disabled"} style="--e:${hueOf(elOf(n,kind))[1]}"><i class="gl" aria-hidden="true">${itemIcon(n,kind)}</i><span><b>${esc(n)}${cnt}</b><small>${esc(desc)}</small></span><em>${chip}</em></button>`;
 const RUN='<button class="run" data-a="flee"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 2l6 6-6 6M12 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>RUN</b><small>Flee</small></button>';
 function scenery(th){if(RUSH)return `<div class="scn arn"><img src="${RM_("arena")}" alt=""></div>`;if(here().scenery)return here().scenery(th);const ph=phase(),r=(a,b)=>a+Math.random()*(b-a);
  const pr=(n,st)=>`<img class="pr" src="${M(n)}" style="${st}" alt="">`;
@@ -3330,7 +3380,7 @@ function scenery(th){if(RUSH)return `<div class="scn arn"><img src="${RM_("arena
 function battle(name,E,isBoss){return new Promise(done=>{
  const flee=!isBoss&&!E.elite,th=isBoss?"boss":E.elite?"elite":"night";
  const tag=isBoss?`<em class="btag boss">${ghost?"GHOST":"BOSS"}</em>`:E.elite?'<em class="btag">ELITE</em>':E.trait==="steal"?'<em class="btag ambush">AMBUSH</em>':"";
- const d=document.createElement("div");d.className="bscreen t-"+th+(ghost?" haunt":"");$("layer").append(d);const c=d;music(isBoss?null:"battle");
+ const d=document.createElement("div");d.className="bscreen fight t-"+th+(ghost?" haunt":"");d.dataset.pl=arena||P.place;$("layer").append(d);const c=d;music(isBoss?null:"battle");
  // B: this fight's state. open = the enemy is left open (your next hit lands harder); heavy = a big move it has warned you about
  const B={open:false,cry:1,stance:1,skinUntil:0,wall:0,mshield:false,fshieldUntil:0,cloak:false,dodge:false,counter:false,rock:false,dguard:false,iguard:false,fguard:false,
   meteor:0,burn:0,chill:0,frozen:false,weak:1,blind:false,statUntil:0,charge:0,blade:null,bladeUntil:0,cd:{},once:{},boost:0,t:{},dots:{},hots:{},laters:[],pets:[],purse:E.gold,tonic:1,draught:1,brew:0,turn:0,clash:false,heavy:null};
@@ -3338,7 +3388,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   <div class="bplate frame"><div class="nm${name.length>13&&!isBoss?" long":""}"><b class="engrave">${(isBoss?here().boss:esc(name)).toUpperCase()}</b>${E.lv?`<small class="blv">LV ${E.lv}</small>`:""}${tag}</div><div class="bar" id="eb"></div></div>
   <div class="stage" id="st">${scenery(th)}<div class="sprw" id="sprw">${E.idle?`<img id="spr" class="bob${E.mirror?" mirr":""}" src="${E.idle}" alt="${esc(name)}">`:'<div class="ph">?</div>'}</div></div>
   <div class="bmid"><div class="mrow"><div class="bpanel frame"><div class="log" id="log"></div></div>${flee?RUN:""}</div><div class="vit"><div class="bar" id="pb"></div><div class="bar" id="mb"></div></div></div>
-  <div class="acts"><button data-a="atk"><b class="engrave">ATTACK</b><small id="atks">${esc(P.eq)}</small></button><button data-a="skill"><b class="engrave">SKILL</b><small id="skls"></small></button><button data-a="item"><b class="engrave">ITEM</b><small id="itm"></small></button><button data-a="guard"><b class="engrave">GUARD</b><small>Block ${guardPct()}%</small></button><button data-a="clash"><b class="engrave">CLASH</b><small id="clsh">Meet a heavy</small></button></div>`;
+  <div class="acts">${[["atk","ATTACK",`<small id="atks">${esc(P.eq)}</small>`,itemIcon(P.eq,"w")],["skill","SKILL",'<small id="skls"></small>',GLYPH.skill],["item","ITEM",'<small id="itm"></small>',GLYPH.item],["guard","GUARD",`<small>Block ${guardPct()}%</small>`,GLYPH.guard],["clash","CLASH",'<small id="clsh">Meet a heavy</small>',GLYPH.clash]].map(([a,t,m,g])=>`<button class="sb a-${a}" data-a="${a}"><i class="gl" aria-hidden="true">${g}</i><b>${t}</b>${m}</button>`).join("")}</div>`;
  let F=null,HS=null,restSrc=E.idle;const items0={...P.items};
  let guarding=false,ehp=E.hp,enraged=false,stolen=0,burned=false,eturns=0,over=false,pose=null;
  const spr=c.querySelector("#spr"),log=c.querySelector("#log"),btns=[...c.querySelectorAll("[data-a]")];
@@ -3561,11 +3611,11 @@ function battle(name,E,isBoss){return new Promise(done=>{
   }catch(e){if(e!=="skip")console.error(e)}
   stopG();bi.removeEventListener("pointerdown",onTap);bi.style.opacity=0;await wait(skipped?300:600);bi.remove();lock(false);music("boss")}
  // the skill list: your equipped skills, and whether each is ready
- const pickSkill=()=>new Promise(res=>{const eq=P.slots.filter(Boolean);
-  const d2=sheet(`<h2 class="engrave">Skills</h2><div class="rule"></div>`+(eq.length?eq.map(n=>{const x=SKILLS[n],u=usable(n),w8=x.cd&&B.cd[n]?B.cd[n]-(B.turn+1):0;
-   const st=x.quick&&B.qturn===B.turn?"One quick move a turn":x.once&&B.once[n]?"Used this fight":w8>0?`Ready in ${w8} turn${w8>1?"s":""}`:x.mp?`${x.mp} MP`+(P.mp<x.mp?(has("garnet")?` (or ${x.mp*2} HP)`:" · not enough"):""):x.once?"Once a fight":"Ready";
-   return `<div class="item${u?"":" none"}"><div><b>${esc(n)}</b><span class="small">${esc(x.desc)} · <em class="cnt">${st}</em></span></div><button class="gold" data-s="${esc(n)}" ${u?"":"disabled"}>Use</button></div>`}).join(""):`<p>No skills equipped. Buy them in the Village.</p>`)+`<div class="row" style="margin-top:12px"><button id="sx">Back</button></div>`);
-  d2.firstChild.classList.add("invc");d2.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{d2.remove();res(b.dataset.s)});d2.querySelector("#sx").onclick=()=>{d2.remove();res(null)}});
+ const pickSkill=()=>{const eq=P.slots.filter(Boolean);return tray(c,"SKILLS",eq.map(n=>{const x=SKILLS[n],w8=x.cd&&B.cd[n]?B.cd[n]-(B.turn+1):0;
+   const [st,k]=x.quick&&B.qturn===B.turn?["One quick move a turn","no"]:x.once&&B.once[n]?["Used this fight","no"]:w8>0?[`Ready in ${w8} turn${w8>1?"s":""}`,"no"]:x.mp?P.mp<x.mp?has("garnet")?[`${x.mp*2} HP`,"hp"]:[`Needs ${x.mp} MP`,"no"]:[`${x.mp} MP`,"mp"]:x.once?["Once a fight","ok"]:["Ready","ok"];
+   return trayRow("s",n,"s",usable(n),x.desc,st,"c-"+k)}),eq.length?`MP ${P.mp}/${P.maxmp}`:"Buy skills in the Village","sx")};
+ const pickItem=async()=>{const n=await tray(c,"ITEMS",Object.entries(P.items).filter(([n,k])=>k&&POTIONS[n]).map(([n,k])=>{const x=POTIONS[n],full=!x.buff&&!x.thr&&!WEAPONS[P.eq].sip&&!(x.hp&&P.hp<P.maxhp||x.mp&&P.mp<P.maxmp);
+   return trayRow("u",n,"p",!full,x.desc,full?"Full":x.thr&&!x.hp&&!x.buff&&!x.mp?"Throw":"Use","c-"+(full?"no":"ok"),` <u>×${k}</u>`)}),`HP ${P.hp}/${P.maxhp} · MP ${P.mp}/${P.maxmp}`,"close");if(!n)return null;P.items[n]--;return{item:n}};
  // every action you take: guard stances drop, the turn counts, timed effects run out
  const act=()=>{B.ward=guarding;guarding=B.turn+1<(B.t.swall||0);B.gp=0;B.parry=null;B.counter=B.rock=B.dguard=B.iguard=B.fguard=false;B.turn++;if(B.blade&&B.turn>=B.bladeUntil){B.blade=null;write("Your weapon's power fades.")}};
  // a Shadow weapon gives back the biggest thing they've tried on you
@@ -3805,7 +3855,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
   if(a==="skill"){const n=await pickSkill();if(!n||over||!usable(n))return;note(n);const q=SKILLS[n].quick&&B.qturn!==B.turn||SKILLS[n].mp&&B.qcast;lock(true);
    if(q){if(SKILLS[n].quick)B.qturn=B.turn;else B.qcast=false;await useSkill(n);if(over)return;bars();refresh();if(ehp<=0)return win();await wait(250);return lock(false)}
    act();await useSkill(n);if(over)return;bars();refresh();afterPlayer()}
-  if(a==="item"){const r=await inventory({});bars();
+  if(a==="item"){const r=await pickItem();bars();
    if(r&&!over){const p=POTIONS[r.item],free=OPT.fdrink&&B.qturn!==B.turn,q=free||p.quick&&B.fturn!==B.turn,sip=p.hp||p.mp||p.buff;note(r.item);lock(true);if(free)B.qturn=B.turn;else if(q)B.fturn=B.turn;else act();await quaff(r.item);refresh();if(sip&&(WEAPONS[P.eq].sip||has("tavern"))&&ehp>0){await wait(300);write(fist()?"You swing as you drink!":`Your ${P.eq} swings as you drink!`,"crit");await swing(.8)}if(q){if(ehp<=0)return win();await wait(250);return lock(false)}afterPlayer()}}
   if(a==="flee"){act();lock(true);if(r100()<=50){write("You got away!");finish("flee",900)}else{write("Couldn't escape!","bad");await wait(700);enemyTurn()}}};
  write(ghost?`The ghost of the ${here().boss} rises from the pews!`:isBoss?`The ${here().boss} blocks the path!`:`${/^[AEIOU]/.test(name)?"An":"A"} ${name} appears!`);
@@ -4439,16 +4489,22 @@ async function oddPrize(){const w=P.lastWin;P.lastWin=null;if(!w)return;const pl
  if(w.pure)await give("Guardian's Hammer","You never swung once.\nThe hammer lying in the dust seems to have been waiting for someone like you.");
  if(pl==="castle"&&w.ph>=4)await give("Black Sword","The helmet was hollow. There was nothing left of him but this.\nIt changes shape when you pick it up.")}
 let leaveVillage=null;
+const VI=(o=>{for(const k in o)o[k]=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${o[k]}</svg>`;return o})({me:'<path d="M5 11a7 7 0 0 1 14 0v9l-4 1.500h-6L5 20z"/><path d="M5 12h14M12 4v17M8.500 15v3M15.500 15v3"/>',bag:'<path d="M5 9h14l1 11H4z"/><path d="M8.500 9V7a3.500 3.500 0 0 1 7 0v2M10 13.500h4"/>',opt:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'});
 function village(){return new Promise(res=>{leaveVillage=res;P.place="village";refresh();music("title");
  (async()=>{for(const k in ROOMS)await new Promise(ok=>{const im=new Image();keep.push(im);im.onload=im.onerror=ok;im.src=RM_(k)});for(const k in UIOPEN)preUi(k)})();   // so the rooms are ready when you walk in
  const d=document.createElement("div");d.className="bscreen t-night vil";d.id="village";$("layer").append(d);
  let draw=say=>{d.innerHTML=`  ${villageMap()}<div class="vtop"><div class="bplate frame sp"><b class="engrave">VILLAGE</b></div><div class="vit"><div class="bar" id="vhp"></div><div class="bar" id="vmp"></div></div><div class="bplate frame sp gp"><i></i><b>${P.gold} G</b></div></div>
   ${say?`<p class="vsay">${esc(say)}</p>`:""}<div class="vgap"></div>
-  <div class="row vrow"><button data-v="me" class="${P.pts?"pts":""}"><b class="engrave">KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} pt${P.pts>1?"s":""}`:""}</small></button><button data-v="bag"><b class="engrave">BAG</b><small>Gear & items</small></button><button data-v="menu"><b class="engrave">MENU</b><small>Options</small></button></div>`;
+  <i class="vmo"></i><div class="vmw"><div class="vmf" id="vmf"><button class="sb${P.pts?" pts":""}" data-v="me">${VI.me}<b>KNIGHT</b><small>LV ${P.lv}${P.pts?` · ${P.pts} pt${P.pts>1?"s":""}`:""}</small></button><button class="sb" data-v="bag">${VI.bag}<b>BAG</b><small>Gear & items</small></button><button class="sb" data-v="menu">${VI.opt}<b>OPTIONS</b><small>Sound & more</small></button></div><button class="sb vmb${P.pts?" pts":""}" aria-expanded="false" aria-controls="vmf"><b>MENU</b></button></div>`;
   // the game is "over": Onward looks dead. It isn't
   if(P.kwins)d.querySelectorAll('[data-v="on"]').forEach(b=>{b.classList.add("spent");const sm=b.querySelector("small");if(sm)sm.textContent="The end"});
   bar(d.querySelector("#vhp"),P.hp,P.maxhp,"HP","var(--hp)");bar(d.querySelector("#vmp"),P.mp,P.maxmp,"MP","var(--mp)")};
- d.onclick=async e=>{const b=e.target.closest("button");if(!b||d.dataset.busy)return;d.dataset.busy=1;try{const v=b.dataset.v;
+ // the corner menu: one button until you want it, out of the way of every sign
+ const vm=(on,back)=>{const w=d.querySelector(".vmw"),b=d.querySelector(".vmb");if(!w||d.classList.contains("mo")===on)return;d.classList.toggle("mo",on);b.setAttribute("aria-expanded",on);if(on)sfx("clack",{vol:.14});else if(back)b.focus({preventScroll:true})};
+ const vkey=e=>{if(!d.isConnected)return document.removeEventListener("keydown",vkey);if(e.key==="Escape"&&d.classList.contains("mo")){e.preventDefault();vm(false,true)}};document.addEventListener("keydown",vkey);
+ d.onclick=async e=>{const b=e.target.closest("button");if(d.dataset.busy)return;if(b&&b.matches(".vmb")){const on=!d.classList.contains("mo");vm(on);if(on&&!e.detail)d.querySelector(".vmf button").focus({preventScroll:true});return}
+  if(d.classList.contains("mo")){vm(false);if(!b||!b.closest(".vmf"))return}
+  if(!b)return;d.dataset.busy=1;try{const v=b.dataset.v;
   if(b.closest(".vmap")){const sel=b.dataset.s?`[data-s="${b.dataset.s}"]`:`[data-v="${v}"]`,pic=d.querySelector(".vb"+sel);sfx("ping",{vol:.2});if(pic){pic.classList.add("hot");const m=d.querySelector(".vmap");if(!RM&&b.dataset.v!=="on"&&b.dataset.v!=="paths"){m.style.transformOrigin=`${pic.offsetLeft}px ${pic.offsetTop}px`;setTimeout(()=>m.classList.add("go"),70)}await wait(RM?0:260);m.classList.remove("go")}}
   if(b.dataset.s){const st=STORES.find(x=>x.id===b.dataset.s);await shop({title:st.name,stock:st.stock(),say:st.say,after:"title",room:st.id,work:WORK[st.id]});draw()}
   else if(v==="me"){await character();draw()}
