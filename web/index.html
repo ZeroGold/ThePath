@@ -643,7 +643,7 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 :is(.sheet .card,.shopv) button:disabled:not(.gold):not(.ware){opacity:.72}:is(.sheet .card,.shopv) button.gold:disabled{opacity:.8}
 .chr .stl button:not(.gold):disabled{opacity:.55;color:var(--mute);text-shadow:none;background:none;border:1px solid currentColor;box-shadow:none}
 /* one way out is always the gold one */
-.sheet .card.invc>.row:last-child>button:only-child:not(.gold){min-height:48px;color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 24px stretch;border-radius:0;box-shadow:none}
+.sheet:not(.rw)>.card>.row:last-child>button:only-child:not(.gold){min-height:48px;color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 24px stretch;border-radius:0;box-shadow:none}
 :is(.sheet,.shopv,.fz) button.gold:focus-visible{outline:none;filter:brightness(1.1) drop-shadow(0 0 1px #fff3c0) drop-shadow(0 0 4px #ffd25a)}
 .sheet:not(.rw)>.card:not(.invc)>.row:last-child{position:sticky;bottom:-4px;z-index:2;margin:4px -9px 0;padding:14px 9px 4px;background:linear-gradient(#0000,var(--pc) 14px)}
 /* a row of stakes, and a price beside a thing */
@@ -651,7 +651,7 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 .sheet .brewed button.gold{border-image-width:11px 18px;padding:4px 16px;font-size:15px;letter-spacing:0;white-space:nowrap;flex:none}
 .shopv .shtop .work{padding:4px 24px;white-space:nowrap;letter-spacing:0}
 .tells b{flex:none}.tells small{flex:1;min-width:0}
-.fr .ttl[style*="--ts:13"]{left:20%;right:20%}
+.fr .ttl[style*="--ts: 13;"]{left:26%;right:26%}
 /* the small pills of what a thing grows with */
 .sheet .card .bub{background:#fff3d655;border:1px solid #8a643a;color:var(--mute)}:is([data-th=castle],[data-th=volcano]) .bub:not(.me){background:#0003!important;border-color:#ffffff44!important}
 /* labels under his slots */
@@ -666,6 +666,10 @@ html.short .shopv .merch{min-height:66px}html.short .shopv .merch>img,html.short
 .vmap .vl{background:linear-gradient(#fff2,#fff0 40%),linear-gradient(#5f3c20f2,#38200ff2);border-color:#1f1209;box-shadow:inset 0 0 0 1px #c08a4a,0 2px 6px #000a}.vmap .vl[data-v=on],.vmap .vl[data-v=paths]{background:linear-gradient(#fff2,#fff0 40%),linear-gradient(#4d5a35f2,#29331ff2)}.vmap .vl b{color:#ffe6ac}.vmap .vl small{color:#ecd9b4}
 .tut .tcard{color:#2f1c0d;background:none;border:0 solid transparent;border-image:url(ui/p_gen.webp) 40 fill/26px stretch;box-shadow:none;padding:20px 22px 18px}.tut .tcard::before,.tut .tcard::after{display:none}.tut h3{color:#6b360a}.tut p{color:#2f1c0d}.tut .tn{color:#4e341f}.tut .tskip{color:#4e341f}
 .tut .tcard .gold{min-height:46px;color:#2b1506;text-shadow:0 1px 0 #ffe9b088;background:none;border:0 solid transparent;border-image:url(ui/btn.webp) 12 26 fill/12px 22px stretch;border-radius:0;box-shadow:none;padding:6px 24px}
+/* on the smallest screens everything is drawn at 4/5, so a finger needs 50 */
+html.short :is(.sheet .card,.shopv) :is(.row,.shrow,.item,.shtop)>button{min-height:50px}.chr .stl .item button:not(.gold){min-width:50px}html.short .opts:not(.endl)>button{min-height:50px}.tut .trow button{min-height:50px}
+.first .wfl button:has(.sl) .bubs{grid-column:1/-1;margin-top:4px;align-self:end}.first .wfl button:has(.sl){grid-template-rows:auto 1fr auto}
+.sheet .card .opts .soon :is(b,small){color:#5e4630}:is(.sheet .card,.shopv .wares){--gold:#643007}
 .sheet .sw{background:#6b563c}.sheet .sw::after{background:#efe0bd}
 /* rewards: what you get, and how much of a fuss is made about it. Brings its own dark stage; needs nothing from .card */
 .rw{--a:#fff0c4;--b:#e8c070;--c:#8a6226;--bg:#070810}
@@ -4522,7 +4526,7 @@ let tutOpen=false;
 // a new knight picks one weapon and one skill before the first step, or nothing at all. Everybody has the Rusty Dagger and their own two hands
 const NONE="Nothing",START={w:["Iron Sword","Hunting Knife","Apprentice's Wand","Wooden Club","Cast-Iron Pan",NONE],s:["Crushing Blow","Flurry","Fireball","Second Wind","Shield Bash","Shadowstep",NONE]};
 function firstPick(){return new Promise(res=>{let w=null,k=null;const d=sheet("");d.firstChild.classList.add("invc","first");
- const st=(...l)=>`<span class="bubs">${l.filter(x=>STATN[x]).map(x=>`<span class="bub">${STATN[x]}</span>`).join("")||'<span class="bub">ANY</span>'}</span>`,b=(a,n,on,t,x)=>`<button data-${a}="${esc(n)}" class="${on?"on":""}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(t)}</small>${x}</button>`;
+ const st=(...l)=>`<span class="bubs">${l.filter(x=>STATN[x]).map(x=>`<span class="bub">${STATN[x]}</span>`).join("")||'<span class="bub">ANY</span>'}</span>`,b=(a,n,on,t,x)=>`<button data-${a}="${esc(n)}" class="${on?"on":""}" aria-pressed="${on}">${n===NONE?"":slot(n,a,"sm")}<b>${esc(n)}</b><small>${esc(t)}</small>${x}</button>`;
  const draw=()=>{const top=d.firstChild.scrollTop;d.firstChild.innerHTML=`<h2 class="engrave">What Will You Take?</h2><div class="rule"></div>
   <h3 class="sec">YOUR LOOK</h3>${lookPick()}
   <h3 class="sec">ONE WEAPON</h3><div class="wfl">${START.w.map(n=>n===NONE?b("w",n,n===w,"Just your Rusty Dagger.",""):b("w",n,n===w,WEAPONS[n].desc,st(...Object.keys(WEAPONS[n].sc)))).join("")}</div>
