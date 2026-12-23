@@ -33,6 +33,8 @@ r("if(l?.c)fx.cue(l.c,l.cl)","if(l?.c&&!(l.a===\"shield\"&&l.cl===\"guard\"))fx.
 i=s.index("const heldAs=");j=s.index("\n",i);s=s[:i]+'const heldAs=(a,held)=>held==="arrow"&&/^(blade|dagger|cross|pierce|smash|whirl|shade)$/.test(a)?"arrow":held==="punch"&&/^(blade|dagger|pierce|smash)$/.test(a)?"punch":a==="blade"?held:a==="smash"?held==="smash"||held==="bonk"?held:"chop":a;'+s[j:]
 r('if(/arrow/i.test(t)&&!as)return"arrow";','if(/arrow/i.test(t)&&!as)return"arrow";if(/\\bcuts?\\b/i.test(t)&&!as)return"slash";')
 r("reset();load();boot();","reset();load();boot();setTimeout(loadGear,1500);")
+r('if(h)write(`The heat burns you, too (${h}).`,"weak")','if(h){fx.cue("singe","fire");write(`The heat burns you, too (${h}).`,"weak")}')
+r('if(HS.pburn>0){HS.pburn--;','if(HS.pburn>0){HS.pburn--;fx.cue("singe","dark");')
 # matched pairs: weapons that ask for two stats pay 2.75 for every point you have in both
 r("by=Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0),","by=Object.entries(w.sc||{}).reduce((a,[k,v])=>a+v*sv(k),0)+arr(w.pair).filter(Boolean).reduce((a,q)=>a+PAIR*Math.min(...q.split(\"+\").map(sv)),0),")
 r("const wDmg=","const PAIR=2.75;   // for each point you have in both of a two-stat weapon's stats\nconst wDmg=")

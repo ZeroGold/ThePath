@@ -22,7 +22,7 @@ const CATALOG=[
  {"n": "Ice arrow", "act": "arrow", "u": "", "who": "goblin", "pal": "ice"},
  {"n": "Shadow arrow", "act": "arrow", "u": "", "who": "goblin", "pal": "dark"},
  {"n": "Arrow rain", "cue": "volley", "who": "goblin", "u": "Comes down at the start of each turn", "pal": "wind"},
- {"n": "Shot at you", "act": "f_shoot", "kind": "arrow", "u": "Duskbow Hunter", "who": "archer", "o": {"heavy": false}}]],
+ {"n": "Shot at you", "act": "f_shoot", "kind": "arrow", "u": "Cracks the screen", "who": "archer", "o": {"heavy": false}}]],
 ["skills","Skills","Moves you buy or find.",[
  {"n": "Heavy smash", "act": "smash", "u": "Used by Heavy Swing, Crushing Blow, Hammer Down, Armor Break, Steady Blow", "who": "goblin"},
  {"n": "Ground slam", "act": "quake", "u": "Used by Ground Slam, Rock Spike", "who": "goblin", "pal": "earth"},
@@ -64,7 +64,8 @@ const CATALOG=[
  {"n": "Potion bomb", "act": "lob", "u": "Used by Potion Bomb", "who": "goblin", "pal": "poison"},
  {"n": "Ice spear", "act": "spear", "u": "Used by Ice Spear", "who": "goblin", "pal": "ice"},
  {"n": "Meteor", "act": "meteor", "u": "Used by Meteor, Big Fireball, Explosion", "who": "goblin", "pal": "fire"}]],
-["helpers","Guards and tricks","What you see for skills that aren't a blow.",[
+["helpers","Guards and tricks","On you, the whole screen lights up. On them, it plays on them.",[
+ {"n": "You guard a hit", "act": "f_lunge", "kind": "stab", "u": "The blow stops dead", "who": "goblin", "o": {"miss": true, "block": true}, "strike": "goblin_stab"},
  {"n": "Shield, gold", "cue": "shield", "who": "goblin", "u": "Used by Shield Rush, Charge, Counter, Iron Stance, Big Block, Shield Wall and 14 more", "pal": "guard"},
  {"n": "Shield, magic", "cue": "shield", "who": "goblin", "u": "Used by Magic Shield, Barrier, Mana Wall, Rune Armor, Mirror Image", "pal": "arcane"},
  {"n": "Shield, fire", "cue": "shield", "who": "goblin", "u": "Used by Fire Guard, Fire Shield", "pal": "fire"},
@@ -103,6 +104,7 @@ const CATALOG=[
  {"n": "Arrow rain", "cue": "volley", "who": "goblin", "u": "Used by Arrow Rain"},
  {"n": "Call it down, fire", "cue": "call", "who": "goblin", "u": "Used by Heavy Swing, Meteor Punch, Meteor, Big Fireball", "pal": "fire"},
  {"n": "Call it down, lightning", "cue": "call", "who": "goblin", "u": "Used by Thunder", "pal": "lightning"},
+ {"n": "You are on fire", "cue": "singe", "who": "goblin", "u": "Each turn while you burn", "pal": "fire", "foe": 0},
  {"n": "Poison ticking", "cue": "bubble", "who": "goblin", "u": "Each turn while poisoned", "pal": "poison"},
  {"n": "Bleeding", "cue": "drip", "who": "goblin", "u": "Each turn while bleeding", "pal": "blood"},
  {"n": "Burning", "cue": "lick", "who": "goblin", "u": "Each turn while on fire", "pal": "fire"}]],

@@ -22,7 +22,7 @@ class Stagecraft{
  stop(ms){this.hold=ms}
  shake(a){if(!this.rm)this.sh=Math.max(this.sh,a)}
  // act: what happens; o: who, colour, direction, whether it misses, and how much of the wind-up to skip
- play(act,imgs,o={}){const p=this.act?{...this.actor}:null,P=this.act?this.P:[];this.reset();this.P=P;this.act=act;this.imgs=imgs;this.actor.img=imgs.idle;Object.assign(this,{pal:PAL.steel,d:1,big:false,miss:false,gate:false,pace:1,h:act.hit,quick:false,el:null,kind:null,block:false,glance:false,dry:false,cr:null,pq:null,heavy:false},o);this.prev=p;if(this.quick)this.t=Math.max(0,act.hit-(act.lead||110));this.t0=this.t}
+ play(act,imgs,o={}){const p=this.act?{...this.actor}:null,P=this.act?this.P:[];this.reset();this.P=P;this.act=act;this.imgs=imgs;this.actor.img=imgs.idle;Object.assign(this,{pal:PAL.steel,d:1,big:false,miss:false,gate:false,pace:1,h:act.hit,quick:false,el:null,kind:null,block:false,glance:false,dry:false,gw:null,gc:null,cr:null,pq:null,heavy:false},o);this.prev=p;if(this.quick)this.t=Math.max(0,act.hit-(act.lead||110));this.t0=this.t}
  land(f){if(!this.miss&&this.t>=this.h)this.once("land!",f)}
  tick(dt){dt*=this.speed;for(const c of this.cues)c.t+=dt;this.cues=this.cues.filter(c=>c.t<c.ms);if(this.act&&this.t<this.h)dt*=this.pace;if(this.hold>0){this.hold-=dt;dt*=.06}if(this.gate&&this.t+dt>=this.h)dt=Math.max(0,this.h-1-this.t);this.t+=dt;const s=dt/16.67,A=this.actor;this.sh*=Math.pow(.86,s+(this.hold>0?.25:0));
   if(this.act){this.fitOn=true;this.act.run(this,this.t);const t=this.t,h=this.h,foe=this.act.foe,k=this.k,d=this.d;
@@ -90,8 +90,9 @@ class Stagecraft{
   const I=this.imp;if(I){// the impact frame: everything drops to two values so the shape of the hit is all you see
    g.fillStyle=I.bg;this.full(g);this.fit(g,()=>this.rays(g,I.x,I.y,34,I.r||60,1500,.05,I.ray,I.seed));{const b=this.area(this.ag,...this.bodyBox(this.actor));this.drawBody(this.ag,this.actor,I.body);this.lay(g,b,this.ac)}if(I.f)this.fit(g,()=>I.f(g));if(I.g)this.glass(g,()=>I.g(g))}
   else{if(this.vig>0){const q=g.createLinearGradient(0,this.ground+34,0,this.ground+88),v=clamp(this.vig)*.72;q.addColorStop(0,`rgba(5,3,12,${v})`);q.addColorStop(1,"rgba(5,3,12,0)");g.fillStyle=q;g.fillRect(-200,-oy-200,W+400,this.ground+oy+300)}
-   const fg=(n)=>{if(this.act?.[n])this.fit(g,()=>this.act[n](this,this.t,g))},cu=v=>{for(const c of this.cues)if(!!c.back===v){const d=this.d,k=this.k;this.d=1;if(!c.foe)this.k=1;this.fit(g,()=>c.draw(this,g,clamp(c.t/c.ms),c.t,c));this.d=d;this.k=k}};cu(true);fg("under");this.drawParts(g,false);if(this.act)this.body(g);fg("over");this.drawParts(g,true);cu(false)}
+   const fg=(n)=>{if(this.act?.[n])this.fit(g,()=>this.act[n](this,this.t,g))},cu=v=>{for(const c of this.cues)if(!!c.back===v&&(c.foe||!c.self)){const d=this.d,k=this.k;this.d=1;if(!c.foe)this.k=1;this.fit(g,()=>c.draw(this,g,clamp(c.t/c.ms),c.t,c));this.d=d;this.k=k}};cu(true);fg("under");this.drawParts(g,false);if(this.act)this.body(g);fg("over");this.drawParts(g,true);cu(false)}
   g.restore();if(this.act?.screen&&!I)this.glass(g,()=>this.act.screen(this,this.t,g));
+  for(const c of this.cues)if(!c.foe&&c.self)this.glass(g,()=>c.self(this,g,clamp(c.t/c.ms),c.t,c));
   if(this.onCut)this.onCut(this.cut);
   if(this.cut){const{o,A,x,y,gap}=this.cut,d=[Math.cos(A),Math.sin(A)],n=[-d[1],d[0]];this.sg.save();this.sg.setTransform(1,0,0,1,0,0);this.sg.globalCompositeOperation="copy";this.sg.drawImage(this.cv,0,0);this.sg.restore();this.sg.dirty=[0,-oy,W,H-oy];this.wipe(g);for(const q of[-1,1]){g.save();g.translate(d[0]*o*q+n[0]*gap*q,d[1]*o*q+n[1]*gap*q);g.beginPath();g.moveTo(x-d[0]*1200,y-d[1]*1200);g.lineTo(x+d[0]*1200,y+d[1]*1200);g.lineTo(x+d[0]*1200+n[0]*1200*q,y+d[1]*1200+n[1]*1200*q);g.lineTo(x-d[0]*1200+n[0]*1200*q,y-d[1]*1200+n[1]*1200*q);g.closePath();g.clip();this.paint(g,this.sc);g.restore()}}}
 }
