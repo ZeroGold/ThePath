@@ -1337,7 +1337,7 @@ let P,dist,turns;
 const HP_HURT=.4,newHabits=()=>({small:{well:{},hurt:{},heavy:{}},big:{well:{},hurt:{},heavy:{}}});
 const habit=(foe,mood,move)=>{const h=P.habits[foe][mood];h[move]=(h[move]||0)+1};
 function newPlayer(){P={maxhp:100,maxmp:50,hp:100,mp:50,gold:30,xp:0,lv:1,pts:0,st:{str:1,int:1,dex:1,con:1,def:1},
- weapons:["Rusty Dagger","Bare Hands"],gear:[],wear:{armor:null,shield:null,acc1:null,acc2:null},items:{Potion:1,Ether:0},eq:"Rusty Dagger",
+ weapons:["Rusty Dagger"],gear:[],wear:{armor:null,shield:null,acc1:null,acc2:null},items:{Potion:1,Ether:0},eq:"Rusty Dagger",
  skills:["Fireball"],slots:["Fireball",null,null,null],pity:0,wins:0,dwins:0,kwins:0,jwins:0,place:"forest",habits:newHabits(),brews:{},recipes:[],ghosts:{},odd:{dagger:[],fists:[]},best:{},made:{},found:[],used:[],chosen:0,elost:{},kpity:0};unmake()}
 // what your stats and gear add up to. Points above the starting 1 are what count.
 const sv=k=>P.st[k]-1;
@@ -1469,7 +1469,7 @@ function load(){canSave=true;try{const z=JSON.parse(localStorage.getItem(SAVE)||
  unmake();for(const[n,[t,a,b]]of Object.entries(z.P.made||{}))if(TBL(t)[a]&&(t==='e'?RUNES[b]:TBL(t)[b]))putIn(n,t,made(t,a,b));
  P={...base,...z.P,st:{...base.st,...z.P.st},wear:{...base.wear,...z.P.wear},items:{...base.items,...z.P.items}};
  if(z.P.chosen===undefined)P.chosen=1;
- P.weapons=P.weapons.filter(n=>WEAPONS[n]);if(!P.weapons.includes("Bare Hands"))P.weapons.push("Bare Hands");for(const n in P.items)if(!POTIONS[n])delete P.items[n];P.gear=P.gear.filter(n=>GEAR[n]);P.skills=P.skills.filter(n=>SKILLS[n]);P.slots=P.slots.map(n=>SKILLS[n]?n:null);
+ P.weapons=P.weapons.filter(n=>WEAPONS[n]&&n!=="Bare Hands");for(const n in P.items)if(!POTIONS[n])delete P.items[n];P.gear=P.gear.filter(n=>GEAR[n]);P.skills=P.skills.filter(n=>SKILLS[n]);P.slots=P.slots.map(n=>SKILLS[n]?n:null);
  if(!WEAPONS[P.eq])P.eq="Rusty Dagger";for(const k in P.wear)if(P.wear[k]&&!GEAR[P.wear[k]])P.wear[k]=null;
  dist=z.dist|0;turns=z.turns|0;
  // the game always opens on a path: a save made in the Village picks up at the start of the path you last walked
@@ -1533,7 +1533,7 @@ function shop(o={}){const title=o.title||"SHOP",stock=o.stock||SALESMAN;haggle=1
   else if(k==="s"&&SKILLS[sel].path){P.skills.push(sel);recalc();say=`${sel}: learned. It works by itself from now on.`}
   else if(k==="s"){P.skills.push(sel);const i=P.slots.indexOf(null);if(i>=0){P.slots[i]=sel;say=`${sel}: learned, and ready in a skill slot.`}else say=`${sel}: learned. Swap it into a slot from Your Knight, here in the Village.`}
   else{P.items[sel]=(P.items[sel]||0)+1;say=`One ${sel}. Mind you don't drop it.`}refresh();draw()};
- const wear=()=>{const k=kind(sel);if(!owns(sel,k)||inUse(sel,k))return;const was=don(sel,k);sfx("ping",{vol:.25});say=`${sel}: ${k==="w"?"in your hand":"on you"} now.${was?` The ${was} goes in your bag.`:""}`;refresh();draw()};
+ const wear=()=>{const k=kind(sel);if(!owns(sel,k)||inUse(sel,k))return;const was=don(sel,k);sfx("ping",{vol:.25});say=`${sel}: ${k==="w"?"in your hand":"on you"} now.${was&&was!=="Bare Hands"?` The ${was} goes in your bag.`:""}`;refresh();draw()};
  // "@Name" markers make tabs; the items after a marker belong to that tab. No markers = one plain list.
  const groups=[];stock.forEach(z=>{if(z[0][0]==="@")groups.push({name:z[0].slice(1),items:[]});else{if(!groups.length)groups.push({name:"",items:[]});groups[groups.length-1].items.push(z)}});
  const cur=()=>groups[Math.max(0,Math.min(tab,groups.length-1))];
@@ -1571,7 +1571,7 @@ function inventory(b,o={}){const inBattle=!!b,prep=!!o.prepare;return new Promis
  const draw=()=>{const sec=(t,list)=>list.length?`<h3 class="sec">${t}</h3>`+list.join(""):"";
   d.firstChild.innerHTML=`<h2 class="engrave">${inBattle?"Items":"Inventory"}</h2><div class="rule"></div>
   <div class="pills"><span><i class="hp"></i>HP ${P.hp}/${P.maxhp}</span><span><i class="mp"></i>MP ${P.mp}/${P.maxmp}</span><span><i class="gd"></i>${P.gold} G</span>${prep&&preBuffs.length?`<span>Ready: ${preBuffs.length}</span>`:""}</div>`+
-  (inBattle?"":sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${wLine(n)}${w.made?" · "+esc(w.desc):""}</span></div>${on?'<span class="pill">Equipped</span>':`<button data-e="${esc(n)}">Equip</button>`}</div>`}))+
+  (inBattle?"":sec("WEAPONS",P.weapons.map(n=>{const w=WEAPONS[n],on=n===P.eq;return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${wLine(n)}${w.made?" · "+esc(w.desc):""}</span></div><button data-e="${on?"Bare Hands":esc(n)}">${on?"Unequip":"Equip"}</button></div>`}))+(P.eq==="Bare Hands"?`<p class="small bare">Nothing in hand, so you'll fight with your fists. ${wLine(P.eq)}</p>`:"")+
   ["armor","shield","acc"].map(sl=>sec({armor:"ARMOR",shield:"SHIELDS",acc:"ACCESSORIES"}[sl],P.gear.filter(n=>GEAR[n].slot===sl).map(n=>{const on=!!slotOf(n);
    return `<div class="item${on?" eq":""}"><div><b>${esc(n)}</b><span class="small">${esc((gearText(GEAR[n])||GEAR[n].desc))}${gearText(GEAR[n])&&GEAR[n].fx?" · "+esc(GEAR[n].desc):""}</span></div><button data-g="${esc(n)}">${on?"Take off":"Wear"}</button></div>`}))).join("")+
   `<h3 class="sec">ITEMS</h3>`)+Object.entries(P.items).filter(([n,c])=>c||n==="Potion"||n==="Ether").map(([n,c])=>{const x=POTIONS[n],full=!x.buff&&!x.thr&&!(inBattle&&WEAPONS[P.eq].sip)&&!(x.hp&&P.hp<P.maxhp||x.mp&&P.mp<P.maxmp),can=c&&!full&&(inBattle||!x.buff&&!x.thr||prep&&x.buff&&!x.thr);
@@ -2867,7 +2867,7 @@ function battle(name,E,isBoss){return new Promise(done=>{
  c.onclick=async ev=>{const btn=ev.target.closest("[data-a]"),a=btn?.dataset.a;if(!a||over||btn.disabled)return;
   const foe=isBoss||E.elite?"big":"small",mood=P.hp/P.maxhp<HP_HURT?"hurt":"well",note=m=>{habit(foe,mood,m);if(B.heavy)habit(foe,"heavy",m)};
   if(a==="guard"){note("Guard");act();lock(true);guarding=true;if(on("noguard"))write("Your shield is still out there somewhere.","bad");else write(B.heavy?"You raise your shield against the heavy blow.":"You raise your shield and brace.");await wait(500);return enemyTurn()}
-  if(a==="atk"){note("Attack");B.attacked=1;act();lock(true);write(`You swing your ${P.eq}…`);await swing(1);afterPlayer()}
+  if(a==="atk"){note("Attack");B.attacked=1;act();lock(true);write(P.eq==="Bare Hands"?"You swing with your bare hands…":`You swing your ${P.eq}…`);await swing(1);afterPlayer()}
   if(a==="clash"){note("Clash");B.attacked=1;act();lock(true);if(B.heavy){B.clash=true;write("You swing right into the blow!","crit");await swing((has("duel")?2:1.5)+(WEAPONS[P.eq].clash?1:0),{big:1})}else{B.reck=true;write("You lunge in hard… and leave yourself open.","weak");await swing(1.15)}afterPlayer()}
   if(a==="skill"){const n=await pickSkill();if(!n||over||!usable(n))return;note(n);const q=SKILLS[n].quick&&B.qturn!==B.turn||SKILLS[n].mp&&B.qcast;lock(true);
    if(q){if(SKILLS[n].quick)B.qturn=B.turn;else B.qcast=false;await useSkill(n);if(over)return;bars();refresh();if(ehp<=0)return win();await wait(250);return lock(false)}
@@ -3043,7 +3043,7 @@ async function brewing(){let a=null,b=null,h="none",say="Two flasks in, one flas
    a=b=null;refresh()}
   draw()};draw()})}
 // ---------------------------------------------------------------- the workshops: join two things into one
-const JOIN={weapons:{t:"w",title:"The Forge",verb:"Fuse",pick:"Pick a weapon",list:()=>P.weapons.filter(n=>n!=="Bare Hands"),head:"YOUR WEAPONS",say:"Two go into the fire. One comes out.",none:"Bring two weapons, and we'll see what they make.",done:n=>`The hammer rings for a long time. You made the ${n}!`,rare:n=>`The smith puts down the hammer. "I've only heard stories." You made ${n}!`},
+const JOIN={weapons:{t:"w",title:"The Forge",verb:"Fuse",pick:"Pick a weapon",list:()=>P.weapons,head:"YOUR WEAPONS",say:"Two go into the fire. One comes out.",none:"Bring two weapons, and we'll see what they make.",done:n=>`The hammer rings for a long time. You made the ${n}!`,rare:n=>`The smith puts down the hammer. "I've only heard stories." You made ${n}!`},
  armor:{t:"g",title:"The Workbench",verb:"Combine",pick:"Pick a piece",list:()=>P.gear.filter(n=>GEAR[n].slot!=="acc"),head:"YOUR ARMOR & SHIELDS",say:"Armor goes with armor, shields with shields. Two become one.",none:"Bring two pieces, and they'll be cut and sewn into one.",done:n=>`Snip, stitch, clang. You made the ${n}!`,rare:n=>`"Turn around. Let me look at you." You made ${n}!`},
  acc:{t:"g",title:"The Jeweler's Table",verb:"Link",pick:"Pick a trinket",list:()=>P.gear.filter(n=>GEAR[n].slot==="acc"),head:"YOUR TRINKETS",say:"Two trinkets, one clasp. It only takes up one place on you.",none:"Bring two trinkets, and they'll be linked into one.",done:n=>`A tiny click. You made the ${n}!`,rare:n=>`They pull toward each other before anyone touches them. You made ${n}!`},
  skills:{t:"s",title:"The Dojo",verb:"Combine",pick:"Pick a skill",list:()=>P.skills.filter(n=>!SKILLS[n].path),head:"YOUR SKILLS",say:"Two skills, one breath. You keep the ones you know.",none:"Learn two skills first.",done:n=>`Again. Again. Again. There. You learned ${n}!`,rare:n=>`The trainer bows to you. "I have nothing to add." You learned ${n}!`}};
@@ -3078,7 +3078,7 @@ async function enchanter(){let a=P.eq,k=null,say="Hold it over the light. It wil
   d.firstChild.innerHTML=`<h2 class="engrave">The Enchanter</h2><div class="rule"></div><p class="wsay" aria-live="polite">${esc(say)}</p>
   <div class="item brewed eq"><div><b>${o?sec||!o.secret?esc(x.name):"???":esc(a)}</b><span class="small">${esc(madeText("w",x||{...cur,notes:cur.made?cur.notes:WNOTES(cur)}))}</span></div>${o?`<button class="gold" data-make="1" ${P.gold>=cost?"":"disabled"}>${P.gold<cost?`Need ${cost} G`:`Enchant · ${cost} G`}</button>`:""}</div>
   <h3 class="sec">MAGIC · ${P.gold} G</h3><div class="wfl">${Object.entries(RUNES).map(([n,r])=>`<button data-r="${n}" class="${n===k?"on":""}" ${on(n)?"disabled":""}><b>${r.n}</b><small>${on(n)?"Already in it.":r.d}</small></button>`).join("")}</div>
-  <h3 class="sec">YOUR WEAPONS</h3><div class="wfl">${[...P.weapons].reverse().map(n=>`<button data-in="${esc(n)}" class="${n===a?"on":""}"><b>${esc(n)}</b><small>${esc(wLine(n))}${n===P.eq?" · In use":""}</small></button>`).join("")}</div>
+  <h3 class="sec">YOUR WEAPONS</h3><div class="wfl">${["Bare Hands",...P.weapons].reverse().map(n=>`<button data-in="${esc(n)}" class="${n===a?"on":""}"><b>${esc(n)}</b><small>${esc(wLine(n))}${n===P.eq?" · In use":""}</small></button>`).join("")}</div>
   ${foundLine("e")}<div class="row"><button class="gold" data-x="1">Leave</button></div>`;d.scrollTop=top};
  d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;const z=q.dataset;
   if(z.x){d.remove();out();return res()}
@@ -3374,7 +3374,7 @@ function firstPick(){return new Promise(res=>{let w=null,k=null;const d=sheet(""
   <h3 class="sec">ONE SKILL</h3><div class="wfl">${START.s.map(n=>n===NONE?b("s",n,n===k,"You'll learn as you go.",""):b("s",n,n===k,SKILLS[n].desc,st(SKILLS[n].st,SKILLS[n].st2))).join("")}</div>
   <div class="row"><button class="gold" id="go1" ${w&&k?"":"disabled"}>${w&&k?"Set out":!w&&!k?"Pick one of each":w?"Now pick a skill":"Now pick a weapon"}</button></div>`;d.firstChild.scrollTop=top};
  d.onclick=e=>{const q=e.target.closest("button");if(!q||q.disabled)return;if(q.dataset.w)w=q.dataset.w;if(q.dataset.s)k=q.dataset.s;
-  if(q.id==="go1"){const none=w===NONE;P.weapons=[...(none?[]:[w]),"Rusty Dagger","Bare Hands"];P.eq=none?"Rusty Dagger":w;P.skills=k===NONE?[]:[k];P.slots=[P.skills[0]||null,null,null,null];P.chosen=1;recalc();refresh();sfx("riser",{vol:.3});d.remove();return res()}
+  if(q.id==="go1"){const none=w===NONE;P.weapons=[...(none?[]:[w]),"Rusty Dagger"];P.eq=none?"Rusty Dagger":w;P.skills=k===NONE?[]:[k];P.slots=[P.skills[0]||null,null,null,null];P.chosen=1;recalc();refresh();sfx("riser",{vol:.3});d.remove();return res()}
   sfx(q.dataset.w?"clack":"ping",{vol:.25});draw()};draw()})}
 function tutorial(){if(tutOpen)return Promise.resolve();tutOpen=true;return new Promise(res=>{const app=document.querySelector(".app"),d=document.createElement("div");let k=0;
  d.className="tut";d.id="tut";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","How to play");

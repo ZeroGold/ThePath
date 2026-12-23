@@ -1,3 +1,4 @@
+# Done its job: the animations are in web/index.html now. Running this again would undo later changes to the game.
 import re,sys
 P="/home/user/ThePath/web/index.html";D="/tmp/claude-0/s/521463325850/scratchpad/studio/"
 import subprocess
